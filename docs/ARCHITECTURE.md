@@ -16,6 +16,18 @@
 
 Only the runtime and the approved configuration are needed on the request path. Recommendations never modify production assignments automatically. Without a map, the original router considers the full catalog.
 
+## Portfolio responsibilities
+
+`economics.compare_strategies` screens complete designs. `routing_plan.recommend_route` compares one task against one or two models using the caller’s incremental period cost. The task-level screen cannot infer an application’s review rate or payback.
+
+`policy.py` binds the catalogue and workload to one versioned map. `workflow.py` supplies a constrained request to the existing `dispatch_step` and records each attempt. The fixture deliberately passes the required evidence separately from the plan so an incomplete first draft can be detected. Calculation, reconciliation and answer acceptance remain outside model selection.
+
+![A correct total may require replanning when the requested breakdown is missing](diagrams/adaptive-routing.svg)
+
+An unavailable candidate is excluded before dispatch. After dispatch an exception may have incurred a charge. The workflow records a hold and the exception type. The low-level dispatcher still propagates adapter exceptions to direct callers. Replanning is bounded and is reserved for an incomplete assignment. Missing data or incorrect reconciliation terminates the request.
+
+Start with the in-process library for one application. A shared service becomes worth considering when teams need coordinated capacity, centrally enforced policies or common availability state. That choice adds a network dependency and an operational owner. The example persists no service state and does not implement an approval system.
+
 ## Why limit the primary models?
 
 For one task and *M* candidate models, the planner compares at most *M* single models and *M(M−1)/2* pairs. It uses existing evidence to score these choices. It makes no live model calls. Without a reserve, a fixed task offers one assignment, a selective task offers two. If *K* tasks each have two alternatives and every task runs once, there are at most 2ᴷ assignments across the workflow.
@@ -118,18 +130,21 @@ Qualified models (those passing every gate) are ranked using a single transitive
 
 ## Project files
 
+- `policy.py`, `economics.py`, `workflow.py` and `evaluation.py` share the [portfolio configuration](CONFIGURATION.md).
+- `examples/portfolio/` supplies the offline adapters, tools, checks and [paired pilot](PILOT.md).
+
 - `router.py` — Reusable routing and dispatch module (`route_request`, `dispatch_step`, `AgentStepRouter`), helper utilities (`compute_buffered_output_tokens`, `estimate_cost`, `format_cost`), `DEFAULT_COMPLEXITY_REQUIREMENTS`, `DEFAULT_OPTIONS`, `ILLUSTRATIVE_CATALOG`, and a runnable offline mock-adapter demo.
 - `routing_plan.py` — Offline model comparison and component regression planning.
 - `demo/` — Simulator builder, HTML template and example screenshot.
 - `test_selective.py` — Selective routing, workload replay, release scope and demo tests.
-- `test_router.py` — Focused `unittest` suite (52 tests) covering selection, missing evidence, uncertainty margins, constraints, duplicate IDs, headroom, optional latency, allowlists, cached-input pricing, backwards compatibility, transitive tie-breaking, complexity tiers, optional classifier behavior, adapter dispatch, error propagation, offline OpenAI adapter wiring, and HTML documentation checks.
+- `test_router.py` — Focused `unittest` suite covering selection, missing evidence, uncertainty margins, constraints, duplicate IDs, headroom, optional latency, allowlists, cached-input pricing, backwards compatibility, transitive tie-breaking, complexity tiers, optional classifier behavior, adapter dispatch, error propagation, offline OpenAI adapter wiring, and HTML documentation checks.
 - `index.html` — Offline HTML reference with a local preview image.
 - `README.md` — Problem, approach and simulator quick start.
 
 ## Environment Reference
 
-- **Python:** 3.10+ recommended (uses `from __future__ import annotations` and stdlib only; verified on Python 3.14.5).
-- **Dependencies:** None (pure Python standard library: `collections.abc`, `decimal`, `math`, `typing`).
+- **Python:** 3.10+ recommended (uses `from __future__ import annotations` and standard library).
+- **Dependencies:** None (Python standard library for the core and CLI, Node 18+ for JavaScript checks).
 - **Credentials / Network:** None required by `router.py` itself. Provider SDKs and credentials live exclusively inside your own adapter callables.
 
 No installation or build step is required. Run from the repository root, or copy `router.py` directly into your project:

@@ -1,69 +1,29 @@
-# When does routing pay back?
+# Run the portfolio lab offline
 
-Open [index.html](index.html) from a local copy. Try **Conversation**, **Extra review** and **Analyst**. Use **Trace a request** to see where a summary falls short. **Plan tests** shows why a seemingly small change reaches downstream teams.
+[Repository quick start](../README.md) · [Interactive website](https://chethan-space.vercel.app/projects/selective-routing-algorithm) · [Economics](../docs/ECONOMICS.md) · [Request cases](../docs/PORTFOLIO_WALKTHROUGH.md)
 
-[When Does Model Routing Become Economically Justified?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [How assignments multiply](https://www.youtube.com/watch?v=fV84oBQuaVo&t=24s)
+Open `lab/index.html` from a local checkout. No server, key or installation is needed. The browser calculates projections and reads Python-generated traces for supported settings.
 
-| [When Does Model Routing Become Economically Justified?](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [How Does Model Routing Adapt as Tasks Get Harder?](https://www.youtube.com/watch?v=QmAGK52ahIE) |
-| --- | --- |
-| [![Does AI routing save money? Play the 3:07 video](../docs/videos/economics.webp)](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [![Does complexity change model routing? Play the 3:07 video](../docs/videos/planner.webp)](https://www.youtube.com/watch?v=QmAGK52ahIE) |
-| **3:07** · [Compare routing costs at 01:18](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=78s) · [Change the release frequency at 01:58](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=118s) | **3:07** · [Spot the missing breakdown at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s) · [See the model switch at 01:57](https://www.youtube.com/watch?v=QmAGK52ahIE&t=117s) |
+1. **Compare costs.** Select Medium half-price. Recommendation B appears while the trial remains C.
+2. **Trace a request.** The routine summary still uses Small. Choose Use recommendation. It now goes to Medium.
+3. **Plan tests.** Compare with previous trial. Draft / Small retires. Expect zero new component checks, nine other checks and $4.50 of labour. The shared prompt under the original C policy uses 300 component and eleven other checks.
+4. **Reset all.** Try missed detail, missing group and exhausted reserve. Changing the preset recalculates the proposal without approving it.
 
-## Reproduce the example
+A custom combination without a matching Python replay hides the old trace and test plan. Save the input overrides as [JSON](../docs/CONFIGURATION.md) and run `python3 -m examples.portfolio.run --inputs settings.json --export report.json`. Inspect the JSON locally. This report is separate from the built-in browser presets.
 
-Python 3.10+ and Node.js 18+ with standard libraries suffice. Run from the repository root. No keys, network or model access required.
+## Clean rebuild
+
+Use Python 3.10+ and Node 18+ from the repository root. The standard library is sufficient.
 
 ```sh
 python3 -m lab.portfolio
+python3 -m lab.build
 node lab/economics.cjs lab/sample.json
 node lab/economics.cjs
-python3 -m lab.build
-python3 -m unittest lab.test_lab
+python3 -m unittest discover
 node --test lab/test.cjs
 ```
 
-The sample overrides volume, review and A's consistency. It selects A. Each CLI run replaces lab/results.json with its monthly ledgers. The command without arguments restores the nine scenarios. The Python replay regenerates traces.json and the build embeds those traces and the same JavaScript engine in index.html. Expect five Python and nine Node tests.
+The sample selects A. The next Node command restores nine standard scenarios in ignored `lab/results.json`. Both overwrite that file. The Python commands rebuild `traces.json` and `index.html` from [the workflow](../workflow.py), [release planner](../routing_plan.py), [template](view.html) and [calculator](economics.cjs). Commit regenerated files with their sources. Use [the pilot](../docs/PILOT.md) for paired testing.
 
-## One decision at a time
-
-```mermaid
-flowchart TD
-  P[Planner with definitions and tools] --> R{Approved drafter}
-  R -->|Routine| S[Small]
-  R -->|Investigation| M[Medium]
-  R -->|Unavailable| F{Eligible reserve?}
-  F -->|Yes| V[Reserve]
-  F -->|No| H[Hold for review]
-  S --> Q{Check evidence}
-  M --> Q
-  V --> Q
-  Q -->|Missing analysis| P
-  Q -->|Missing data| H
-  Q -->|Reconciles| A[Accept supported claims]
-```
-
-The fixture calls route_request with scripted complexity. Model-only costs are $0.045 for a summary, $0.060 for a recognised variance and $0.105 for a missed variance with one replan. A reserve replaces an unavailable Medium. An exhausted reserve or incomplete extract holds the answer. The $25,000 and −$5,000 movements explain a $20,000 change arithmetically. They do not establish causation.
-
-The separate release exercise calls evaluation_plan. For a shared prompt, one planner and two primary drafting choices require 300 component runs. This exercise excludes the optional reserve until the fallback scenario. Count two checks per affected stage plus three per routing replay task. At 30 seconds per check and $60 per hour, 311 checks cost $155.50. This illustrative estimate is separate from the full release budget below. In a live deployment, include all approved reserves, critical paths, safety and adversarial cases.
-
-## Budget in dollars
-
-One cycle per request uses 2,000 input and 500 output tokens per call. Input rates per million are $1.25, $5, $10 and $7.50 for Small, Medium, Capable and Reserve. Output rates are four times those. A uses Medium throughout, B fixes Capable for planning and Medium for drafts, C routes drafts only. The same exceptional reserve policy applies to all three.
-
-At 100,000 requests per month, 80% routine, 10% of complex cases initially missed by C, charge B and C for the final Medium once per complex case. C saves $1,200 gross, then spends $90 on wasted work, $100 on selection, $310 on maintenance and $300 on extra release evaluation.
-
-Shared costs include 2% Medium retries ($40), 1% of complex drafts using a reserve instead ($2 premium) and 1% human review ($2,000). Support before extra maintenance is $200/$300/$300 monthly. Evaluation before extra regression costs $100/$200/$200 per release. Assume one release a month. Only C adds setup of 80 hours at $60.
-
-| Design | Monthly operating cost | Cost per accepted answer over 24 months | Assumed consistency |
-| --- | ---: | ---: | ---: |
-| A | $6,342 | $0.06406 | 95% |
-| B | $8,542 | $0.08628 | 99% |
-| C | $8,142 | $0.08426 | 99% |
-
-Count every attempt in spending. Divide cumulative spend including setup by accepted answers (99% for all three). A misses the 98% floor. At the starting mix C saves $0.0101 per request before $610 monthly fixed overhead. Operating break-even is 60,397 requests. Payback first occurs in month 12. Over 24 months C saves $4,800 against B. Extra review of 0.2 percentage points eliminates operating savings.
-
-## What to measure in a pilot
-
-Replay the same held-out questions in each design. Separate summary and variance cases, analyst and conversational users. Blind graders to the route. Repeat identical inputs and score material agreement, reconciliation, unsupported claims, refusals, latency, review minutes and final acceptance by group. Reject critical failures. Require acceptable consistency and latency and positive net savings within the application's useful life against the cheapest eligible fixed option. Recheck after a prompt or model change.
-
-These are scenarios, with no measured model quality. The calculator assumes common acceptance and mean service times (two or three seconds plus retry and routing allowances), excluding reviewer waits. It does not estimate tail latency, outages, the cost of escaped errors, tax or discount rates. Annual demand and price changes compound monthly. First payback can reverse with falling prices. Inspect the full curve. Replace the fixed assumptions and measure differences in acceptance before a procurement decision.
+[Economics · 01:58](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=118s) · [Planning · 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s) · [Evaluation · 00:24](https://www.youtube.com/watch?v=fV84oBQuaVo&t=24s)

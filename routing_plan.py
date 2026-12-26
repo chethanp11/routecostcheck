@@ -185,3 +185,51 @@ def evaluation_plan(
         ),
         "workflow_review_tasks": sorted(impacted),
     }
+
+
+def release_plan(old, new, *, cases=100, minutes=.5, hourly=60, graph=None,
+                 include_reserve=False, downstream=(), **changes):
+    """Compare actual policy snapshots. Estimates describe review scope, never sign-off."""
+    from policy import read, validate_coverage, compare_policies
+    if any(not _is_finite_number(v) or v < 0 for v in (minutes, hourly)):
+        raise ValueError("Invalid effort assumption")
+    if graph is None:
+        graph = read("dependencies")
+    if old and old["reserves"] != new["reserves"]:
+        include_reserve = True
+    gaps = validate_coverage(new)
+    plan = evaluation_plan(new["routes"], previous_routes=old["routes"] if old else None,
+                           cases_per_pair=cases, task_fallbacks=new["reserves"] if include_reserve else {},
+                           previous_fallbacks=old["reserves"] if include_reserve and old else {}, **changes)
+    touched = set(plan["workflow_review_tasks"]) | set(downstream)
+    boundaries = set(plan["routing_replay_tasks"])
+    if old:
+        fields = compare_policies(old, new)["changed_fields"]
+        if set(fields) & {"summary", "breakdown", "max_replans"}:
+            touched.add("draft")
+            boundaries.add("draft")
+        if set(fields) & {"min_quality", "max_cost", "max_latency_ms", "growth_factor", "input", "output"}:
+            touched.update(new["routes"])
+            boundaries.update(new["routes"])
+        if "models" in fields:
+            prior = {m["id"]: m for m in old["models"]}
+            modified = {m["id"] for m in new["models"] if m["id"] in prior and m != prior[m["id"]]}
+            for task, names in new["routes"].items():
+                if modified.intersection(names + [new["reserves"].get(task)]):
+                    touched.add(task)
+                    boundaries.add(task)
+    pending = list(touched)
+    while pending:
+        parent = pending.pop()
+        if parent not in graph:
+            raise ValueError(f"Missing dependency stage {parent}")
+        for child in graph[parent]:
+            if child not in touched:
+                touched.add(child)
+                pending.append(child)
+    other = len(touched)*2 + len(boundaries)*3
+    hours = (other+plan["component_runs"])*minutes/60
+    plan.update(routing_replay_tasks=sorted(boundaries), workflow_scope=[k for k in graph if k in touched],
+                integration_runs=other, effort_hours=hours, labour_usd=round(hours*hourly, 2),
+                coverage_gaps=gaps, recommendation="Hold" if gaps else "Run checks" if touched else "No map change")
+    return plan

@@ -1,0 +1,10 @@
+[
+  {"id":"S1","requires":"summary","question":"Compare the last two quarters."},
+  {"id":"S2","requires":"summary","question":"Summarise the loss movement.","down":{"draft":["Small"]}},
+  {"id":"B1","requires":"breakdown","question":"Split the movement between older and other accounts."},
+  {"id":"B2","requires":"breakdown","question":"Which groups offset one another?","first":"summary"},
+  {"id":"B3","requires":"breakdown","question":"Explain the contribution despite the outage.","down":{"draft":["Medium"]}},
+  {"id":"B4","requires":"breakdown","question":"Reconcile the two groups.","omit":"other"},
+  {"id":"B5","requires":"breakdown","question":"Produce a breakdown during a full outage.","down":{"draft":["Medium","Reserve"]}},
+  {"id":"S3","requires":"summary","question":"How much did losses change?","down":{"draft":["Medium","Reserve"]}}
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "Small",
+    "provider": "synthetic",
+    "enabled": true,
+    "input_price_per_1m": 1.25,
+    "output_price_per_1m": 5.0,
+    "estimated_latency_ms": 1000,
+    "context_limit": 16000,
+    "max_output_tokens": 2000,
+    "capabilities": [
+      "reasoning"
+    ],
+    "quality": {
+      "plan": {
+        "score": 0.76,
+        "margin": 0.03
+      },
+      "draft": {
+        "score": 0.76,
+        "margin": 0.03
+      },
+      "check": {
+        "score": 0.76,
+        "margin": 0.03
+      }
+    }
+  },
+  {
+    "id": "Medium",
+    "provider": "synthetic",
+    "enabled": true,
+    "input_price_per_1m": 5,
+    "output_price_per_1m": 20,
+    "estimated_latency_ms": 1700,
+    "context_limit": 16000,
+    "max_output_tokens": 2000,
+    "capabilities": [
+      "reasoning"
+    ],
+    "quality": {
+      "plan": {
+        "score": 0.84,
+        "margin": 0.03
+      },
+      "draft": {
+        "score": 0.84,
+        "margin": 0.03
+      },
+      "check": {
+        "score": 0.84,
+        "margin": 0.03
+      }
+    }
+  },
+  {
+    "id": "Capable",
+    "provider": "synthetic",
+    "enabled": true,
+    "input_price_per_1m": 10,
+    "output_price_per_1m": 40,
+    "estimated_latency_ms": 2200,
+    "context_limit": 16000,
+    "max_output_tokens": 2000,
+    "capabilities": [
+      "reasoning"
+    ],
+    "quality": {
+      "plan": {
+        "score": 0.94,
+        "margin": 0.03
+      },
+      "draft": {
+        "score": 0.94,
+        "margin": 0.03
+      },
+      "check": {
+        "score": 0.94,
+        "margin": 0.03
+      }
+    }
+  },
+  {
+    "id": "Reserve",
+    "provider": "synthetic",
+    "enabled": true,
+    "input_price_per_1m": 7.5,
+    "output_price_per_1m": 30.0,
+    "estimated_latency_ms": 3600,
+    "context_limit": 16000,
+    "max_output_tokens": 2000,
+    "capabilities": [
+      "reasoning"
+    ],
+    "quality": {
+      "plan": {
+        "score": 0.84,
+        "margin": 0.03
+      },
+      "draft": {
+        "score": 0.84,
+        "margin": 0.03
+      },
+      "check": {
+        "score": 0.84,
+        "margin": 0.03
+      }
+    }
+  }
+]

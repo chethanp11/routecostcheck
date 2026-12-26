@@ -15,3 +15,13 @@ test('no accepted answers',()=>{a.equal(s({failed:100}).winner,'Hold');a.equal(s
 test('declining prices and growth',()=>{a.ok(s({growth:10}).net>s().net);a.ok(s({decline:15}).net<s().net)});
 test('latency gate',()=>a.equal(s({maxSeconds:1}).winner,'Hold'));
 test('fallback accounted once',()=>a.ok(Math.abs(s({fallback:100}).rows[2].first.ledger.reserveAdjustment-.002)<1e-8));
+
+test('portfolio price decisions match the article',()=>{
+  const expected=require('../tests/fixtures/economic_scenarios.json');
+  for(const [key,inputs] of Object.entries({'medium-half-price':{medium:2.5,mediumOutput:10},'small-half-price':{small:.625,smallOutput:2.5}})){
+    const r=s(inputs);
+    a.deepEqual([r.winner,...r.rows.map(row=>Math.round(row.first.monthly))],expected[key]);
+  }
+});
+test('output rates move independently',()=>a.equal(s({mediumOutput:10}).rows[1].first.ledger.draft,.015));
+test('custom prices must fit the call budget',()=>a.equal(s({price:500}).winner,'Hold'));

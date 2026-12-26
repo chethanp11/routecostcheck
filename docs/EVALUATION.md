@@ -2,6 +2,38 @@
 
 [Selective Routing Algorithm](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
+## Before approving a route
+
+Use representative traffic to screen candidate pairs. Reserve independent cases for confirmation. Include ambiguous requests, outages, missing evidence and requests near the selection threshold. Select the best eligible fixed baseline. Log the minimum acceptable quality, coverage and cost horizon before measuring a change.
+
+## Release a changed portfolio policy
+
+![Zero new component checks and nine workflow or routing checks after retiring Small](diagrams/release.svg)
+
+```python
+from lab.portfolio import impact
+from policy import load_policy
+from routing_plan import release_plan
+
+scope = release_plan(load_policy("C"), load_policy("B"))
+assert scope["retired_pairs"] == [("draft", "Small")]
+assert (scope["component_runs"], scope["integration_runs"]) == (0, 9)
+assert impact("prompt")["labour_usd"] == 155.50
+```
+
+The default counts primaries, with optional QA shown as a separate assignment. Use `include_reserve=True` where reserves can receive the change. A reserve map change always includes reserves. With 100 cases per pair, a shared planning and drafting prompt in C reaches three pairs. Four stages get two downstream checks each and drafting gets three boundary checks. At 30 seconds and $60/hour, 311 checks cost $155.50 in labour. These counts are adjustable planning assumptions.
+
+| Event | Input to `release_plan` | Required review |
+| --- | --- | --- |
+| Initial map | `old=None` | Qualify all included pairs |
+| Prompt or same-ID model upgrade | `changed_tasks` or `changed_models` | Retest affected pairs once and replay downstream |
+| Add, replace or retire | Supply the two maps | Identify added and retired pairs and verify remaining coverage |
+| Ranking only | `ranking_changed=True` | Test selection around the boundary |
+| Reserve | Change `reserves` | Exercise primary failure, reserve and exhaustion |
+| Dependency | `downstream=["check"]` | Verify the changed stage and its dependants |
+
+A coverage gap blocks release. A clean plan only identifies the checks to run. Use [the paired pilot](PILOT.md) to compare end-to-end performance and [the economic ledger](ECONOMICS.md) for the cost of operating the change.
+
 ## When does a second coding model pay for itself?
 
 The [offline simulator](../README.md#try-it-offline) uses 1,000 input tokens and 200 output tokens per coding request. Model C costs $0.00216 and qualifies for routine requests. Model D costs $0.00720 and qualifies for both tiers. The other three tasks stay fixed.

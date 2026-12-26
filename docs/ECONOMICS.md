@@ -1,0 +1,50 @@
+# What does a second model cost?
+
+[Overview](../README.md) · [Scenario inputs](CONFIGURATION.md) · [Pricing simulator](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it#calculator)
+
+All prices are synthetic USD. One request has a plan and a draft. Each call assumes 2,000 input and 500 output tokens. Multiply each token count by its own per-million rate, sum and divide by a million. Cached input, if supplied to `estimate_inference_cost`, uses the cached rate where available.
+
+| Model | Input / million | Output / million | Call |
+| --- | ---: | ---: | ---: |
+| Small | $1.25 | $5 | $0.005 |
+| Medium | $5 | $20 | $0.020 |
+| Capable | $10 | $40 | $0.040 |
+| Reserve | $7.50 | $30 | $0.030 |
+
+## Reconcile month one
+
+| Expense | A | B | C |
+| --- | ---: | ---: | ---: |
+| 100,000 plans | $2,000 | $4,000 | $4,000 |
+| Final drafts | $2,000 | $2,000 | $800 |
+| Repeat planning and unnecessary drafts | $0 | $0 | $90 |
+| Selection | $0 | $0 | $100 |
+| Retry and incremental reserve cost | $42 | $42 | $42 |
+| Human review | $2,000 | $2,000 | $2,000 |
+| Support and upkeep | $200 | $300 | $610 |
+| One release | $100 | $200 | $500 |
+| **Operating total** | **$6,342** | **$8,542** | **$8,142** |
+
+For C, 80,000 summaries save 1.5 cents each. Of 20,000 complex requests, 10% need one extra $0.04 plan and $0.005 draft. The final Medium draft is already in the ledger. Reserve replaces Medium on 1% of complex drafts, so only the $0.01 difference is added 200 times. Two thousand retries add $40. One thousand reviews cost $2 each.
+
+**Break-even.** B minus C saves $0.0101 per request before $610 incremental monthly overhead. Round $610 / $0.0101 up to 60,397. This covers operations. Setup adds 80 hours × $60, recovered in month 12. The cumulative benefit at 24 months is $4,800. Monthly growth and price reductions compound as annual factors raised to month index / 12. First payback can reverse. The engine compares full-horizon totals among eligible strategies, preferring the simpler one on a tie.
+
+**Acceptance and agreement are separate.** All three initially assume 99% acceptance for the cost denominator. Repeat agreement of 95%, 99% and 99% is screened against 98%. Measure actual correctness separately. The 24-month cost per accepted answer includes setup and unsuccessful work. No discounting, escaped-error loss, tax or reviewer waiting time is assumed.
+
+## Reproduce a change
+
+Run `python3 -m examples.portfolio.run --scenario NAME`.
+
+| NAME | Expected decision |
+| --- | --- |
+| `analyst` | A qualifies at 99% agreement and is cheapest at 10,000 requests |
+| `three-releases` | B costs $200 less monthly |
+| `extra-review` | Two additional reviews per thousand erase C’s operating gain. B avoids setup |
+| `quality-failure` | C saves $400 but misses the 98% floor |
+| `medium-half-price` | B saves $400 monthly |
+| `small-half-price` | C saves $605 monthly |
+| `half-price` | B saves $155 monthly when all prices halve |
+
+The $300 additional testing budget per release is editable. The [release planner](EVALUATION.md) estimates labour for a specified change. Estimate the difference between B and C on a representative release mix, then **replace** the allowance. Adding a full release estimate to the allowance counts work twice.
+
+Only the illustrated A/B/C assignments are priced. An incompatible assignment is excluded from the projection. For different architectures, use paired measurements or extend the ledger. The [single-task planner](../routing_plan.py) can also identify two complementary models when neither covers the full workload. Record this as a coverage gain without inventing a saving.

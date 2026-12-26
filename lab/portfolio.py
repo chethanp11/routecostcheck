@@ -1,94 +1,83 @@
-"""Offline case replay. The planner is a rule-based fixture, not a model."""
+"""Compatibility entry point and offline trace generator."""
 import json
 from pathlib import Path
-from router import route_request
-from routing_plan import evaluation_plan
+from copy import deepcopy
+from economics import settings, priced_policy, SCENARIOS
+from policy import load_policy, read, CONFIG
+from routing_plan import release_plan
+from workflow import run_workflow
 
 ROOT = Path(__file__).parent
-PRICES = {"Small": 1.25, "Medium": 5, "Capable": 10, "Reserve": 7.5}
-ROUTES = {"plan": ["Capable"], "draft": ["Small", "Medium"], "check": ["Medium"]}
-# Only plan and draft are charged in the cost scenario. Check below is a
-# separate, optional QA agent used to demonstrate release impact.
-def choose(task, level, unavailable=()):
-    models = []
-    for name, price in PRICES.items():
-        models.append(dict(id=name, provider="example", enabled=name not in unavailable,
-            input_price_per_1m=price, output_price_per_1m=4*price,
-            estimated_latency_ms=1000, context_limit=16000, max_output_tokens=2000,
-            capabilities=["reasoning"], quality={task:dict(
-                score={"Small":.76,"Medium":.84,"Reserve":.84,"Capable":.94}[name], margin=.03)}))
-    return route_request(models, dict(task=task, complexity=level, input_tokens=2000, output_tokens=500),
-                         dict(task_routes=ROUTES, task_fallbacks={"draft":"Reserve"}))["selected"]
+PORTFOLIO = CONFIG.parent / "portfolio"
+CHANGES = ("prompt", "upgrade", "new", "policy", "fallback", "dependency", "initial", "retire", "replace")
 
-def replay(case):
-    if case not in ("summary","variance","hidden","offline","exhausted","missing"):
+
+def replay(case, policy=None):
+    cases = read("requests", PORTFOLIO)
+    if case not in cases:
         raise ValueError(case)
-    log = []
-    def call(task, level, down=()):
-        selected = choose(task,level,down)
-        if not selected:
-            log.append(["Hold","No qualified model",0])
-            return False
-        log.append([task,selected["model_id"],selected["estimated_cost"]])
-        return True
-    call("plan","high")
-    # Approved synthetic extracts. Quarter-end stock versus quarterly flow.
-    data = {"arrears_pct":[3.2,2.8], "loss_usd":[100000,120000],
-            "older_cohorts":[60000,85000], "other":[40000,35000]}
-    if case=="missing":
-        data.pop("other")
-    answer = "Arrears fell from 3.2% to 2.8%. Losses rose by $20,000."
-    evidence = case!="summary"
-    if case in ("hidden","summary"):
-        call("draft","low")
-        if evidence:
-            log.append(["Check","Draft lacks cohort attribution",0])
-            call("plan","high")
-    if evidence:
-        if "other" not in data or any(data["older_cohorts"][i]+data["other"][i]!=v
-                                     for i,v in enumerate(data["loss_usd"])):
-            return dict(case=case, events=log+[["Hold","Unreconciled data",0]],accepted=False)
-        delta=lambda key: data[key][1]-data[key][0]
-        log.append(["Tool","Reconcile cohort movements",0])
-        down={"offline":["Medium"],"exhausted":["Medium","Reserve"]}.get(case,[])
-        if not call("draft","medium",down):
-            return dict(case=case,events=log,accepted=False)
-        answer+=f' Older cohorts contributed +${delta("older_cohorts"):,} and others −${-delta("other"):,}. Cause remains unproven.'
-    return dict(case=case,events=log,accepted=True,answer=answer)
+    return dict(run_workflow(policy or load_policy(), cases[case], read("data", PORTFOLIO)), case=case)
 
-def impact(change, cases=100, minutes=.5, hourly=60):
-    """Work estimates for a separate optional QA configuration."""
-    old={**ROUTES,"draft":["Medium"]} if change=="new" else ROUTES
-    reserve={"draft":"Reserve"}
-    options={"prompt":dict(changed_tasks=["plan","draft"]),
-             "upgrade":dict(changed_models=["Medium"]), "new":{},
-             "policy":dict(ranking_changed=True),"fallback":dict(task_fallbacks=reserve),
-             "dependency":{}}
-    if change not in options or minutes<0 or hourly<0:
-        raise ValueError("Invalid scenario or rate")
-    plan=evaluation_plan(ROUTES,previous_routes=old,cases_per_pair=cases,**options[change])
-    graph={"plan":["draft"],"draft":["check"],"check":["release"],"release":[]}
-    impacted=set(plan["workflow_review_tasks"])
-    if change=="dependency":
-        impacted.add("check")
-    pending=list(impacted)
-    while pending:
-        for child in graph[pending.pop()]:
-            if child not in impacted:
-                impacted.add(child)
-                pending.append(child)
-    plan["workflow_scope"]=[k for k in graph if k in impacted]
-    # Two cases per affected stage, plus three route boundaries per routed task.
-    plan["integration_runs"]=2*len(impacted)+3*len(plan["routing_replay_tasks"])
-    plan["effort_hours"]=(plan["integration_runs"]+plan["component_runs"])*minutes/60
-    plan["labour_usd"]=round(hourly*plan["effort_hours"],2)
-    return plan
 
-if __name__=="__main__":
-    out=dict(replays=[replay(c) for c in ("summary","variance","hidden","offline","exhausted","missing")],
-             releases={c:impact(c) for c in ("prompt","upgrade","new","policy","fallback","dependency")})
-    (ROOT/"traces.json").write_text(json.dumps(out,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+def impact(change, cases=100, minutes=.5, hourly=60, policy=None, previous=None):
+    p = deepcopy(policy or load_policy())
+    old = deepcopy(previous or p)
+    args = {}
+    if change == "prompt":
+        args["changed_tasks"] = ["plan", "draft"]
+    elif change == "upgrade":
+        args["changed_models"] = ["Medium"]
+    elif change == "new":
+        if previous is None and p["id"] == "C":
+            old = load_policy("B")
+        p["routes"]["draft"] = p["summary"] = ["Small", "Medium"]
+    elif change == "policy":
+        args["ranking_changed"] = True
+    elif change == "fallback":
+        old["reserves"] = {}
+        p["reserves"] = {"draft": "Reserve"}
+        args["include_reserve"] = True
+    elif change == "dependency":
+        args["downstream"] = ["check"]
+    elif change == "initial":
+        old = None
+    elif change == "retire":
+        p["routes"]["draft"] = p["summary"] = ["Medium"]
+    elif change == "replace":
+        model = deepcopy(next(m for m in p["models"] if m["id"] == "Medium"))
+        model["id"] = "Medium v2"
+        p["models"].append(model)
+        for group in [*p["routes"].values(), p["summary"], p["breakdown"]]:
+            group[:] = ["Medium v2" if k == "Medium" else k for k in group]
+    elif change != "compare":
+        raise ValueError(change)
+    return release_plan(old, p, cases=cases, minutes=minutes, hourly=hourly, **args)
+
+
+def generate():
+    bundles = {}
+    for scenario in ("default", "half-price", "medium-half-price", "small-half-price"):
+        x = settings(SCENARIOS[scenario])
+        bundles[scenario] = {}
+        for name in "ABC":
+            p = priced_policy(name, x)
+            rows = []
+            for case in read("requests", PORTFOLIO):
+                result = replay(case, p)
+                # Compress repeated diagnostics in the offline bundle.
+                rows.append({k: v for k, v in result.items() if k != "trace"})
+            bundles[scenario][name] = rows
+    releases = {}
+    for name in "ABC":
+        p = load_policy(name)
+        releases[name] = {k: impact(k, policy=p, previous=p) for k in CHANGES}
+        for prior in "ABC":
+            releases[name][prior] = impact("compare", policy=p, previous=load_policy(prior))
+    return dict(bundles=bundles, plans=releases, replays=bundles["default"]["C"], releases=releases["C"])
+
+
+if __name__ == "__main__":
+    out = generate()
+    (ROOT / "traces.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"))+"\n", encoding="utf8")
     for entry in out["replays"]:
-        print(entry["case"],entry["accepted"],entry["events"])
-    for key,value in out["releases"].items():
-        print(key,value["component_runs"],value["workflow_scope"],value["labour_usd"])
+        print(entry["case"], entry["accepted"], entry["events"])

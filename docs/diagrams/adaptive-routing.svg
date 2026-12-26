@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 594" role="img" aria-labelledby="title desc"><title id="title">A correct total can miss the question</title><desc id="desc">Request   ·   Which groups contributed?. The first plan asks for a summary. Small reports a $20,000 increase. Check   ·   Where is the breakdown?. The total reconciles, but the draft omits the movements by group. Replan   ·   Calculate both movements. Older accounts add $25,000. Other accounts offset $5,000. Verify   ·   Both periods must reconcile. If a group is missing, hold the answer and obtain the evidence. Draft   ·   Medium explains the contribution. The two changes explain the total. The underlying cause is still unknown.</desc><rect width="800" height="594" rx="20" fill="#f1f6fa"/><g font-family="Arial, sans-serif">
+<text x="32" y="39" fill="#00695c" font-size="15" text-anchor="start" font-weight="700">03   /   REQUEST TRACE</text>
+<text x="32" y="80" fill="#102e50" font-size="30" text-anchor="start" font-weight="700">A correct total can miss the question</text>
+<rect x="32" y="102" width="736" height="80" rx="12" fill="white"/>
+<circle cx="65" cy="142" r="20" fill="#086e66"/>
+<text x="65" y="148" fill="#ffffff" font-size="18" text-anchor="middle" font-weight="700">1</text>
+<text x="106" y="133" fill="#16365b" font-size="21" text-anchor="start" font-weight="700">Request   ·   Which groups contributed?</text>
+<text x="106" y="161" fill="#173655" font-size="18" text-anchor="start" font-weight="400">The first plan asks for a summary. Small reports a $20,000 increase.</text>
+<rect x="32" y="188" width="736" height="80" rx="12" fill="white"/>
+<rect x="64" y="168" width="3" height="45" rx="0" fill="#70aba9"/>
+<circle cx="65" cy="228" r="20" fill="#086e66"/>
+<text x="65" y="234" fill="#ffffff" font-size="18" text-anchor="middle" font-weight="700">2</text>
+<text x="106" y="219" fill="#16365b" font-size="21" text-anchor="start" font-weight="700">Check   ·   Where is the breakdown?</text>
+<text x="106" y="247" fill="#173655" font-size="18" text-anchor="start" font-weight="400">The total reconciles, but the draft omits the movements by group.</text>
+<rect x="32" y="274" width="736" height="80" rx="12" fill="white"/>
+<rect x="64" y="254" width="3" height="45" rx="0" fill="#70aba9"/>
+<circle cx="65" cy="314" r="20" fill="#086e66"/>
+<text x="65" y="320" fill="#ffffff" font-size="18" text-anchor="middle" font-weight="700">3</text>
+<text x="106" y="305" fill="#16365b" font-size="21" text-anchor="start" font-weight="700">Replan   ·   Calculate both movements</text>
+<text x="106" y="333" fill="#173655" font-size="18" text-anchor="start" font-weight="400">Older accounts add $25,000. Other accounts offset $5,000.</text>
+<rect x="32" y="360" width="736" height="80" rx="12" fill="white"/>
+<rect x="64" y="340" width="3" height="45" rx="0" fill="#70aba9"/>
+<circle cx="65" cy="400" r="20" fill="#086e66"/>
+<text x="65" y="406" fill="#ffffff" font-size="18" text-anchor="middle" font-weight="700">4</text>
+<text x="106" y="391" fill="#16365b" font-size="21" text-anchor="start" font-weight="700">Verify   ·   Both periods must reconcile</text>
+<text x="106" y="419" fill="#173655" font-size="18" text-anchor="start" font-weight="400">If a group is missing, hold the answer and obtain the evidence.</text>
+<rect x="32" y="446" width="736" height="80" rx="12" fill="white"/>
+<rect x="64" y="426" width="3" height="45" rx="0" fill="#70aba9"/>
+<circle cx="65" cy="486" r="20" fill="#086e66"/>
+<text x="65" y="492" fill="#ffffff" font-size="18" text-anchor="middle" font-weight="700">5</text>
+<text x="106" y="477" fill="#16365b" font-size="21" text-anchor="start" font-weight="700">Draft   ·   Medium explains the contribution</text>
+<text x="106" y="505" fill="#173655" font-size="18" text-anchor="start" font-weight="400">The two changes explain the total. The underlying cause is still unknown.</text>
+<text x="32" y="567" fill="#07665f" font-size="17" text-anchor="start" font-weight="700">Estimated calls cost $0.105 with one replan, or $0.060 with a correct first plan.</text>
+</g></svg>

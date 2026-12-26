@@ -1,3 +1,9 @@
 __pycache__/
 *.py[cod]
 demo/preview.html
+lab/results.json
+trial.json
+pilot.json
+report.json
+settings.json
+.env

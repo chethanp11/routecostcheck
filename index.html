@@ -282,10 +282,22 @@
     <header>
       <h1>Selective Routing Algorithm</h1>
       <p>Keep stable tasks on a fixed model. Add a second model where it improves coverage or reduces costs after additional testing. Use the same approved map to route requests and plan release tests.</p>
-      <p><a href="#simulator">Offline simulator</a> &nbsp; / &nbsp; <a href="#quick-start">Quick start</a> &nbsp; / &nbsp; <a href="#inputs">Configuration</a> &nbsp; / &nbsp; <a href="SELECTIVE_ROUTING.md">Release guide</a></p>
+      <p><a href="#portfolio">Portfolio</a> · <a href="#simulator">Coding simulator</a> &nbsp; / &nbsp; <a href="#quick-start">Quick start</a> &nbsp; / &nbsp; <a href="#inputs">Configuration</a> &nbsp; / &nbsp; <a href="SELECTIVE_ROUTING.md">Release guide</a></p>
     </header>
-    <section class="card" id="simulator">
-      <h2>When is a second model worth testing?</h2>
+    <section class="card" id="portfolio">
+<h2>Start with the card portfolio</h2>
+<p><a href="lab/index.html">Open the connected lab</a> · <a href="https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it">Main article</a> · <a href="https://chethan-space.vercel.app/projects/selective-routing-algorithm">Interactive algorithm</a></p>
+<p>In the synthetic example, selective drafting saves $400 monthly. Halving Medium’s prices makes fixed drafting $400 cheaper. Apply the proposal locally and inspect which checks remain.</p>
+<pre>python3 -m examples.portfolio.run
+python3 -m examples.portfolio.run --scenario medium-half-price --apply
+python3 -m examples.portfolio.run --case hidden
+python3 -m examples.portfolio.pilot</pre>
+<img src="docs/diagrams/policy-lifecycle.svg" alt="Review a policy recommendation before retiring Small" style="width:100%;height:auto">
+<p><a href="docs/PORTFOLIO_WALKTHROUGH.md">Request trace</a> · <a href="docs/CONFIGURATION.md">Settings</a> · <a href="docs/PILOT.md">Pilot</a> · <a href="docs/ECONOMICS.md">Economics</a></p>
+</section>
+
+<section class="card" id="simulator">
+      <h2>Coding example · When is a second model worth testing?</h2>
       <p>In this synthetic workload, three tasks have fixed models. Coding uses C for routine requests and D when reasoning demands a higher quality score. At 100,000 coding requests a month, this pair saves an estimated $253.60 after $200 in additional costs.</p>
       <img src="demo/preview.png" alt="Routing simulator with five approved task and model combinations and 500 component runs" style="width:100%;height:auto;border-radius:8px">
       <p>Run the command below from the repository root. Open the printed file URL and reduce monthly traffic to 10,000. Try a coding prompt change or a model upgrade to see the effect on release testing.</p>

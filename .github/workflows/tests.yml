@@ -1,0 +1,31 @@
+name: Verify routing and examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify policies, ledgers and guides
+        run: |
+          python3 -m unittest discover
+          node --test lab/test.cjs
+          python3 -m examples.portfolio.run
+          python3 -m examples.portfolio.run --scenario medium-half-price --apply
+          python3 -m examples.portfolio.pilot
+      - name: Rebuild offline assets
+        run: |
+          python3 -m lab.portfolio
+          python3 -m lab.build
+          python3 -m demo.build
+          git diff --exit-code -- lab/traces.json lab/index.html

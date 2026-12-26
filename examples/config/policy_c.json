@@ -1,0 +1,31 @@
+{
+  "id": "C",
+  "version": "2.0",
+  "routes": {
+    "plan": [
+      "Capable"
+    ],
+    "draft": [
+      "Small",
+      "Medium"
+    ],
+    "check": [
+      "Medium"
+    ]
+  },
+  "summary": [
+    "Small",
+    "Medium"
+  ],
+  "breakdown": [
+    "Medium"
+  ],
+  "reserves": {
+    "draft": "Reserve"
+  },
+  "max_replans": 1,
+  "max_cost": 0.05,
+  "max_latency_ms": 5000,
+  "min_quality": 0.7,
+  "growth_factor": 1.25
+}

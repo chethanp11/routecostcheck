@@ -1,0 +1,10 @@
+# Change log
+
+## 2.0 · Connected portfolio example
+
+- Compare application costs, review the recommendation and apply a local trial. The original single-task optimiser and router remain available with their existing signatures.
+- Hold on an unavailable planner, drafter or replan. Reserve selection precedes dispatch. Adapter failures do not trigger silent retries.
+- Compare policy versions, inspect release scope and replay paired synthetic cases against independent expected evidence.
+- Rebuild the offline lab using [these steps](lab/README.md). The bundled traces now include per-policy scenarios. The original default `replays` and `releases` keys remain.
+- The lab supports independent output rates. Users changing an input rate should set its matching `Output` rate explicitly if they want both to move. Existing `lab/sample.json` and `python3 -m demo.build` remain usable.
+- The [portfolio guide](docs/PORTFOLIO_WALKTHROUGH.md) is the primary starting point. The [coding example](docs/EVALUATION.md) remains a separate workload.

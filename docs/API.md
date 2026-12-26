@@ -4,6 +4,32 @@
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
 
+## Portfolio API
+
+All examples below use [these configuration records](CONFIGURATION.md). Import from the module in the first column. Results are ordinary dictionaries unless stated otherwise. Costs are USD and durations are milliseconds unless the name states otherwise.
+
+| Module and signature | Result, example and limits |
+| --- | --- |
+| `policy.load_policy(name="C", root=CONFIG)` | `load_policy("B")` loads a fresh fixed snapshot. A path loads a previously exported snapshot. |
+| `policy.validate_policy(p)` · `validate_coverage(p)` | Return a validated map or a list of uncovered tasks and categories. A valid default C returns `[]` for coverage. Schema errors raise `ValueError` or missing-field errors. |
+| `policy.compare_policies(old, new)` | Added and retired primary pairs and changed fields. C to B retires Draft / Small. |
+| `policy.apply_trial_policy(proposal, *, approved=False)` · `export_policy(p, path)` | Explicit approval returns an independent local copy. Missing approval raises `PermissionError`. Gaps raise `ValueError`. Export overwrites the requested JSON file. |
+| `economics.compare_strategies(overrides=None, root=CONFIG)` | `compare_strategies()["winner"]` is C at defaults. Returns rows, monthly series, B vs C curve and assumptions. Invalid settings raise `ValueError`. A Hold is a decision, never a policy ID. |
+| `economics.priced_policy(name, x, root=CONFIG)` | Supply the comparison’s `settings`. Returns the selected map at month-one rates. |
+| `economics.estimate_inference_cost(model, inputs, outputs, cached=0)` | Small at 2000/500 costs $0.005. Cached input cannot exceed total input. |
+| `economics.estimate_operating_cost(x, name, rates, month=0)` | Per-call USD rates keyed by model ID and zero-based month produce volume, ledger, fixed, variable and monthly costs. Internal repeat, review and release helpers use the same settings. |
+| `economics.calculate_break_even(b, c)` · `calculate_payback(curve)` · `recommend_strategy(rows)` | Supply the two first-month rows, cumulative B minus C series or keyed strategy records. Defaults yield 60397, 12 and a (C, explanation) tuple. Undefined thresholds or payback return `None`. |
+| `workflow.run_workflow(policy, case, data, adapters=None)` | [Requests](../examples/portfolio/requests.json) and [facts](../examples/portfolio/data.json) yield events, per-call trace, total estimate and accepted answer or hold reason. The [integration guide](INTEGRATION.md) defines adapter payloads. |
+| `routing_plan.release_plan(old, new, *, cases=100, minutes=.5, hourly=60, graph=None, include_reserve=False, downstream=(), **changes)` | Adds dependency scope, integration checks, labour and coverage to `evaluation_plan`. See [examples](EVALUATION.md). Invalid counts or rates raise `ValueError`. |
+| `evaluation.load_evaluation_cases(path)` · `read_scores(path)` | Read unique JSON cases and optional CSV grades keyed by case and policy. Reject duplicates and invalid flags. |
+| `evaluation.run_paired_evaluation(cases, expected, data, policies, scores=None, adapters=None)` | Requires B and C, unique case IDs and matching expected evidence. Returns outcomes, metrics by category and missed opportunities. See [pilot](PILOT.md). |
+| `evaluation.score_outcomes(result, expected, grade=None)` · `aggregate_metrics(rows)` | Score a single verified result and aggregate a nonempty sequence. A correct hold is counted separately from a delivered answer. |
+| `evaluation.collect_attempt_costs(attempts, field="actual_cost_usd")` | Sum attempt records including failures. Unknown charges yield `None`. |
+| `evaluation.assess_policy(base, trial, *, net=None, quality_ok=None, latency_ok=None, simulated=True)` | Takes aggregate metrics and externally verified decision inputs. Defaults to insufficient evidence, with critical failures taking precedence. |
+| `evaluation.export_report(report, path)` | Write the supplied report as UTF-8 JSON. File errors propagate. |
+
+Trace construction, selection preparation, simulated adapters and replan helpers are implementation details. The original low-level interfaces follow.
+
 ## Offline planning
 
 | Function | Purpose |
@@ -89,6 +115,8 @@ Complexity is **always explicit and caller-supplied** unless you pass a `classif
 The entire complexity map is validated before request processing, including unused tiers. Keys must be nonempty strings (not whitespace-only), and each tier must be a dict containing only `min_quality` and/or `required_capabilities`. Unknown keys (including typos) are rejected. Non-`None` `min_quality` values must be finite numbers in `[0, 1]` (not booleans); non-`None` `required_capabilities` must be lists/tuples of nonempty, non-whitespace strings. Both fields may be omitted or `None`; empty capability sequences are valid. Malformed configuration returns `no_match` with `input_errors`, without invoking an adapter or mutating caller inputs.
 
 ## Selective routing diagnostics
+
+The `decision_summary(decision)` helper accepts a `route_request` result and returns the selected ID, eligible candidates, per-model exclusion codes, reason, fallback flag and standby ID. It omits the model catalogue. A held request returns a null model.
 
 With `options["task_routes"]`, a task needs an approved entry, a quality floor and valid evidence. An unknown task or a missing approved model ID produces an input error for that task. A valid request with no effective quality floor can still receive one from a classifier during dispatch. Without a floor, selection returns `no_match`.
 

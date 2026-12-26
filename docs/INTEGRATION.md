@@ -4,6 +4,34 @@
 
 Try a local example first. Use the approved map in your application to define one or two primary models and an optional reserve per task. The adapter examples below also show the original catalog-wide behaviour when the map is omitted.
 
+## Integrate one task at a time
+
+**1. Establish a baseline.** Inventory tasks, evidence requirements and current model versions. Run `python3 -m examples.portfolio.run --current B` to see fixed routing. Copy [the configuration](CONFIGURATION.md) and replace illustrative workload assumptions with validated estimates.
+
+**2. Compare and approve a trial.** Review exclusion reasons, coverage and total cost. This example explicitly approves a local trial after the comparison.
+
+```python
+from economics import compare_strategies, priced_policy
+from policy import apply_trial_policy
+from routing_plan import release_plan
+from lab.portfolio import replay
+
+decision = compare_strategies({"medium": 2.5, "mediumOutput": 10})
+assert decision["winner"] == "B"
+old = priced_policy("C", decision["settings"])
+candidate = priced_policy(decision["winner"], decision["settings"])
+trial = apply_trial_policy(candidate, approved=True)
+assert replay("summary", trial)["events"][-1][1] == "Medium"
+scope = release_plan(old, trial)
+assert scope["integration_runs"] == 9
+```
+
+**3. Integrate the workflow.** For individual steps pass an approved route map to `route_request` or `dispatch_step`. For the full example call `run_workflow(policy, case, data, adapters)`. Supply a mapping from model ID to callable. A planning adapter receives the case and feedback and returns `summary` or `breakdown`. A drafting adapter returns the structured evidence from the requested tool result. See [offline adapters](../examples/portfolio/adapters.py) and [checks](../examples/portfolio/checks.py). The sample checks are specific to this dataset.
+
+**4. Record and recover.** Queue a held case with its decision reason. Log each attempted dispatch, charged usage and elapsed time even on failure. Exclude private prompts, provider secrets and raw customer records from traces. Keep the prior map and use [paired evaluation](PILOT.md) before switching. For an unchanged ID with a new model version, explicitly supply `changed_models` to the [release planner](EVALUATION.md). If a critical check fails, disable the trial and restore the prior version.
+
+The following lower-level examples use the separate coding catalogue. The optional provider adapter is an integration sketch tested offline with a mock client.
+
 ## Quick Start (Offline)
 
 From the repository root, with Python 3.10+:

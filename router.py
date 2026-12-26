@@ -1072,6 +1072,22 @@ def route_request(
     }
 
 
+def decision_summary(decision: dict[str, Any]) -> dict[str, Any]:
+    """Project a decision for a trace without copying payloads or the full catalogue."""
+    chosen = decision["selected"] or {}
+    summary = decision.get("request_summary") or {}
+    evaluated = {m["model_id"] for m in decision["candidates"]}
+    reserve = summary.get("fallback_model_id")
+    return dict(
+        reason=decision["reason"],
+        model=chosen.get("model_id"),
+        eligible=[m["model_id"] for m in decision["qualified"]],
+        excluded={m["model_id"]: [e["code"] for e in m["exclusions"]] for m in decision["excluded"]},
+        fallback=bool(chosen and summary.get("fallback_checked")),
+        standby=reserve if reserve and reserve not in evaluated else None,
+    )
+
+
 def dispatch_step(
     catalog: Any,
     adapters: Mapping[str, Callable[[Any, dict[str, Any]], Any]],

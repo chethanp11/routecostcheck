@@ -2,6 +2,28 @@
 
 [Overview](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Integration guide](docs/INTEGRATION.md) · [Evaluation guide](docs/EVALUATION.md)
 
+## Decide whether to add a choice
+
+The first question is whether **one model** satisfies the application’s quality and resource requirements. The second is whether a particular task needs a **different fixed model**. Only then ask whether variation within the task warrants a choice at request time.
+
+In the [portfolio](docs/PORTFOLIO_WALKTHROUGH.md), assigning the planning step to Capable addresses the assumed agreement gap. This still leaves every step fixed. A second drafter is worth testing only if it covers additional requirements or the reduction in cost survives misclassification, review, evaluation, support and implementation costs.
+
+| Need | Action | Evidence |
+| --- | --- | --- |
+| A better default | Replace one model | Compare old and new versions on the same unseen cases |
+| A stable difference between tasks | Fix a specialist for each task | Check the whole answer after handoffs |
+| A useful difference within a task | Approve a second primary | Test both models and the selection boundary |
+| Availability protection | Qualify a separate reserve | Exercise failure, fallback and review |
+| Missing evidence | Request the evidence or hold | Reconcile both periods before release |
+
+[Price the strategies](docs/ECONOMICS.md) · [Inspect a trial](docs/CONFIGURATION.md) · [Validate the result](docs/PILOT.md)
+
+## From approval to retirement
+
+![A half-price model changes the recommended assignment without changing the active map](docs/diagrams/policy-lifecycle.svg)
+
+A policy describes the allowable choices. For each request the router excludes disabled or unsupported models, applies the minimum quality after the uncertainty allowance, checks context, output, time and budget limits, then ranks qualifying primaries by estimated cost. A permitted reserve must independently qualify. See [the exact tie-breaks](docs/ARCHITECTURE.md). After a change, recheck the simplest baseline. Retire the second primary if its advantage disappears and the remaining map still covers the required work.
+
 ## Strategy
 
 Start with one approved model for each task. Add a second only where variation
@@ -126,7 +148,7 @@ queue. A missing adapter or failed provider call never triggers another call.
 
 ### 3. Plan release tests
 
-![A coding prompt change and a model C upgrade overlap on coding with C. Retest three distinct pairs.](docs/diagrams/release.svg)
+The following coding example combines a prompt change with a model upgrade. For a policy retirement instead, see the [portfolio release example](docs/EVALUATION.md).
 
 ```python
 from routing_plan import evaluation_plan

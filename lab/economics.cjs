@@ -2,6 +2,7 @@
 const base = {
   volume:100000, routine:80, miss:10, releases:1, months:24, growth:0, decline:0,
   input:2000, output:500, small:1.25, medium:5, capable:10, reserve:7.5,
+  smallOutput:5, mediumOutput:20, capableOutput:40, reserveOutput:30,
   price:100, retry:2, fallback:1, review:1, reviewCost:2, failed:1, extraReview:0,
   route:.001, hourly:60, buildHours:80, upkeep:310, retest:300, automation:0,
   pairs:1, consistency:99, floor:98, aScore:95, bScore:99, maxSeconds:6
@@ -21,7 +22,9 @@ function simulate(params={}){
     if(x[k]>100)throw Error('Percentage exceeds 100');
   }
   if(x.growth>200||x.price>1000||x.review+x.extraReview>100||x.months>120||x.volume<1||
-    ['months','pairs'].some(k=>!Number.isInteger(x[k])||x[k]<1))throw Error('Check horizon, volume or rates');
+    ['input','output'].some(k=>!Number.isInteger(x[k]))||['months','pairs'].some(k=>!Number.isInteger(x[k])||x[k]<1))throw Error('Check horizon, volume or rates');
+  const cost = k => (x[k]*x.input+x[k+'Output']*x.output)*x.price/1e8;
+  const fits = k => (x[k]*x.input+x[k+'Output']*Math.ceil(1.25*x.output))*x.price/1e8 <= .05;
   const hard=1-x.routine/100, hidden=hard*x.miss/100, ok=1-x.failed/100;
   const scores=[x.aScore,x.bScore,x.consistency];
   const rows=['A','B','C'].map((id,i)=>{
@@ -30,11 +33,12 @@ function simulate(params={}){
     const series=[];
     // One plan/draft cycle per request by default. Each extra cycle repeats the same mix.
     const seconds=(i?3:2)+x.retry/100+(c?3*hidden+.05:0);
-    const eligible=ok>0&&scores[i]>=x.floor&&seconds*x.pairs<=x.maxSeconds;
+    const eligible=x.output<=1600 && x.input+Math.ceil(1.25*x.output)<=16000 &&
+      fits('medium') && (!i||fits('capable')) && (!c||(fits('small')&&cost('small')<cost('medium'))) && ok>0&&scores[i]>=x.floor&&seconds*x.pairs<=x.maxSeconds;
     for(let t=0;t<x.months;t++){
       const volume=x.volume*Math.pow(1+x.growth/100,t/12);
-      const units=(x.input+4*x.output)/1e6*x.price/100*Math.pow(1-x.decline/100,t/12);
-      const [s,m,l,r]=[x.small,x.medium,x.capable,x.reserve].map(v=>v*units);
+      const factor=Math.pow(1-x.decline/100,t/12);
+      const [s,m,l,r]=['small','medium','capable','reserve'].map(k=>cost(k)*factor);
       const plan=i?l:m;
       const ledger={
         plan, draft:c?s*(1-hard)+m*hard:m,
@@ -57,7 +61,7 @@ function simulate(params={}){
   const gap=c.first.fixed-b.first.fixed;
   const curve=c.series.map((p,i)=>b.series[i].total-p.total);
   const pay=curve.findIndex(n=>n>=-1e-7);
-  const valid=rows.filter(r=>r.eligible).sort((a,b)=>a.total-b.total);
+  const valid=rows.filter(r=>r.eligible).sort((a,b)=>Math.round(a.total*1e6)-Math.round(b.total*1e6));
   return {rows,unit,gap,curve,net:curve.at(-1),payback:pay<0?null:pay+1,
     threshold:unit>0?Math.ceil(gap/unit-1e-7):null,
     winner:valid[0]?.id||'Hold'};

@@ -1,0 +1,13 @@
+{
+  "summary":{"question":"How did arrears and losses change?","requires":"summary"},
+  "variance":{"question":"Which groups contributed to the increase in losses?","requires":"breakdown"},
+  "hidden":{"question":"Where did the loss increase come from?","requires":"breakdown","first":"summary"},
+  "offline":{"requires":"breakdown","down":{"plan":["Medium"],"draft":["Medium"]}},
+  "exhausted":{"requires":"breakdown","down":{"plan":["Medium"],"draft":["Medium","Reserve"]}},
+  "missing":{"requires":"breakdown","omit":"other"},
+  "no-planner":{"requires":"summary","down":{"plan":["Capable","Medium"]}},
+  "no-drafter":{"requires":"summary","down":{"plan":["Medium"],"draft":["Medium","Small","Reserve"]}},
+  "budget":{"requires":"summary","budget":0.001},
+  "quality":{"requires":"summary","floor":0.78},
+  "incomplete":{"requires":"breakdown","omit_groups":true}
+}
