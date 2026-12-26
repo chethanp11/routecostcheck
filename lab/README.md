@@ -4,7 +4,10 @@ Open [index.html](index.html) from a local copy. Try **Conversation**, **Extra r
 
 [When Does Model Routing Become Economically Justified?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [How assignments multiply](https://www.youtube.com/watch?v=fV84oBQuaVo&t=24s)
 
-[Watch the cost comparison](https://www.youtube.com/watch?v=PkHlRWbKfAc) · [How Does Model Routing Adapt as Tasks Get Harder?](https://www.youtube.com/watch?v=HVwal_nJEIg) · [See the missed requirement at 00:56](https://www.youtube.com/watch?v=HVwal_nJEIg&t=56s)
+| [When Does Model Routing Become Economically Justified?](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [How Does Model Routing Adapt as Tasks Get Harder?](https://www.youtube.com/watch?v=QmAGK52ahIE) |
+| --- | --- |
+| [![Does AI routing save money? Play the 3:07 video](../docs/videos/economics.webp)](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [![Does complexity change model routing? Play the 3:07 video](../docs/videos/planner.webp)](https://www.youtube.com/watch?v=QmAGK52ahIE) |
+| **3:07** · [Compare routing costs at 01:18](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=78s) · [Change the release frequency at 01:58](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=118s) | **3:07** · [Spot the missing breakdown at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s) · [See the model switch at 01:57](https://www.youtube.com/watch?v=QmAGK52ahIE&t=117s) |
 
 ## Reproduce the example
 

@@ -26,7 +26,7 @@ Dispatch guarantees:
 - Missing adapters and ``no_match`` decisions never invoke any model callable.
 - Exceptions raised by caller-supplied adapters or classifiers propagate directly.
 
-All values in ``ILLUSTRATIVE_CATALOG`` are synthetic examples for demonstration
+All values in ``ILLUSTRATIVE_CATALOG`` are examples for demonstration
 only — not live provider pricing or verified benchmark scores.
 """
 

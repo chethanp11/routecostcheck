@@ -8,9 +8,14 @@ Imagine you change the prompt that writes a query. Which models could receive th
 
 [When Does Model Routing Become Economically Justified?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Evaluation walkthrough](https://www.youtube.com/watch?v=fV84oBQuaVo)
 
-[Watch the cost comparison](https://www.youtube.com/watch?v=PkHlRWbKfAc) · [How Does Model Routing Adapt as Tasks Get Harder?](https://www.youtube.com/watch?v=HVwal_nJEIg) · [See the missed requirement at 00:56](https://www.youtube.com/watch?v=HVwal_nJEIg&t=56s) · [Lab guide](lab/README.md)
+| [When Does Model Routing Become Economically Justified?](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [How Does Model Routing Adapt as Tasks Get Harder?](https://www.youtube.com/watch?v=QmAGK52ahIE) |
+| --- | --- |
+| [![Does AI routing save money? Play the 3:07 video](docs/videos/economics.webp)](https://www.youtube.com/watch?v=pPp-ubfTNmI) | [![Does complexity change model routing? Play the 3:07 video](docs/videos/planner.webp)](https://www.youtube.com/watch?v=QmAGK52ahIE) |
+| **3:07** · [Compare routing costs at 01:18](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=78s) · [Change the release frequency at 01:58](https://www.youtube.com/watch?v=pPp-ubfTNmI&t=118s) | **3:07** · [Spot the missing breakdown at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s) · [See the model switch at 01:57](https://www.youtube.com/watch?v=QmAGK52ahIE&t=117s) |
 
-Open `lab/index.html` locally. Start with Conversation, switch to Extra review and compare the payback. Replay a summary, a variance explanation and a failed fallback. Then change the shared prompt and check the downstream scope. All examples are synthetic.
+[Lab guide](lab/README.md)
+
+Open `lab/index.html` locally. Start with Conversation, switch to Extra review and compare the payback. Replay a summary, a variance explanation and a failed fallback. Then change the shared prompt and check the downstream scope. The lab uses simulated data.
 
 To rebuild and check the portfolio example with Python 3.10+ and Node 18+ from the repository root, run
 

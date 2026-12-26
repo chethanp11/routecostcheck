@@ -166,7 +166,7 @@ Fallback selection precedes dispatch. An exception never triggers a second model
 
 ## Limitations & Non-Claims
 
-- **Illustrative data only:** bundled prices, latency estimates, limits, and quality records are synthetic examples.
+- **Example data**. The bundled prices, latency estimates, limits and quality records are simulated.
 - **No automatic complexity inference:** callers must supply `complexity` or provide their own `classifier` callback.
 - **Estimates, not enforced limits or guarantees:** `input_tokens`, `cached_input_tokens`, `output_tokens`, and `estimated_latency_ms` are caller-supplied estimates. `max_cost` and `max_latency_ms` filter only against those estimates—they are **not** enforced provider-side output, spend, or SLA caps. Actual usage, billing, and elapsed latency can differ; the integrator must enforce hard limits in its adapter or provider settings as appropriate.
 - **Allowlist is caller-controlled, not automatic governance:** `allowed_model_ids` lets the caller restrict eligible models for sensitive or critical steps; `router.py` does not detect sensitivity, PII, or compliance requirements automatically.

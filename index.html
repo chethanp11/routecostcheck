@@ -314,7 +314,7 @@
 }}</pre>
     </section>
     <div class="notice" role="note">
-      <strong>Illustrative Example Data:</strong> All model identifiers, prices, latency estimates, context limits,
+      <strong>Example Data:</strong> All model identifiers, prices, latency estimates, context limits,
       capabilities, and quality evidence in <code>ILLUSTRATIVE_CATALOG</code> inside
       <code>router.py</code> are synthetic placeholders created to demonstrate the routing policy.
       They are not live provider pricing or verified benchmark scores, and this repository makes no
@@ -758,7 +758,7 @@ python3 -m unittest -v</pre>
       <section class="card" id="limitations">
         <h2>Limitations &amp; Non-Claims</h2>
         <ul>
-          <li><strong>Illustrative data only:</strong> bundled prices, latency estimates, limits, and quality records are synthetic examples.</li>
+          <li><strong>Example data.</strong> The bundled prices, latency estimates, limits and quality records are simulated.</li>
           <li><strong>Caller-supplied complexity:</strong> this module does not inspect prompts or infer task difficulty on its own. An optional <code>classifier(payload, request)</code> callback is only invoked when the caller omits <code>complexity</code>.</li>
           <li><strong>Estimates, not enforced limits or guarantees:</strong> token counts and <code>estimated_latency_ms</code> are caller-supplied estimates; <code>max_cost</code> and <code>max_latency_ms</code> filter only against those estimates and are <strong>not</strong> enforced provider-side spend, output, or SLA caps. Actual usage, billing, and elapsed latency can differ; enforce hard limits in your adapter or provider settings.</li>
           <li><strong>Allowlist is not automatic governance:</strong> <code>allowed_model_ids</code> is an explicit caller policy hook, not automated PII or criticality classification.</li>

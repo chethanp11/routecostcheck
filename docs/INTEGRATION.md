@@ -17,7 +17,7 @@ The first command runs several mock steps and prints the selected model, estimat
 
 ## Handle a request when no primary qualifies
 
-Configure a fallback in trusted application settings. In this synthetic example,
+Configure a fallback in trusted application settings. In this example,
 C misses the quality floor. D needs $0.00800 after output headroom. A slower
 reserve E needs $0.00600. It can take the first request. The second goes to a
 local review list and the third proceeds normally.

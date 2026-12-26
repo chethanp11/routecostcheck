@@ -12,7 +12,7 @@ ROUTES = {"plan": ["Capable"], "draft": ["Small", "Medium"], "check": ["Medium"]
 def choose(task, level, unavailable=()):
     models = []
     for name, price in PRICES.items():
-        models.append(dict(id=name, provider="fictional", enabled=name not in unavailable,
+        models.append(dict(id=name, provider="example", enabled=name not in unavailable,
             input_price_per_1m=price, output_price_per_1m=4*price,
             estimated_latency_ms=1000, context_limit=16000, max_output_tokens=2000,
             capabilities=["reasoning"], quality={task:dict(

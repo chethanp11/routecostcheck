@@ -1393,7 +1393,7 @@ class TestDocumentationHtml(unittest.TestCase):
         self.assertIn("route_request", html)
         self.assertIn("dispatch_step", html)
         self.assertIn("AgentStepRouter", html)
-        self.assertIn("Illustrative Example Data", html)
+        self.assertIn("Example Data", html)
         self.assertIn("caller-supplied", html.lower())
         self.assertNotIn("<script", html.lower())
 
