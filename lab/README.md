@@ -1,6 +1,6 @@
 # Run the portfolio lab offline
 
-[Repository quick start](../README.md) · [Interactive website](https://chethan-space.vercel.app/projects/selective-routing-algorithm) · [Economics](../docs/ECONOMICS.md) · [Request cases](../docs/PORTFOLIO_WALKTHROUGH.md)
+[Repository quick start](../README.md) · [Interactive website](https://chethan-space.vercel.app/frameworks/routing-assessment-framework) · [Economics](../docs/ECONOMICS.md) · [Request cases](../docs/PORTFOLIO_WALKTHROUGH.md)
 
 Open `lab/index.html` from a local checkout. No server, key or installation is needed. The browser calculates projections and reads Python-generated traces for supported settings.
 

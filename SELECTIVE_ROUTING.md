@@ -1,6 +1,10 @@
-# Selective routing design and requirements
+# How to assess a routing strategy
 
 [Overview](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Integration guide](docs/INTEGRATION.md) · [Evaluation guide](docs/EVALUATION.md)
+
+## What should the assessment produce?
+
+Record the best eligible baseline, the capability gap or net saving you expect, the evidence needed to verify it and the condition that would reverse the decision. A second model can replace an existing one, serve a fixed task or share a task. Only the last case requires a choice on individual requests.
 
 ## Decide whether to add a choice
 
@@ -24,7 +28,7 @@ In the [portfolio](docs/PORTFOLIO_WALKTHROUGH.md), assigning the planning step t
 
 A policy describes the allowable choices. For each request the router excludes disabled or unsupported models, applies the minimum quality after the uncertainty allowance, checks context, output, time and budget limits, then ranks qualifying primaries by estimated cost. A permitted reserve must independently qualify. See [the exact tie-breaks](docs/ARCHITECTURE.md). After a change, recheck the simplest baseline. Retire the second primary if its advantage disappears and the remaining map still covers the required work.
 
-## Strategy
+## When selective routing is worth testing
 
 Start with one approved model for each task. Add a second only where variation
 **within that task** has value. A cheap model might handle routine SQL while a

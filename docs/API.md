@@ -1,6 +1,6 @@
 # Router API reference
 
-[Selective Routing Algorithm](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
 

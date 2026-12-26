@@ -1,6 +1,6 @@
 # Integration guide
 
-[Selective Routing Algorithm](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 Try a local example first. Use the approved map in your application to define one or two primary models and an optional reserve per task. The adapter examples below also show the original catalog-wide behaviour when the map is omitted.
 

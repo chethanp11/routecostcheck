@@ -1,6 +1,6 @@
-# Selective routing architecture
+# Routing assessment architecture
 
-[Selective Routing Algorithm](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 ## What runs where
 

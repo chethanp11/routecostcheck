@@ -1,18 +1,33 @@
-# Selective Routing Algorithm
+# Routing Assessment Framework
 
-**Would you still route a request if a price cut made the fixed model cheaper?**
+**Should you use one model, assign a specialist to each task or let a task choose between models?**
 
-In this fictional card portfolio, using Small for routine drafts saves $1,200 a month in model calls. After repeat work, routing, maintenance and testing, $400 remains. Halve Medium’s prices and the same route **costs $400 extra**. Run both decisions locally, follow one answer and see what needs retesting.
+Use this Python toolkit to decide which strategy deserves a pilot. Compare the cost of producing an accepted answer, inspect where quality or coverage changes and estimate what each release will require. Keeping the current setup is a valid outcome.
 
-[Read the economic argument](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Try the interactive algorithm](https://chethan-space.vercel.app/projects/selective-routing-algorithm) · [Adapt the Python toolkit](docs/INTEGRATION.md)
+[Read the article · When Is Model Routing Worth the Cost?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Try the interactive framework](https://chethan-space.vercel.app/frameworks/routing-assessment-framework) · [Plan a paired pilot](docs/PILOT.md)
+
+## Where should I start?
+
+| Your decision | Start here | What you take away |
+| --- | --- | --- |
+| Should we fund a pilot? | [Compare the economics](docs/ECONOMICS.md) | The best eligible baseline, expected payback and the assumptions that could reverse the decision |
+| Which step deserves a choice? | [Trace a portfolio request](docs/PORTFOLIO_WALKTHROUGH.md) | Where a missing calculation, missing evidence or a model limitation changes the answer |
+| How much work will a change create? | [Estimate release effort](docs/EVALUATION.md) | Affected model assignments, routing checks and downstream tests |
+| What would justify switching? | [Run the same cases under both policies](docs/PILOT.md) | Answers gained and lost, reviewer effort and cost per accepted answer |
+
+**Scope.** The included router and workflow are reusable reference components. A production rollout requires your own provider adapters, measured quality and usage, review queues and approval controls. The offline exercises use synthetic evidence and make no live model calls.
+
+## Would a price cut change the decision?
+
+In a fictional card portfolio, using Small for routine drafts saves $1,200 a month in model calls. After repeat work, routing, maintenance and testing, $400 remains. Halve Medium’s prices and the same choice **costs $400 extra**. Follow the change from recommendation to request to release.
 
 ## Run the portfolio in five minutes
 
 Use Python 3.10 or later. The Python examples need only the standard library. They run offline with synthetic data, deterministic adapters and illustrative prices. No credentials or model downloads.
 
 ```sh
-git clone https://github.com/chethanp11/selective-routing-algorithm.git
-cd selective-routing-algorithm
+git clone https://github.com/chethanp11/routing-assessment-framework.git
+cd routing-assessment-framework
 python3 -m examples.portfolio.run
 python3 -m examples.portfolio.run --scenario medium-half-price
 python3 -m examples.portfolio.run --scenario medium-half-price --apply
@@ -50,14 +65,14 @@ A summary can correctly report a $20,000 increase and still miss a request for g
 
 [Walk through every case](docs/PORTFOLIO_WALKTHROUGH.md) · [Open the offline lab locally](lab/README.md)
 
-## How the toolkit fits together
+## How the assessment works
 
 ![Compare strategies, apply a trial, execute the workflow, plan release tests and evaluate the decision](docs/diagrams/architecture.svg)
 
 | Question | Starting point |
 | --- | --- |
 | Does routing pay for this application? | [Economic assessment](economics.py) and [editable inputs](docs/CONFIGURATION.md) |
-| Would a pair improve coverage on one task? | [Task-level planner](routing_plan.py) and [algorithm design](SELECTIVE_ROUTING.md) |
+| Would a pair improve coverage on one task? | [Task-level planner](routing_plan.py) and [assessment criteria](SELECTIVE_ROUTING.md) |
 | Which model may handle this request? | [Policy](policy.py), [selection and dispatch](router.py), [workflow](workflow.py) |
 | What changes at release? | [Evaluation scope](docs/EVALUATION.md) and [architecture](docs/ARCHITECTURE.md) |
 | How do I integrate it? | [Integration guide](docs/INTEGRATION.md) and [API reference](docs/API.md) |
@@ -75,6 +90,10 @@ python3 -m examples.portfolio.pilot --export pilot.json
 ```
 
 Inspect `lost_vs_fixed`, `gained_vs_fixed` and cost per accepted answer. A correct hold counts as a correct action and produces no delivered answer. The eight deliberately difficult cases demonstrate the method. The result is **Insufficient evidence** for deployment. [Design your own paired pilot](docs/PILOT.md).
+
+## Why compare against a simple baseline?
+
+[RouteLLM](https://arxiv.org/abs/2406.18665) reported gains on selected benchmarks. [LLMRouterBench](https://arxiv.org/abs/2601.07206) found that several routing approaches struggled to beat a simple baseline consistently. In this framework, inspect the individual cases that each approach misses. Then include human correction, repeat work and release costs before deciding. [See how the comparison works](docs/PILOT.md).
 
 ## Watch the decisions
 
@@ -97,5 +116,3 @@ node --test lab/test.cjs
 ```
 
 Node 18+ is used for JavaScript and cross-language checks. See [clean rebuild](lab/README.md) and [changes since v1](CHANGELOG.md).
-
-**Limits.** This is a reference implementation. You supply representative workloads, independent grades, actual usage, provider adapters, approval controls and review queues. The examples do not measure live accuracy, discover question complexity automatically or authorise a deployment.

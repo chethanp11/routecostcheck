@@ -1,5 +1,9 @@
 # Change log
 
+## Routing Assessment Framework
+
+The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routing-assessment-framework.git` after confirming that `origin` points to this project.
+
 ## 2.0 · Connected portfolio example
 
 - Compare application costs, review the recommendation and apply a local trial. The original single-task optimiser and router remain available with their existing signatures.
