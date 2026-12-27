@@ -119,7 +119,7 @@ Node 18+ is used for JavaScript and cross-language checks. See [clean rebuild](l
 | Component | Role | Upstream terms |
 | --- | --- | --- |
 | [Python](https://www.python.org/) | Interpreter for the offline package, version 3.10 or newer | [PSF licence and notices](https://docs.python.org/3/license.html) |
-| [Playwright for Python](https://github.com/microsoft/playwright-python) | Used by the separate [Routing Optimizer Studio checks](https://github.com/chethanp11/routing-optimizer/blob/main/docs/CONFIGURATION.md#local-workflow-studio) only. Routing Decider does not install it. | [Apache 2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) |
-| [FastAPI](https://fastapi.tiangolo.com/) | External reference for teams building their own web API. No server or FastAPI dependency is included. | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
+| [Playwright for Python](https://github.com/microsoft/playwright-python) | Browser tests for both Studios. No browser automation dependency at runtime. | [Apache 2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) |
+| [FastAPI](https://fastapi.tiangolo.com/) | External reference for teams building their own web API. Studio uses a local standard-library server. FastAPI is optional for external applications. | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
 
 These upstream terms apply to their respective projects. Check the notices for any additional components you distribute.

@@ -86,8 +86,23 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             assert capture.exists(), page.inner_text("#notice")
             q = tab(capture.read_text())
             expect(q.locator("h2").first).to_have_text("Review before saving")
+            q.click("#cancel")
+            expect(page.locator("#receipt")).to_have_text("cancelled", timeout=10000)
+            q.close()
+            capture.unlink()
+            page.click("#send")
+            for i in range(200):
+                if capture.exists() and capture.stat().st_size:
+                    break
+                time.sleep(0.05)
+            assert capture.exists(), page.inner_text("#notice")
+            q = tab(capture.read_text())
             q.click("#accept")
             expect(page.locator("#receipt")).to_have_text("received")
+            capture.unlink()
+            page.click("#send")
+            expect(page.locator("#receipt")).to_have_text("received")
+            assert not capture.exists()
             expect(q.locator("#calculate")).to_be_disabled()
             for k, v in dict(
                 source="finance-v1",

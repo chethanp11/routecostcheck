@@ -51,7 +51,7 @@ A $10 increase in setup cost erases the forecast gain. Try removing the engineer
 
 ## Article and lab illustrations
 
-The [portfolio](PORTFOLIO_WALKTHROUGH.md) and [coding exercise](../README.md#try-it-offline) use separate examples. Keep their figures separate from the installed assessment above.
+The [portfolio](PORTFOLIO_WALKTHROUGH.md) and [coding exercise](../README.md#try-it-offline) use separate examples. Keep their figures separate from the checkout illustration above.
 
 | Topic | Illustrations |
 | --- | --- |

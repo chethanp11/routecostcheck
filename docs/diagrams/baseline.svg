@@ -14,7 +14,7 @@
 <rect x="254" y="205" width="505" height="25" rx="9" fill="#253d5a"/>
 <rect x="254" y="205" width="378.75" height="25" rx="9" fill="#85bdff"/>
 <text x="922" y="227" text-anchor="end" font-size="24" fill="#85bdff" font-weight="700">$360.00</text>
-<text x="36" y="286" text-anchor="start" font-size="21" fill="white" font-weight="400">Selective routing</text>
+<text x="36" y="286" text-anchor="start" font-size="21" fill="white" font-weight="400">Optimized Routing</text>
 <rect x="254" y="265" width="505" height="25" rx="9" fill="#253d5a"/>
 <rect x="254" y="265" width="368.65" height="25" rx="9" fill="#63eed4"/>
 <text x="922" y="287" text-anchor="end" font-size="24" fill="#63eed4" font-weight="700">$350.40</text>

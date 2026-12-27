@@ -1,8 +1,5 @@
-import json
-from pathlib import Path
 import unittest
 from routing_decider import hurdle, sensitivity
-from teaching.economics import compare_strategies
 
 
 from tests.profile_input import sample
@@ -45,6 +42,7 @@ class Finance(unittest.TestCase):
         self.assertEqual((x["first_payback"], x["reversal_month"], x["sustained_payback"]),(8,9,12))
 
     def test_article(self):
+        from teaching.economics import compare_strategies
         d = compare_strategies(demo=True)
         self.assertEqual((d["threshold"],d["comparison"]["recovery"]["first_payback"]),(60397,12))
         small = compare_strategies({"volume":70000},demo=True)

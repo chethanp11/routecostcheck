@@ -28,7 +28,7 @@ In the [portfolio](docs/PORTFOLIO_WALKTHROUGH.md), assigning the planning step t
 
 A policy describes the allowable choices. For each request the router excludes disabled or unsupported models, applies the minimum quality after the uncertainty allowance, checks context, output, time and budget limits, then ranks qualifying primaries by estimated cost. A permitted reserve must independently qualify. See [the exact tie-breaks](docs/ARCHITECTURE.md). After a change, recheck the simplest baseline. Retire the second primary if its advantage disappears and the remaining map still covers the required work.
 
-## When selective routing is worth testing
+## When optimized routing is worth testing
 
 Start with one approved model for each task. Add a second only where variation
 **within that task** has value. A cheap model might handle routine SQL while a
@@ -110,7 +110,7 @@ options through `options`. Keep the approval map out of this offline comparison.
 
 The planner scores at most *M + M(M−1)/2* subsets per task for *M* shortlisted
 models. It never generates the cross-product of workflow paths. An unused model
-can still require a discovery benchmark to collect evidence. Selective routing
+can still require a discovery benchmark to collect evidence. Optimized Routing
 limits the ongoing release commitment. It cannot remove that discovery cost.
 
 ### 2. Approve and enforce the map

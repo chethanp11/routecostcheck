@@ -52,7 +52,7 @@ standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.
 standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_templates tests.test_handoff
 if [[ -n "${1:-}" ]]; then
   tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = e4d8ca9e23ac144e846d5b358ca5d6a6f7a14e74 || { echo 'Wrong companion tree'; exit 1; }
+  test "$tree" = c465c140498ce1f9137edea02adec0d10724c6dd || { echo 'Wrong companion tree'; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/nomination.py companion/src/routing_optimizer/nomination.py
