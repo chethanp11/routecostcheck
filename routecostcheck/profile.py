@@ -55,7 +55,9 @@ def load(profile):
         profile = json.loads(Path(profile).read_text(encoding="utf8"), object_pairs_hook=_unique)
     fields(profile, ["schema"], ["synthetic", "example_origin", "confirmed_example_inputs",
                                   "as_of", "window", "models", "stages", "groups", "incumbent",
-                                  "designs", "forecast", "experiment", "roles", "shared"])
+                                  "designs", "forecast", "experiment", "roles", "shared", "decision_basis"])
+    if profile.get("decision_basis", "prospective") not in ("prospective", "forward"):
+        raise ValueError("Unknown decision basis")
     if profile["schema"] != "routecostcheck/1":
         raise ValueError("Expected routecostcheck/1")
     if type(profile.get("synthetic", False)) is not bool:
@@ -221,6 +223,17 @@ def _group(row, data, evidence, path):
                 latency_ms=evidence.read(path+".latency_ms", row.get("latency_ms")))
 
 
+def _manual(row, data, evidence, path):
+    fields(row, ["role"], ["capacity", "minutes", "latency_ms", "outcomes"])
+    role = label(row["role"])
+    capacity = evidence.read(path+".capacity", row.get("capacity"), count=True)
+    effort = evidence.read(path+".minutes", row.get("minutes"))
+    hourly = evidence.read("roles."+role, data.get("roles", {}).get(role))
+    unit = None if None in (effort, hourly) else effort*hourly/60
+    return dict(attempts=[], model_usd=0, capacity=capacity, manual_unit_usd=unit,
+                latency_ms=evidence.read(path+".latency_ms", row.get("latency_ms")))
+
+
 def measure(data, evidence):
     required = ("as_of", "window", "models", "stages", "groups", "designs")
     evidence.missing.extend(k for k in required if not data.get(k))
@@ -245,9 +258,12 @@ def measure(data, evidence):
     rows = {}
     for key, design in data["designs"].items():
         label(key)
-        fields(design, ["version", "groups"], ["costs"])
+        fields(design, ["version", "groups"], ["costs", "kind"])
+        if design.get("kind", "model") not in ("model", "manual"):
+            raise ValueError("Unknown strategy kind")
+        reader = _manual if design.get("kind") == "manual" else _group
         fields(design["groups"], data["groups"])
-        groups = {g: _group(group, data, evidence, f"designs.{key}.groups.{g}")
+        groups = {g: reader(group, data, evidence, f"designs.{key}.groups.{g}")
                   for g, group in design["groups"].items()}
         rows[key] = dict(version=label(design["version"]), groups=groups,
                          model_usd=complete_sum(row["model_usd"] for row in groups.values()))

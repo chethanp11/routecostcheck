@@ -6,6 +6,8 @@ from .outcomes import check, regressions
 
 def _classify(data, key):
     assignments = data["designs"][key]["groups"]
+    if data["designs"][key].get("kind") == "manual":
+        return dict(kind="manual", assignments={}, paths=1, models=0)
     paths = {group: [row["primary"][stage]["model"] for stage in data["stages"]]
              for group, row in assignments.items()}
     unique = {tuple(path) for path in paths.values()}
@@ -63,7 +65,8 @@ def _comparison(rows, base, other, months):
 def decide(data, report, evidence):
     rows = report["rows"]
     incumbent = data.get("incumbent")
-    report.update(incumbent=incumbent, best_fixed=None, comparisons=[],
+    report.update(decision_basis=data.get("decision_basis","prospective"), coverage={},
+                  incumbent=incumbent, best_fixed=None, comparisons=[],
                   ranking_conflicts=[], reason="Missing evidence")
     if incumbent is None:
         evidence.missing.append("incumbent")
@@ -106,6 +109,13 @@ def decide(data, report, evidence):
         report.update(status="hold", reason="No eligible design")
         return
     if best is None:
+        for key in eligible:
+            group_deltas = {g:{field:r["counts"][field]-rows[incumbent]["groups"][g]["counts"][field]
+                               for field in ("delivered","accepted")} for g,r in rows[key]["groups"].items()}
+            extra = sum(v["accepted"] for v in group_deltas.values())*report["months"]
+            delta = rows[key]["total_usd"]-rows[incumbent]["total_usd"]
+            report["coverage"][key] = dict(monthly_change=group_deltas, additional_accepted=extra,
+                                            usd_per_additional_accepted=delta/extra if extra>0 else None)
         report.update(status="coverage_only", reason="No comparable eligible non-routing design")
         return
     options = [k for k in eligible if comparable(best, k)]
@@ -116,6 +126,8 @@ def decide(data, report, evidence):
         return
     if winner == incumbent:
         action = "keep"
+    elif rows[winner]["kind"] == "manual":
+        action = "review_manual"
     elif rows[winner]["kind"] == "selective":
         action = "pilot_selective"
     else:

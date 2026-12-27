@@ -23,7 +23,7 @@ def _group(data, key, group, results, evidence):
         if (delivered+holds+failed != n or not accepted <= correct <= delivered
                 or critical > n-correct-holds):
             raise ValueError(f"Inconsistent outcome counts at {prefix}")
-    for stage in data["stages"]:
+    for stage in ([] if "capacity" in results else data["stages"]):
         counts_for_stage = [a["calls"] for a in results["attempts"]
                             if a["stage"] == stage and a["kind"] != "repeat"]
         calls = complete_sum(counts_for_stage)
@@ -46,6 +46,10 @@ def _group(data, key, group, results, evidence):
             raise ValueError(f"Expected a fraction for {field}")
         if None not in (value, required) and (value < required if direction == "min" else value > required):
             reasons.append(group+"."+("latency" if name == "ms" else name))
+    if critical and group+".critical" not in reasons:
+        reasons.append(group+".critical")
+    if results.get("capacity") is not None and n is not None and results["capacity"] < n:
+        reasons.append(group+".capacity")
     if accepted == 0:
         reasons.append(group+".zero_accepted")
     return reasons

@@ -29,7 +29,7 @@ def _payments(timing, count, amount, months):
 
 
 def _charge(item, path, evidence, roles, seen, months, convention):
-    fields(item, ["id", "basis"], ["usd", "hours", "minutes", "role", "count", "timing"])
+    fields(item, ["id", "basis"], ["usd", "hours", "minutes", "role", "count", "timing", "treatment"])
     key, basis = label(item["id"]), item["basis"]
     if key in seen:
         raise ValueError("Duplicate cost ID within one strategy")
@@ -84,7 +84,16 @@ def _lines(data, key, evidence, months, convention):
             if not items:
                 raise ValueError("Use zero for a confirmed absence of cost")
             for i, item in enumerate(items):
+                treatment = item.get("treatment")
+                if data.get("decision_basis") == "forward":
+                    if treatment not in ("avoidable","sunk","committed"):
+                        raise ValueError("Classify each forward cost as avoidable, sunk or committed")
+                elif treatment is not None:
+                    raise ValueError("Cost treatment requires a forward assessment")
                 entry = _charge(item, f"{path}.{i}", evidence, data.get("roles", {}), seen, months, convention)
+                if treatment in ("sunk","committed"):
+                    entry["period"] = "context"
+                entry["treatment"] = treatment
                 if entry["amount_usd"] is None:
                     gaps.append(category)
                 lines.append(dict(entry, category=category, shared=category in shared))
@@ -120,6 +129,15 @@ def price(data, report, evidence):
         report["experiment"][field] = None if amount is None else number(amount)
     for key, row in report["rows"].items():
         lines, gaps = _lines(data, key, evidence, months, convention)
+        for group, detail in row["groups"].items():
+            if "manual_unit_usd" in detail:
+                count = evidence.sources["groups."+group+".requests"]["effective"]
+                unit = detail["manual_unit_usd"]
+                amount = None if None in (unit, count) else count*unit
+                if amount is None:
+                    gaps.append("manual")
+                lines.append(dict(id="manual."+group, shared=False, basis="per_case",
+                                  period="monthly", category="manual", amount_usd=amount))
         def subtotal(period):
             return complete_sum(x["amount_usd"] for x in lines if x["period"] == period)
         initial, monthly = subtotal("once"), subtotal("monthly")

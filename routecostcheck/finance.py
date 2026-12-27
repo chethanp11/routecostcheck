@@ -54,6 +54,11 @@ def _flows(row, n, demand, prices, adjustments):
     cost = [[Fraction(), Fraction(), Fraction()] for _ in range(n)]
     initial, unknown = Fraction(), []
     for group, record in row["groups"].items():
+        if "manual_unit_usd" in record:
+            if any(v>record["capacity"] for v in demand[group]):
+                raise ValueError("Scenario exceeds manual capacity")
+            for i, volume in enumerate(demand[group]):
+                cost[i][0] += number(record["manual_unit_usd"])*volume
         units = record["counts"]["requests"]
         for a in record["attempts"]:
             for i, volume in enumerate(demand[group]):
@@ -70,10 +75,12 @@ def _flows(row, n, demand, prices, adjustments):
                     raise ValueError("Expected a rate per thousand")
                 cost[i][0] += rate*number(item["usd_each"])*demand[item["group"]][i]/1000
     changed = set(adjustments) & {"releases","automation"}
-    releases = [x for x in row["cost_lines"] if x["basis"] == "per_release"]
+    releases = [x for x in row["cost_lines"] if x["basis"] == "per_release" and x["period"] != "context"]
     if changed and (len(releases) != 1 or releases[0]["shared"]):
         raise ValueError("Choose a design with one dedicated per-release allowance")
     for line in row["cost_lines"]:
+        if line["period"] == "context" or line["category"] == "manual":
+            continue
         amount = number(line["amount_usd"])
         if line["period"] == "monthly":
             for entry in cost:

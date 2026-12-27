@@ -100,3 +100,11 @@ Use `comparisons` for each named pair. Rejected pairs retain arithmetic under `d
 ### Zero counters and free calls
 
 A positive call count with all four usage counters at zero leaves `billing_basis` missing. Supply an actual per-call bill (including a confirmed `usd: 0`) or a dated tariff with `token_only: true` if the contract rules out invocation fees. Missing counters remain unknown. A stage with no calls contributes no spend and still needs to reconcile with the outcomes. This applies to primary, reserve and repeat calls.
+
+## Keep an existing route or fund a new one
+
+For a new build, use the prospective profile. For an existing system, set `decision_basis` to `forward` and identify the real incumbent. On each activity declare `treatment` as `avoidable`, `sunk` or `committed`. Future operating work, switching, migration and retirement expenses belong on the designs that would incur them. Use distinct migration line IDs for switching and retirement. Sunk and unavoidable charges remain in the context lines. Price the future workload in both cases.
+
+A design with `kind` of `manual` uses a role, active minutes per incoming request, monthly capacity, elapsed milliseconds and the same outcomes per cohort. Supply the hourly rate in roles. Keep the common cost checklist and exclude duplicate labour from other lines. Analyst-assisted model designs may use explicit review and correction activities. See [tests](../tests/test_investment.py).
+
+A critical error disqualifies a design. When no fixed or human comparator qualifies, inspect the monthly change from the incumbent in delivered and accepted answers. The horizon cost difference divided by additional accepted answers is defined only for a positive denominator. This is a coverage comparison. No savings claim or automatic deployment follows.
