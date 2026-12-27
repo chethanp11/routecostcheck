@@ -28,3 +28,7 @@ Save this as `settings.json`. Run `python3 -m examples.portfolio.run --inputs se
 Percentages run from 0 to 100, quality fractions from 0 to 1. Use finite non-negative values, whole token counts and positive integer cycles and months (up to 120). `review + extraReview` must fit within 100%. The price index scales all rates. Separate override keys are `small`, `medium`, `capable`, `reserve` and the same keys with `Output` appended.
 
 Keep approval history outside the sample. Create a new version for each reviewed change. A reserve is separate from the one or two primary models. Declare a changed model even when the provider reuses its ID. Never put credentials or real customer records in a policy.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

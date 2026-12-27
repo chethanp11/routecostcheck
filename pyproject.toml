@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,12 +8,17 @@ version = "0.1.0"
 description = "Compare the cost, eligibility and payback of model routing strategies offline"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 classifiers = ["Programming Language :: Python :: 3"]
 
 [project.urls]
 Repository = "https://github.com/chethanp11/routecostcheck"
-Documentation = "https://chethan-space.vercel.app/frameworks/routecostcheck"
+Documentation = "https://github.com/chethanp11/routecostcheck#guide-index"
+Issues = "https://github.com/chethanp11/routecostcheck/issues"
+Changelog = "https://github.com/chethanp11/routecostcheck/blob/main/CHANGELOG.md"
+Homepage = "https://chethan-space.vercel.app/frameworks/routecostcheck"
 
 [project.scripts]
 routecostcheck = "routecostcheck.__main__:main"

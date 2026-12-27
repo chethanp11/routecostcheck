@@ -12,6 +12,32 @@ cd "$work/source"
 python3 -c "import setuptools.build_meta as b; b.build_sdist('..')" > "$work/build.log" 2>&1 || { tail -50 "$work/build.log"; exit 1; }
 cd "$work"
 python3 -m pip wheel --no-deps --no-build-isolation routecostcheck-*.tar.gz -w .
+python3 - <<'CHECK'
+import email
+from pathlib import Path, PurePosixPath
+import tarfile
+import zipfile
+
+out = Path.cwd()
+archive, = out.glob("*.tar.gz")
+licence = Path("source/LICENSE").read_bytes()
+with tarfile.open(archive) as source:
+    notice, = [p for p in source.getmembers() if p.name.endswith("/LICENSE")]
+    assert source.extractfile(notice).read() == licence
+wheel, = out.glob("routecostcheck*.whl")
+with zipfile.ZipFile(wheel) as z:
+    assert all(x.startswith(("routecostcheck/", "routecostcheck-")) for x in z.namelist())
+    assert not any(x.endswith((".env",".pyc",".key")) for x in z.namelist())
+    meta, = [n for n in z.namelist() if n.endswith("/METADATA")]
+    m = email.message_from_bytes(z.read(meta))
+    assert m["Name"] == "routecostcheck" and m["Version"] in wheel.name
+    assert m["Requires-Python"] == ">=3.10"
+    assert "Documentation, https://github.com/chethanp11/routecostcheck#guide-index" in m.get_all("Project-URL")
+    assert m["License-Expression"] == "MIT"
+    assert m.get_all("License-File") == ["LICENSE"]
+    assert z.read(str(PurePosixPath(meta).parent / "licenses" / "LICENSE")) == licence
+    print(m["Version"], "Licence:", m["License-Expression"])
+CHECK
 cp -r source/tests source/examples source/docs .
 python3 -m venv standalone
 standalone/bin/python -m pip install routecostcheck-*.whl

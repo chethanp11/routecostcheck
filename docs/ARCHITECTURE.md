@@ -258,3 +258,7 @@ flowchart TD
 ```
 
 The [handoff](HANDOFF.md) keeps selection separate from grading. The [report](DECISION.md) binds the workload, forecast and submitted evidence together. A report does not authorise a switch.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

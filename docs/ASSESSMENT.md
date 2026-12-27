@@ -47,6 +47,8 @@ assert partial["rows"]["choice"]["model_usd"] == 25.2
 assert partial["winner"] is None
 ```
 
+[See the monthly recovery chart](VISUALS.md#when-does-the-investment-pay-back) · [Read the decision JSON](DECISION.md)
+
 ## Replace the example with your evidence
 
 Start with `{"schema":"routecostcheck/1"}` for a list of missing sections. An assessment never merges your file with the example. For your own data, generate `routecostcheck --blank-profile > my-inputs.json` or use `from routecostcheck import blank_profile` and call `blank_profile()`. Empty maps await your identifiers. The blank file carries no economic or service defaults.
@@ -108,3 +110,7 @@ For a new build, use the prospective profile. For an existing system, set `decis
 A design with `kind` of `manual` uses a role, active minutes per incoming request, monthly capacity, elapsed milliseconds and the same outcomes per cohort. Supply the hourly rate in roles. Keep the common cost checklist and exclude duplicate labour from other lines. Analyst-assisted model designs may use explicit review and correction activities. See [tests](../tests/test_investment.py).
 
 A critical error disqualifies a design. When no fixed or human comparator qualifies, inspect the monthly change from the incumbent in delivered and accepted answers. The horizon cost difference divided by additional accepted answers is defined only for a positive denominator. This is a coverage comparison. No savings claim or automatic deployment follows.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

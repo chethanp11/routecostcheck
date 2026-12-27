@@ -58,3 +58,7 @@ In the [synthetic trace](../examples/config/traces.json), read stands for planni
 Select a named policy, supply the evidence revision and bound additional attempts per stage. Each proposed model step declares the group and unavailable IDs before dispatch. Use an empty list only when availability is confirmed. A reserve can replace an unavailable primary. A paid failure remains charged when a safe repeat follows. Rework follows an earlier success. Both require explicit permission on the step and remaining repeat capacity.
 
 Use a null attempt to record a blocked dispatch. Exhaustion, unsafe repetition or unfinished work holds the case. An attempt contradicting a hold is invalid evidence. Record tools and human work with their own attempt IDs and bills or active time as in [recorded runs](RECORDS.md). Missing fees block cost differences. A changed profile, selection or evidence revision requires a new snapshot. The API never activates a policy or sends a model request.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Adopt the [MIT licence](LICENSE). Builds use setuptools 77.0.3 or newer. Verify the licence in the source archive, distribution metadata and wheel.
+- Add a [visual guide](docs/VISUALS.md), a reproducible payback example, [contribution instructions](CONTRIBUTING.md) and [data handling guidance](SECURITY.md).
+
 - Estimate the funding hurdle, run sensitivity cases and distinguish first recovery from sustained recovery.
 - Compare prospective investment, forward costs, coverage gains and manual capacity. Inspect paired evidence in a versioned [decision report](docs/DECISION.md).
 - Add an optional [RoutePathOpt exchange](docs/HANDOFF.md) and independent wheel checks. The source version remains unchanged pending a release decision.

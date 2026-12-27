@@ -407,3 +407,7 @@ Mock adapter call counts: {'edge-tiny': 1, 'fast-balanced': 1, 'mid-engineer': 1
 ```
 
 </details>
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

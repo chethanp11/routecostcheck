@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 425" width="960" height="425" role="img" aria-labelledby="title desc">
+<title id="title">When does the extra work pay back?</title>
+<desc id="desc">The sample starts $36 behind. At $3.80 saved per month, the difference is negative in month 9 and positive in month 10.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="960" height="425" rx="20" fill="#0e1c32"/>
+<rect x="36" y="32" width="10" height="20" rx="4" fill="#63eed4"/>
+<text x="59" y="49" text-anchor="start" font-size="17" fill="#63eed4" font-weight="700">ROUTECOSTCHECK   /   SAMPLE DATA</text>
+<text x="36" y="101" text-anchor="start" font-size="32" fill="white" font-weight="700">When does the extra work pay back?</text>
+<text x="36" y="144" text-anchor="start" font-size="21" fill="#c2d4eb" font-weight="400">Cumulative saving against fixed specialists, USD</text>
+<line x1="36" y1="226" x2="924" y2="226" stroke="#c2d4eb" stroke-width="2" stroke-dasharray="none"/>
+<rect x="45" y="226.0" width="40" height="118.8" rx="2" fill="#ffd387"/>
+<text x="65" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">0</text>
+<text x="36" y="371" text-anchor="start" font-size="18" fill="#ffd387" font-weight="700">-36.00</text>
+<rect x="114" y="226.0" width="40" height="106.26" rx="2" fill="#ffd387"/>
+<text x="134" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">1</text>
+<rect x="183" y="226.0" width="40" height="93.72" rx="2" fill="#ffd387"/>
+<text x="203" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">2</text>
+<rect x="252" y="226.0" width="40" height="81.18" rx="2" fill="#ffd387"/>
+<text x="272" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">3</text>
+<rect x="321" y="226.0" width="40" height="68.64" rx="2" fill="#ffd387"/>
+<text x="341" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">4</text>
+<rect x="390" y="226.0" width="40" height="56.1" rx="2" fill="#ffd387"/>
+<text x="410" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">5</text>
+<rect x="459" y="226.0" width="40" height="43.56" rx="2" fill="#ffd387"/>
+<text x="479" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">6</text>
+<rect x="528" y="226.0" width="40" height="31.02" rx="2" fill="#ffd387"/>
+<text x="548" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">7</text>
+<rect x="597" y="226.0" width="40" height="18.48" rx="2" fill="#ffd387"/>
+<text x="617" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">8</text>
+<rect x="666" y="226.0" width="40" height="5.94" rx="2" fill="#ffd387"/>
+<text x="686" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">9</text>
+<text x="686" y="258" text-anchor="middle" font-size="18" fill="#ffd387" font-weight="700">-1.80</text>
+<rect x="735" y="219.4" width="40" height="6.6" rx="2" fill="#63eed4"/>
+<text x="755" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">10</text>
+<text x="755" y="207" text-anchor="middle" font-size="18" fill="#63eed4" font-weight="700">+2.00</text>
+<rect x="804" y="206.86" width="40" height="19.14" rx="2" fill="#63eed4"/>
+<text x="824" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">11</text>
+<rect x="873" y="194.32" width="40" height="31.68" rx="2" fill="#63eed4"/>
+<text x="893" y="397" text-anchor="middle" font-size="18" fill="#c2d4eb" font-weight="400">12</text>
+<text x="893" y="182" text-anchor="middle" font-size="18" fill="#63eed4" font-weight="700">+9.60</text>
+<text x="923" y="349" text-anchor="end" font-size="22" fill="#63eed4" font-weight="700">Months from setup   ·   First recovery in month 10</text>
+</g>
+</svg>

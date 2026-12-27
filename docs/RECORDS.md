@@ -65,3 +65,7 @@ Supply a top-level `batches` list. Each item contains `strategy`, one physical `
 Declare allowed conditional skips per stage, for example `"conditional":{"write":["no-draft"]}`, and justify each omitted stage with `"skips":{"write":"no-draft"}` on the case. Otherwise the usual required-stage check applies.
 
 [The batch test](../tests/test_batches.py) covers 80 cases in eight calls and a repeat. Sum allocated costs across cohorts. A batch crossing two cohorts appears once in each cohort's count. Count physical batches from `batches` once, never add the physical bill to its allocations. Token usage stays with the physical call. The aggregate forecast and companion handoff cannot represent this mapping yet. Do not flatten it into one call per request.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

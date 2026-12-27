@@ -4,6 +4,17 @@
 
 Run `routecostcheck --decision --profile profile.json` for a short summary or add `--json` for the same record. Choose `--scenario default` instead of a profile to see the article illustration. Use `--output new-file.json` to require an unused path. The command refuses to overwrite an existing file.
 
+## Start with the comparison
+
+| Check | If it fails |
+| --- | --- |
+| The comparator can handle the same workload at the required quality. | Document any coverage difference separately. Avoid claiming a like-for-like saving. |
+| Every material cost has a source. | Inspect `missing`, `projected` and `excluded`, then supply the evidence. Keep a known zero explicit. |
+| The gain survives a plausible change in setup cost or traffic. | Inspect `reversal` and [test the sensitivity](ECONOMICS.md#hurdle-and-sensitivity) before funding a pilot. |
+| Held-out cases support the quality claim. | Keep the figure as a forecast. Review [paired outcomes](PILOT.md) before reporting savings. |
+
+[See how a $10 cost change reverses the sample decision](VISUALS.md#when-does-the-investment-pay-back)
+
 ## Reproduce the decision
 
 ```python
@@ -39,3 +50,7 @@ The envelope is `routecostcheck-decision/1`. Read status, quality, synthetic, re
 - pilot contains the stop criteria, budget status and missing requirements. matched contains cohort results. trial contains the independent trace when supplied. experiment keeps observed spend, simulation and limit separate.
 
 A report authorises no spending. Freeze a representative holdout, require independent final grades, agree critical checks and a budget, then stop for critical errors, poorer service, inadequate support or an exhausted limit. Re-evaluate when evidence changes. Keep raw prompts and identifiable data out of all inputs.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

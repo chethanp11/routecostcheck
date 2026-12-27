@@ -112,3 +112,7 @@ Before you nominate any route, call `hurdle` with positive months and eligible m
 For a nominated pair, [scenario examples](../tests/test_finance.py) exercise `sensitivity(profile, baseline, candidate, scenarios)`. The baseline must be the incumbent or the best comparable fixed design. The monthly ledger includes operating and release payments. Compare first recovery, first strictly positive cumulative saving, later reversal and recovery sustained to the horizon. Upfront spend is outside operating break-even. Unpriced or rejected comparisons are withheld. Unknown payment timing preserves the original net without inventing a monthly path.
 
 Each named scenario accepts `requests` by cohort or `price_factors` by deployment, either constant or one value per month. Use explicit demand series for growth. Under `designs`, supply incremental `miss` or `review` with group, per_thousand and usd_each. A replacement `releases` schedule supplies counts and usd_each for a single dedicated allowance. Optional automation reduces that specified fee by the supplied fraction. The analysis holds outcome rates, calls per request and existing monthly ledger amounts fixed, including existing review counts. Change those inputs separately if needed. Combined changes report a joint effect. A switch means the candidate moved between positive horizon net and no positive net. Never treat a sensitivity as a measured outcome.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

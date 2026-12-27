@@ -148,3 +148,7 @@ Keep the qualified snapshot pin with actual prior evidence. Merely generating a 
 Each check type takes a supplied case count per affected pair, boundary task or workflow stage. A shared downstream stage counts once. Per-run cost equals the residual fee plus non-automated minutes at the supplied hourly rate. Unknown charges leave counts visible and totals incomplete.
 
 Use a named one-time qualification line for the initial plan and a per-release line for changes. Replace the appropriate line on each side of a comparison. The difference then enters the business case once. The helper returns a new profile and rejects mismatched assignments. The checkout examples above retain their teaching inputs.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

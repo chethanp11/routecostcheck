@@ -1,4 +1,4 @@
-# Router API reference
+# RouteCostCheck Python API
 
 [RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
@@ -265,3 +265,7 @@ eligible, comparable single or fixed option among the supplied designs. No
 combinatorial search runs. You may omit selective designs. Ties prefer fewer
 paths, fewer models, the incumbent and finally the stable design key. When
 only selective designs qualify, `coverage_only` withholds a financial winner.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)

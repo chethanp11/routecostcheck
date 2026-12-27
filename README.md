@@ -1,35 +1,27 @@
 # RouteCostCheck
 
-**Should you use one model, assign a specialist to each task or let a task choose between models?**
+**Is model routing worth the extra work?**
 
-Use this offline Python package to decide which strategy deserves a pilot. Compare the cost of producing an accepted answer, inspect where quality or coverage changes and estimate what each release will require. Keeping the current setup is a valid outcome.
+[![Offline checks](https://github.com/chethanp11/routecostcheck/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chethanp11/routecostcheck/actions/workflows/tests.yml)
+[![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-326994?logo=python&logoColor=white)](pyproject.toml)
+[![MIT licence](https://img.shields.io/badge/License-MIT-08766b)](LICENSE)
+[![Core runtime dependencies 0](https://img.shields.io/badge/Core_dependencies-0-475569)](pyproject.toml)
+[![Visual guide](https://img.shields.io/badge/Visual_guide-Explore-5346a5)](docs/VISUALS.md)
 
-[Read the article · When Is Model Routing Worth the Cost?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Try RouteCostCheck](https://chethan-space.vercel.app/frameworks/routecostcheck) · [Plan a paired pilot](docs/PILOT.md)
+Compare the workflow you run today, a fixed model for each task and a design that changes models by request. RouteCostCheck screens them against your quality, latency and coverage requirements, then shows the cost per accepted answer and when the extra investment pays back.
 
-## Two Python packages for model routing
+[Quick start](#install-routecostcheck) · [Your data](#assess-your-own-workflow) · [All guides](#guide-index) · [Diagrams](docs/VISUALS.md) · [Article](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Simulator](https://chethan-space.vercel.app/frameworks/routecostcheck)
 
-| Question | Package | Result |
-| --- | --- | --- |
-| Is routing worth a pilot? | **RouteCostCheck** (`routecostcheck`) | Compare three strategies against quality, latency and coverage requirements. Estimate total cost, break-even volume and payback. |
-| Where should models change? | [RoutePathOpt](https://chethan-space.vercel.app/projects/routepathopt) (`routepathopt`) | Search eligible paths and compare model assignments at each stage. |
+![Annual example costs of $480 for the current model, $360 for fixed specialists and $350.40 for selective routing](docs/diagrams/baseline.svg)
 
-Use either package independently. For both together, follow the [versioned local handoff](docs/HANDOFF.md). A search result is a nomination for evaluation. It cannot establish savings by itself.
+**The comparison changes the decision.** In the [sample assessment](docs/ASSESSMENT.md), routing appears to save $129.60 a year. Assigning a fixed specialist to each task already saves $120. That leaves just **$9.60** to justify routing. An extra $10 of setup work puts fixed specialists ahead.
 
-## Guide index
-
-| Task | Guide |
-| --- | --- |
-| Prepare a workflow | [Assessment](docs/ASSESSMENT.md) · [Recorded usage](docs/RECORDS.md) · [Configuration](docs/CONFIGURATION.md) |
-| Decide whether to fund a change | [Decision report and JSON](docs/DECISION.md) · [Financial hurdle and cash flows](docs/ECONOMICS.md) |
-| Test the change | [Matched quality](docs/PILOT.md) · [Trial traces](docs/PORTFOLIO_WALKTHROUGH.md) · [Release effort](docs/EVALUATION.md) |
-| Integrate or audit | [Data flow](docs/ARCHITECTURE.md) · [Python API](docs/API.md) · [RoutePathOpt](docs/HANDOFF.md) |
-| Maintain or upgrade | [Troubleshooting](docs/TROUBLESHOOTING.md) · [Reference router](docs/INTEGRATION.md) · [Change log](CHANGELOG.md) |
-
-The [interactive lab](lab/README.md) and [reference implementation](SELECTIVE_ROUTING.md) are checkout exercises. The decision workflow runs from an installed wheel.
+> [!IMPORTANT]
+> This is a synthetic forecast. The package runs offline. Supply your deployments, bills or measured usage, service limits and labour rates. An unknown charge stays visible. A forecast alone cannot validate savings or approve a rollout.
 
 ## Install RouteCostCheck
 
-Use Python 3.10 or newer in a virtual environment. Until the planned PyPI release, install from GitHub.
+Use Python 3.10 or newer in a virtual environment. Install from the repository with Git and pip. The installed core uses the standard library.
 
 ```sh
 python -m pip install git+https://github.com/chethanp11/routecostcheck.git
@@ -45,13 +37,48 @@ routecostcheck --profile sample.json --decision
 routecostcheck --profile sample.json --decision --json --output decision.json
 ```
 
+Read the same report in Python from the directory containing `sample.json`.
+
 ```python
 from routecostcheck import decision_report
 result = decision_report("sample.json")
 assert result["comparator"] == "fixed"
 assert result["forecast_net_usd"] == 9.6
 assert result["first_payback"] == 10
+assert result["validated_savings_usd"] is None
 ```
+
+### Read the result
+
+| Report field | Sample | What to check |
+| --- | --- | --- |
+| `comparator` | `fixed` | Would a simpler eligible design deliver most of the saving? |
+| `forecast_net_usd` | `9.60` | What remains after setup, release checks and operating costs? |
+| `first_payback` | `10` | When does the cumulative difference first reach zero or better? |
+| `quality` | `forecast_only` | Have both designs answered the same held-out cases? |
+
+[Trace the monthly cash flows](docs/VISUALS.md#when-does-the-investment-pay-back) · [Read the JSON](docs/DECISION.md) · [Resolve missing inputs](docs/TROUBLESHOOTING.md)
+
+## Guide index
+
+| I want to… | Start here |
+| --- | --- |
+| Follow one decision visually | [Charts and every diagram](docs/VISUALS.md) · [Architecture](docs/ARCHITECTURE.md) |
+| Supply my own evidence | [Assessment](docs/ASSESSMENT.md) · [Recorded attempts](docs/RECORDS.md) · [Profile example](examples/config/assessment.json) |
+| Check the business case | [Economics and sensitivity](docs/ECONOMICS.md) · [Decision report](docs/DECISION.md) |
+| Test an alternative | [Matched pilot](docs/PILOT.md) · [Request traces](docs/PORTFOLIO_WALKTHROUGH.md) · [Release effort](docs/EVALUATION.md) |
+| Integrate the package | [Python API](docs/API.md) · [RoutePathOpt handoff](docs/HANDOFF.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) |
+| Explore the reference router | [Configuration](docs/CONFIGURATION.md) · [Integration](docs/INTEGRATION.md) · [Routing rules](SELECTIVE_ROUTING.md) · [Local lab](lab/README.md) |
+| Maintain the project | [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT licence](LICENSE) |
+
+## Two Python packages for model routing
+
+| Question | Package | Result |
+| --- | --- | --- |
+| Is routing worth a pilot? | **RouteCostCheck** (`routecostcheck`) | Compare three strategies against quality, latency and coverage requirements. Estimate total cost, break-even volume and payback. |
+| Where should models change? | [RoutePathOpt](https://github.com/chethanp11/routepathopt) (`routepathopt`) | Search eligible paths and compare model assignments at each stage. |
+
+Use either package independently. For both together, follow the [versioned local handoff](docs/HANDOFF.md). A search result is a nomination for evaluation. It cannot establish savings by itself.
 
 ## Assess your own workflow
 
@@ -71,8 +98,6 @@ result = assess("profile.json")
 print(result["incumbent"], result["best_fixed"], result["winner"])
 print(result["status"], result["missing"])
 ```
-
-In the quick start, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
 
 The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
 
@@ -96,6 +121,8 @@ See the [decision and evidence diagrams](docs/ARCHITECTURE.md). The package insp
 
 ## Reproduce the article example
 
+The article uses a separate card portfolio with its own prices and workload. Its monthly totals differ from the quick start. The two scenario commands work after installation. The portfolio, local lab and coding exercises below require a checkout.
+
 These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.
 
 ```sh
@@ -111,19 +138,7 @@ print(report["winner"], report["payback"])  # C, 12 months
 print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
 ```
 
-`routecostcheck --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements. The [pilot](docs/PILOT.md), lab and workflow demos run from a repository checkout.
-
-## Where should I start?
-
-| Your decision | Start here | What you take away |
-| --- | --- | --- |
-| How do I use my own data? | [Assess a workflow](docs/ASSESSMENT.md) | A comparison with the incumbent and best eligible non-routing design |
-| Should we fund a pilot? | [Compare the economics](docs/ECONOMICS.md) | The best eligible baseline, expected payback and the assumptions that could reverse the decision |
-| Which step deserves a choice? | [Trace a portfolio request](docs/PORTFOLIO_WALKTHROUGH.md) | Where a missing calculation, missing evidence or a model limitation changes the answer |
-| How much work will a change create? | [Estimate release effort](docs/EVALUATION.md) | Affected model assignments, routing checks and downstream tests |
-| What would justify switching? | [Run the same cases under both policies](docs/PILOT.md) | Answers gained and lost, reviewer effort and cost per accepted answer |
-
-**Scope.** The included router and workflow are reusable reference components. A production rollout requires your own provider adapters, measured quality and usage, review queues and approval controls. The offline exercises use synthetic evidence and make no live model calls.
+`routecostcheck --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements.
 
 ## Would a price cut change the decision?
 
@@ -218,11 +233,25 @@ The [coding example](demo/build.py) isolates one task. Run `python3 -m demo.buil
 
 ## Verify the implementation
 
+Run from the repository root. See [Contributing](CONTRIBUTING.md) for environment setup and [Security](SECURITY.md) for private reporting.
+
 ```sh
 python3 -m unittest discover
 node --test lab/test.cjs
 ```
 
-Run `bash scripts/verify_install.sh` on Linux with setuptools 77.0.3 or later, wheel and pip. The script builds the committed source archive and installs its wheel outside the checkout. To check the optional [pinned dependency](docs/HANDOFF.md), supply its absolute checkout path as the first argument. It is installed separately first. Both packages are then tested together.
+Run `bash scripts/verify_install.sh` on Linux with setuptools 77.0.3 or later, wheel and pip. The script builds the committed source archive and installs its wheel outside the checkout. To check the optional [pinned companion](docs/HANDOFF.md), supply its absolute checkout path as the first argument. It is installed separately first. Both packages are then tested together.
 
 Node 18+ is used for JavaScript and cross-language checks. See [clean rebuild](lab/README.md) and [changes since v1](CHANGELOG.md).
+
+## Licence and ecosystem
+
+**RouteCostCheck is open source under the [MIT License](LICENSE).** Include the copyright and permission notice when redistributing the software or substantial portions. The [package metadata](pyproject.toml) identifies the licence as `MIT`.
+
+| Component | Role | Upstream terms |
+| --- | --- | --- |
+| [Python](https://www.python.org/) | Interpreter for the offline package, version 3.10 or newer | [PSF licence and notices](https://docs.python.org/3/license.html) |
+| [Playwright for Python](https://github.com/microsoft/playwright-python) | Used by the separate [RoutePathOpt Studio checks](https://github.com/chethanp11/routepathopt/blob/main/docs/CONFIGURATION.md#local-workflow-studio) only. RouteCostCheck does not install it. | [Apache 2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) |
+| [FastAPI](https://fastapi.tiangolo.com/) | External reference for teams building their own web API. No server or FastAPI dependency is included. | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
+
+These upstream terms apply to their respective projects. Check the notices for any additional components you distribute.

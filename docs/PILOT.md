@@ -68,3 +68,7 @@ The [plan](../examples/config/pilot_plan.json) binds scope, candidate, selection
 - Group limits apply to mean score in rubric units, acceptance and coverage fractions, nearest-rank p95 milliseconds and corrections per thousand. A critical failure blocks the candidate. Inspect both comparators and the paired wins and losses.
 - Choose `"census"` only for the complete population under review. Otherwise supply `{"standard_errors": 2}` with your own positive multiplier and at least two observations. The screening bound subtracts that multiple of the paired sample standard error from each oriented mean difference. It is a sensitivity check, not a guarantee about unseen cases.
 - Missing pairs, insufficient support or a lower bound below the required margin preclude equivalence. A permitted score loss inside an explicitly chosen tolerance is a trade-off. The gate reports evidence only. Validated savings stay null.
+
+---
+
+[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)
