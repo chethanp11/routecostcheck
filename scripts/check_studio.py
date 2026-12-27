@@ -87,6 +87,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q = tab(capture.read_text())
             expect(q.locator("h2").first).to_have_text("Review before saving")
             q.click("#cancel")
+            expect(q.locator("#home")).to_contain_text("Cancelled")
             expect(page.locator("#receipt")).to_have_text("cancelled", timeout=10000)
             q.close()
             capture.unlink()

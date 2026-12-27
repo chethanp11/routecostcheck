@@ -264,13 +264,16 @@ def receive(args):
             if w.ack:
                 w.finish("-")
 
-    def stop():
-        http.shutdown()
+    # A cancelled review must flush its receipt and finish the HTTP response
+    # before the receiver exits. A daemon request thread can disappear at shutdown.
+    http.daemon_threads = False
 
     def receipt(i):
-        if i == "-":
-            threading.Thread(target=stop, daemon=True).start()
-        ack(i)
+        try:
+            ack(i)
+        finally:
+            if i == "-":
+                threading.Thread(target=http.shutdown, daemon=True).start()
 
     w.ack = receipt
     timer = threading.Timer(300, expire)
