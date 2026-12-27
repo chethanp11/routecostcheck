@@ -27,10 +27,10 @@ python -m pip install git+https://github.com/chethanp11/routecostcheck.git
 
 [Profile guide and worked example](docs/ASSESSMENT.md) · [Decision diagram](docs/ARCHITECTURE.md) · [Python API](docs/API.md)
 
-Start in an empty directory. The first command writes an editable synthetic example. Replace the sample inputs with your own workload, prices, service limits and cost records.
+Start in an empty directory. The blank file lists the sections to fill using your own evidence. The second command lists missing inputs until you supply them. The Python equivalent is `routecostcheck.blank_profile()`.
 
 ```sh
-routecostcheck --example-profile > profile.json
+routecostcheck --blank-profile > profile.json
 routecostcheck --profile profile.json --json > report.json
 ```
 
@@ -42,7 +42,7 @@ print(result["incumbent"], result["best_fixed"], result["winner"])
 print(result["status"], result["missing"])
 ```
 
-In this example, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
+For a separate synthetic walkthrough, run `routecostcheck --example-profile > sample.json` and `routecostcheck --profile sample.json`. In that example, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
 
 The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
 

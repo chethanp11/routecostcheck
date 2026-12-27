@@ -47,7 +47,9 @@ assert partial["winner"] is None
 
 ## Replace the example with your evidence
 
-Start with `{"schema":"routecostcheck/1"}` for a list of missing sections. An assessment never merges your file with the example. If editing a copy, replace every sample value, including zeroes, before removing the `synthetic` marker. Use opaque local IDs. The JSON report includes the supplied inputs, so keep out prompts, customer details, secrets and raw logs.
+Start with `{"schema":"routecostcheck/1"}` for a list of missing sections. An assessment never merges your file with the example. For your own data, generate `routecostcheck --blank-profile > my-inputs.json` or use `from routecostcheck import blank_profile` and call `blank_profile()`. Empty maps await your identifiers. The blank file carries no economic or service defaults.
+
+The example declares both `synthetic` and `example_origin`. Changing one number leaves a synthetic forecast. Removing the synthetic flag or setting it to false alone withholds the decision. If converting a generated example, review and replace or confirm **all** inherited inputs including zeroes, retain the origin, then explicitly set `"synthetic": false` and `"confirmed_example_inputs": true`. The package tracks declared origin, without guessing from numeric equality. It cannot verify the truth of a declaration or recover metadata stripped from a file. Use opaque local IDs. The JSON report includes the supplied inputs, so keep out prompts, customer details, secrets and raw logs.
 
 | Section | What to supply |
 | --- | --- |

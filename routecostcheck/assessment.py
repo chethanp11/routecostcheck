@@ -9,10 +9,14 @@ def assess(profile):
     """Return a JSON-compatible assessment for a dict or a local profile path."""
     try:
         data = load(profile)
-        evidence = Evidence()
+        inherited = "example_origin" in data and not data.get("confirmed_example_inputs")
+        synthetic = inherited or data.get("synthetic", False)
+        evidence = Evidence(example=synthetic)
         rows = measure(data, evidence)
+        if inherited and not data.get("synthetic"):
+            evidence.missing.append("confirmed_example_inputs")
         report = dict(schema="routecostcheck-report/1", mode="assessment", inputs=data,
-                      synthetic=data.get("synthetic", False),
+                      synthetic=synthetic,
                       rows=rows, sources=evidence.sources, missing=evidence.missing,
                       projected=evidence.projected, status="incomplete", winner=None,
                       validated_savings_usd=None)

@@ -43,15 +43,29 @@ def _unique(pairs):
     return obj
 
 
+def blank_profile():
+    """New independent template without model, workload, policy or fee assumptions."""
+    return dict(schema="routecostcheck/1", as_of=None, window=[], stages=[], models={},
+                groups={}, incumbent=None, designs={}, roles={}, shared={},
+                forecast=dict(months=None, basis=None, allocation=None))
+
+
 def load(profile):
     if isinstance(profile, (str, Path)):
         profile = json.loads(Path(profile).read_text(encoding="utf8"), object_pairs_hook=_unique)
-    fields(profile, ["schema"], ["synthetic", "as_of", "window", "models", "stages", "groups", "incumbent",
+    fields(profile, ["schema"], ["synthetic", "example_origin", "confirmed_example_inputs",
+                                  "as_of", "window", "models", "stages", "groups", "incumbent",
                                   "designs", "forecast", "experiment", "roles", "shared"])
     if profile["schema"] != "routecostcheck/1":
         raise ValueError("Expected routecostcheck/1")
     if type(profile.get("synthetic", False)) is not bool:
         raise ValueError("Invalid example marker")
+    if "example_origin" in profile and profile["example_origin"] != "routecostcheck/1":
+        raise ValueError("Unrecognised example origin")
+    if "confirmed_example_inputs" in profile:
+        if ("example_origin" not in profile or type(profile["confirmed_example_inputs"]) is not bool
+                or (profile["confirmed_example_inputs"] and profile.get("synthetic") is not False)):
+            raise ValueError("Confirm example inputs explicitly and set synthetic to false")
     json.dumps(profile, allow_nan=False)
     return deepcopy(profile)
 
@@ -59,7 +73,8 @@ def load(profile):
 class Evidence:
     """Resolve explicit numeric inputs. Keep the unresolved and adjusted paths."""
 
-    def __init__(self):
+    def __init__(self, *, example=False):
+        self.example = example
         self.missing = []
         self.projected = []
         self.sources = {}
@@ -92,6 +107,8 @@ class Evidence:
             self.missing.append(path)
             if source != "excluded":
                 source = "missing"
+        if self.example and source == "user":
+            source = "example"
         self.sources[path] = dict(source=source, effective=val, original=meta)
         return None if val is None else number(val, count=count)
 

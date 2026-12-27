@@ -5,17 +5,24 @@ from pathlib import Path
 from .economics import SCENARIOS, compare_strategies
 from .policy import CONFIG
 from .assessment import assess
+from .profile import blank_profile
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), help="Explicit synthetic example")
     parser.add_argument("--config", type=Path, help="Demo configuration directory")
+    parser.add_argument("--blank-profile", action="store_true", help="Print empty input sections")
     parser.add_argument("--example-profile", action="store_true", help="Print the editable synthetic profile")
     parser.add_argument("--profile", type=Path, help="Standalone user assessment JSON")
     parser.add_argument("--json", action="store_true", help="Print the complete comparison")
     args = parser.parse_args(argv)
     try:
+        if args.blank_profile:
+            if args.profile or args.config or args.scenario or args.example_profile:
+                parser.error("Use --blank-profile by itself")
+            print(json.dumps(blank_profile(), indent=2))
+            return
         if args.example_profile:
             if args.profile or args.config or args.scenario:
                 parser.error("Use --example-profile by itself")

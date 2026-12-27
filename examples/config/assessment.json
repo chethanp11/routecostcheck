@@ -1,6 +1,7 @@
 {
   "schema": "routecostcheck/1",
   "synthetic": true,
+  "example_origin": "routecostcheck/1",
   "as_of": "2026-12-01",
   "window": [
     "2026-11-01",

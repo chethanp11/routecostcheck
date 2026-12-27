@@ -4,7 +4,7 @@
 
 ## Installed assessments
 
-Use `routecostcheck --example-profile > profile.json` in a fresh directory, then `routecostcheck --profile profile.json`. See the [profile guide](ASSESSMENT.md) for the full input contract. Change the supplied file directly. No demo defaults are merged.
+Use `routecostcheck --blank-profile > profile.json` in a fresh directory, then `routecostcheck --profile profile.json`. See the [profile guide](ASSESSMENT.md) for the full input contract. Change the supplied file directly. No demo defaults are merged.
 
 ## Portfolio teaching scenarios
 
