@@ -34,7 +34,8 @@ def _comparison(rows, base, other):
 def decide(data, report, evidence):
     rows = report["rows"]
     incumbent = data.get("incumbent")
-    report.update(incumbent=incumbent, best_fixed=None, comparisons=[], reason="Missing evidence")
+    report.update(incumbent=incumbent, best_fixed=None, comparisons=[],
+                  ranking_conflicts=[], reason="Missing evidence")
     if incumbent is None:
         evidence.missing.append("incumbent")
     elif label(incumbent) not in data.get("designs", {}):
@@ -50,7 +51,6 @@ def decide(data, report, evidence):
     for row in rows.values():
         row["eligible"] = not row["reasons"]
 
-    report["ranking_conflicts"] = []
     for ka in sorted(rows):
         for kb in sorted(rows):
             if ka < kb:

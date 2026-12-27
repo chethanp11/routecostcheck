@@ -6,6 +6,7 @@ Use [the integration guide](INTEGRATION.md) for complete examples and [the archi
 
 ## Installed Python package
 
+See the [assessment guide](ASSESSMENT.md) for a complete input file and report interpretation.
 Use `from routecostcheck import assess` and pass a Python dictionary or local JSON path.
 The equivalent command is `routecostcheck --profile FILE --json`. A minimal
 `assess({"schema":"routecostcheck/1"})` returns the required input list. This path never

@@ -1,5 +1,12 @@
 # Change log
 
+## Unreleased
+
+- Assess named workflows through `assess` or `--profile`. Use `--example-profile` for an editable [worked example](docs/ASSESSMENT.md).
+- Compare accepted volume, service quality and lifecycle cost with both the incumbent and the best comparable non-routing design.
+- Pass `demo=True` for partial article overrides or an alternate example directory in Python. No-argument calls still run the labelled demo.
+- For rejected article comparisons read `comparison.diagnostics`. Unsupported top-level savings, threshold, curve and payback fields now return null. See the [migration notes](docs/ECONOMICS.md).
+
 ## RouteCostCheck · Python package 0.1.0
 
 Install from source to use `compare_strategies` and the `routecostcheck` command outside the checkout. The release number refers to the installable package. Existing portfolio, lab and router commands remain available in the checkout.

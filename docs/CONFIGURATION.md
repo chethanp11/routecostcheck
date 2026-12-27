@@ -2,6 +2,12 @@
 
 [Integration](INTEGRATION.md) · [Examples](../examples/config) · [API](API.md)
 
+## Installed assessments
+
+Use `routecostcheck --example-profile > profile.json` in a fresh directory, then `routecostcheck --profile profile.json`. See the [profile guide](ASSESSMENT.md) for the full input contract. Change the supplied file directly. No demo defaults are merged.
+
+## Portfolio teaching scenarios
+
 Copy the [configuration directory](../examples/config) and supply `--config PATH` to the portfolio commands. For one economic experiment, use `--inputs FILE` with a flat JSON object. Override values win over the selected scenario. The configuration is read afresh on every invocation.
 
 ```json

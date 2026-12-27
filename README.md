@@ -21,14 +21,44 @@ Use Python 3.10 or newer in a virtual environment. Until the planned PyPI releas
 
 ```sh
 python -m pip install git+https://github.com/chethanp11/routecostcheck.git
-routecostcheck
+```
+
+## Assess your own workflow
+
+[Profile guide and worked example](docs/ASSESSMENT.md) · [Decision diagram](docs/ARCHITECTURE.md) · [Python API](docs/API.md)
+
+Start in an empty directory. The first command writes an editable synthetic example. Replace the sample inputs with your own workload, prices, service limits and cost records.
+
+```sh
+routecostcheck --example-profile > profile.json
+routecostcheck --profile profile.json --json > report.json
+```
+
+```python
+from routecostcheck import assess
+
+result = assess("profile.json")
+print(result["incumbent"], result["best_fixed"], result["winner"])
+print(result["status"], result["missing"])
+```
+
+In this example, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
+
+The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
+
+## Reproduce the article example
+
+These commands use the teaching catalogue. The no-argument command remains a shortcut for this demo. Use `demo=True` for Python overrides of the example.
+
+```sh
+routecostcheck --scenario default
 routecostcheck --scenario medium-half-price
 ```
 
 ```python
 from routecostcheck import compare_strategies
 
-report = compare_strategies()
+report = compare_strategies(demo=True)
 print(report["winner"], report["payback"])  # C, 12 months
 print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
 ```
@@ -39,6 +69,7 @@ print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner
 
 | Your decision | Start here | What you take away |
 | --- | --- | --- |
+| How do I use my own data? | [Assess a workflow](docs/ASSESSMENT.md) | A comparison with the incumbent and best eligible non-routing design |
 | Should we fund a pilot? | [Compare the economics](docs/ECONOMICS.md) | The best eligible baseline, expected payback and the assumptions that could reverse the decision |
 | Which step deserves a choice? | [Trace a portfolio request](docs/PORTFOLIO_WALKTHROUGH.md) | Where a missing calculation, missing evidence or a model limitation changes the answer |
 | How much work will a change create? | [Estimate release effort](docs/EVALUATION.md) | Affected model assignments, routing checks and downstream tests |

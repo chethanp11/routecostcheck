@@ -2,7 +2,29 @@
 
 [RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
-## What runs where
+## How the installed package makes a decision
+
+The [user profile](ASSESSMENT.md) supplies the entire workload. Both Python and the CLI call `assess`. No provider adapter, example defaults or production router participate.
+
+```mermaid
+flowchart TD
+  A["Nominated designs and incumbent"] --> B["Validate models and stages"]
+  B --> C["Price calls by group"]
+  B --> D["Reconcile outcomes by group"]
+  C --> E["Add labour, setup and releases"]
+  E --> F{"Evidence complete?"}
+  D --> F
+  F -->|Missing or projected| G["Show partial costs and gaps"]
+  F -->|Confirmed| H["Check service and quality"]
+  H --> I{"Comparable fixed baseline?"}
+  I -->|No| J["Hold or report coverage only"]
+  I -->|Yes| K["Compare horizon cost and cost per accepted answer"]
+  K --> L["Keep, replace, pilot or review"]
+```
+
+Each pair keeps its own eligibility and diagnostic arithmetic. The least expensive eligible fixed strategy can differ from the incumbent. Rejected pairs receive no payback. A candidate that passes aggregate checks still needs a [paired pilot](PILOT.md).
+
+## What runs in the reference checkout
 
 ![Offline qualification and human review produce an approved map. The runtime uses it to constrain selection. The release planner compares versions of the same map.](diagrams/architecture.svg)
 
