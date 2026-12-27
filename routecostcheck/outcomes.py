@@ -23,13 +23,21 @@ def _group(data, key, group, results, evidence):
         if (delivered+holds+failed != n or not accepted <= correct <= delivered
                 or critical > n-correct-holds):
             raise ValueError(f"Inconsistent outcome counts at {prefix}")
+    for stage in data["stages"]:
+        counts_for_stage = [a["calls"] for a in results["attempts"]
+                            if a["stage"] == stage and a["kind"] != "repeat"]
+        calls = complete_sum(counts_for_stage)
+        if calls is not None and ((delivered is not None and calls < delivered)
+                                  or (n is not None and calls > n)):
+            raise ValueError(f"Reconcile primary and replacement calls at {group}.{stage}")
     metrics = {k:evidence.read(prefix+k, observed.get(k)) for k in ("score","agreement")}
     metrics["ms"] = results["latency_ms"]
     for name, quantity in (("coverage", delivered), ("acceptance", accepted),
                            ("correctness", correct), ("critical", critical)):
         metrics[name] = quantity/n if None not in (n, quantity) else None
     results["metrics"] = metrics
-    reasons = []
+    reasons = [group+"."+attempt["stage"]+"."+metric
+               for attempt in results["attempts"] for metric in attempt["violations"]]
     for field in LIMITS:
         direction, name = field.split("_", 1)
         value = metrics[name]

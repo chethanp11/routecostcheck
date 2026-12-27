@@ -12,6 +12,7 @@ def assess(profile):
         evidence = Evidence()
         rows = measure(data, evidence)
         report = dict(schema="routecostcheck-report/1", mode="assessment", inputs=data,
+                      synthetic=data.get("synthetic", False),
                       rows=rows, sources=evidence.sources, missing=evidence.missing,
                       projected=evidence.projected, status="incomplete", winner=None,
                       validated_savings_usd=None)

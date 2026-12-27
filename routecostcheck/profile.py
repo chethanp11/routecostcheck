@@ -46,10 +46,12 @@ def _unique(pairs):
 def load(profile):
     if isinstance(profile, (str, Path)):
         profile = json.loads(Path(profile).read_text(encoding="utf8"), object_pairs_hook=_unique)
-    fields(profile, ["schema"], ["as_of", "window", "models", "stages", "groups", "incumbent",
+    fields(profile, ["schema"], ["synthetic", "as_of", "window", "models", "stages", "groups", "incumbent",
                                   "designs", "forecast", "experiment", "roles", "shared"])
     if profile["schema"] != "routecostcheck/1":
         raise ValueError("Expected routecostcheck/1")
+    if type(profile.get("synthetic", False)) is not bool:
+        raise ValueError("Invalid example marker")
     json.dumps(profile, allow_nan=False)
     return deepcopy(profile)
 
@@ -98,11 +100,20 @@ TOKENS = ("input", "output", "cache_read", "cache_write")
 
 
 def _catalogue(data, as_of):
+    identities = set()
     for key, model in data["models"].items():
         label(key)
-        fields(model, ["provider", "deployment", "revision", "eligible"], ["tariff"])
+        fields(model, ["provider", "deployment", "revision", "eligible"], ["tariff", "limits"])
         for field in ("provider", "deployment", "revision"):
             label(model[field])
+        identity = (model["provider"], model["deployment"], model["revision"])
+        if identity in identities:
+            raise ValueError("Multiple aliases for the same deployment revision")
+        identities.add(identity)
+        fields(model.get("limits", {}), optional=["context_tokens", "output_tokens"])
+        for limit in model.get("limits", {}).values():
+            if not number(limit, count=True):
+                raise ValueError("Model limits must be positive")
         if type(model["eligible"]) is not list or set(model["eligible"]) - set(data["stages"]):
             raise ValueError("Unknown eligible stage")
         tariff = model.get("tariff")
@@ -121,11 +132,18 @@ def _catalogue(data, as_of):
 
 
 def _attempt(item, stage, catalogue, evidence, path, extra=False):
-    fields(item, ["model"] + (["stage", "kind"] if extra else []), ["calls", "usd", "usage"])
+    fields(item, ["model"] + (["stage", "kind"] if extra else []), ["calls", "usd", "usage", "peaks"])
     model = catalogue.get(item["model"])
     if not model or stage not in model["eligible"]:
         raise ValueError(f"Unknown or ineligible deployment at {path}")
     calls = evidence.read(path+".calls", item.get("calls"), count=True)
+    peaks = item.get("peaks", {})
+    fields(peaks, optional=model.get("limits", {}))
+    violations = []
+    for metric, maximum in model.get("limits", {}).items():
+        value = evidence.read(path+".peaks."+metric, peaks.get(metric), count=True)
+        if value is not None and value > maximum:
+            violations.append(metric)
     if "usd" in item and "usage" in item:
         raise ValueError("Supply one cost basis per call")
     if "usage" in item:
@@ -143,7 +161,7 @@ def _attempt(item, stage, catalogue, evidence, path, extra=False):
     else:
         price = evidence.read(path+".usd", item.get("usd"))
     return dict(model=item["model"], stage=stage, kind=item.get("kind", "primary"),
-                calls=calls, per_call_usd=price,
+                violations=violations, calls=calls, per_call_usd=price,
                 monthly_usd=calls*price if None not in (calls, price) else None)
 
 
@@ -177,6 +195,8 @@ def measure(data, evidence):
     if evidence.missing:
         return {}
     as_of = date.fromisoformat(data["as_of"])
+    if type(data["window"]) is not list:
+        raise ValueError("Supply a start and end date")
     start, end = map(date.fromisoformat, data["window"])
     if not start <= end <= as_of:
         raise ValueError("Invalid observation window")

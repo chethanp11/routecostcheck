@@ -77,7 +77,9 @@ def price(data, report, evidence):
             raise ValueError("Choose an explicit flat scenario and allocation")
     for key, rate in data.get("roles", {}).items():
         label(key)
-        if rate is not None and not isinstance(rate, dict):
+        if isinstance(rate, dict):
+            fields(rate, ["value"], ["source", "enabled", "override", "fallback", "reason"])
+        elif rate is not None:
             number(rate)
     experiment = data.get("experiment", {})
     fields(experiment, optional=["observed_usd", "simulated_usd", "limit_usd"])
