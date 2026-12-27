@@ -5,7 +5,8 @@ from pathlib import Path
 from .economics import SCENARIOS, compare_strategies
 from .policy import CONFIG
 from .assessment import assess
-from .profile import blank_profile
+from .profile import blank_profile, _unique
+from .report import decision_report, render_decision
 from .records import assess_records
 
 
@@ -19,8 +20,29 @@ def main(argv=None):
     parser.add_argument("--records", type=Path, help="Reconcile local test attempts (USD, ms)")
     parser.add_argument("--profile", type=Path, help="Standalone user assessment JSON")
     parser.add_argument("--json", action="store_true", help="Print the complete comparison")
+    parser.add_argument("--decision", action="store_true", help="Create a sponsor decision record")
+    parser.add_argument("--options", type=Path, help="Decision options and matched pilot")
+    parser.add_argument("--expected-pin", help="Require a previous input pin")
+    parser.add_argument("--output", type=Path, help="Write a new decision file exclusively")
     args = parser.parse_args(argv)
     try:
+        if args.decision:
+            if (bool(args.profile) == bool(args.scenario) or args.config or args.records
+                    or args.example_records or args.example_profile or args.blank_profile):
+                parser.error("Choose exactly one --profile or --scenario for the decision")
+            options = None if not args.options else json.loads(
+                args.options.read_text(encoding="utf8"), object_pairs_hook=_unique)
+            record = decision_report(args.profile,scenario=args.scenario,options=options,
+                                     expected_pin=args.expected_pin)
+            output = json.dumps(record,sort_keys=True,allow_nan=False) if args.json else render_decision(record)
+            if args.output:
+                with args.output.open("x", encoding="utf8") as stream:
+                    print(output,file=stream)
+            else:
+                print(output)
+            return
+        if args.options or args.expected_pin or args.output:
+            parser.error("Use --decision for report options")
         if args.example_records:
             if args.records or args.profile or args.config or args.scenario or args.example_profile or args.blank_profile:
                 parser.error("Use --example-records by itself")
