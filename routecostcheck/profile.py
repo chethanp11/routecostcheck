@@ -119,7 +119,9 @@ def _catalogue(data, as_of):
         tariff = model.get("tariff")
         if tariff is None:
             continue
-        fields(tariff, ["revision", "version", "from", "until", "per", "rates"])
+        fields(tariff, ["revision", "version", "from", "until", "per", "rates"], ["token_only"])
+        if "token_only" in tariff and type(tariff["token_only"]) is not bool:
+            raise ValueError("Confirm token-only billing with a boolean")
         label(tariff["version"])
         if (tariff["revision"] != model["revision"] or
                 not date.fromisoformat(tariff["from"]) <= as_of <= date.fromisoformat(tariff["until"])
@@ -129,6 +131,27 @@ def _catalogue(data, as_of):
         for price in tariff["rates"].values():
             if price is not None:
                 number(price)
+
+
+def usage_price(usage, model, evidence, path, calls, *, counts=False):
+    """Resolve per-call usage without treating absent billing terms as a free call."""
+    fields(usage, optional=TOKENS)
+    tariff = model.get("tariff") or {}
+    quantities = {unit: evidence.read(path+".usage."+unit, usage.get(unit), count=counts)
+                  for unit in TOKENS}
+    if all(qty == 0 for qty in quantities.values()):
+        if calls == 0:
+            return None
+        if tariff.get("token_only") is not True:
+            evidence.missing.append(path+".billing_basis")
+            return None
+    parts = []
+    for unit, qty in quantities.items():
+        if qty == 0:
+            continue
+        rate = evidence.read(path+".rate."+unit, tariff.get("rates", {}).get(unit))
+        parts.append(qty * rate / tariff["per"] if None not in (qty, rate) else None)
+    return complete_sum(parts)
 
 
 def _attempt(item, stage, catalogue, evidence, path, extra=False):
@@ -147,22 +170,14 @@ def _attempt(item, stage, catalogue, evidence, path, extra=False):
     if "usd" in item and "usage" in item:
         raise ValueError("Supply one cost basis per call")
     if "usage" in item:
-        fields(item["usage"], optional=TOKENS)
-        tariff = model.get("tariff") or {}
-        parts = []
-        for unit in TOKENS:
-            qty = evidence.read(path+".usage."+unit, item["usage"].get(unit))
-            if qty == 0:
-                parts.append(Fraction())
-                continue
-            rate = evidence.read(path+".rate."+unit, tariff.get("rates", {}).get(unit))
-            parts.append(qty * rate / tariff["per"] if None not in (qty, rate) else None)
-        price = complete_sum(parts)
+        price = usage_price(item["usage"], model, evidence, path, calls)
+    elif calls == 0 and item.get("usd") is None:
+        price = None
     else:
         price = evidence.read(path+".usd", item.get("usd"))
     return dict(model=item["model"], stage=stage, kind=item.get("kind", "primary"),
                 violations=violations, calls=calls, per_call_usd=price,
-                monthly_usd=calls*price if None not in (calls, price) else None)
+                monthly_usd=0 if calls == 0 else (calls*price if None not in (calls, price) else None))
 
 
 def _group(row, data, evidence, path):

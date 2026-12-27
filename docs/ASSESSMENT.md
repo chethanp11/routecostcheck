@@ -92,3 +92,7 @@ The `routecostcheck-report/1` JSON retains `inputs`, field `sources`, `missing` 
 Inspect `rows` for cost lines, group metrics and rejection reasons. Divide each design's horizon spend by **its own** total accepted answers. A zero or unknown denominator gives no unit price. Review `ranking_conflicts` when spend and unit cost point in different directions. A lower price cannot justify worse quality or reduced service in a group.
 
 Use `comparisons` for each named pair. Rejected pairs retain arithmetic under `diagnostics`. For an eligible pair, `forecast_net_usd` is baseline outlay less alternative outlay. Payback rounds the additional upfront and release commitment divided by monthly savings up to the next whole month, when both are positive and recovery fits the horizon. This flat forecast does not establish matched-case savings. `validated_savings_usd` remains null. [Plan a paired pilot](PILOT.md) before acting.
+
+### Zero counters and free calls
+
+A positive call count with all four usage counters at zero leaves `billing_basis` missing. Supply an actual per-call bill (including a confirmed `usd: 0`) or a dated tariff with `token_only: true` if the contract rules out invocation fees. Missing counters remain unknown. A stage with no calls contributes no spend and still needs to reconcile with the outcomes. This applies to primary, reserve and repeat calls.
