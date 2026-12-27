@@ -48,7 +48,7 @@ The assessment compares nominated designs at a flat monthly workload. It checks 
 
 ## Reproduce the article example
 
-These commands use the teaching catalogue. The no-argument command remains a shortcut for this demo. Use `demo=True` for Python overrides of the example.
+These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.
 
 ```sh
 routecostcheck --scenario default
@@ -63,7 +63,7 @@ print(report["winner"], report["payback"])  # C, 12 months
 print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
 ```
 
-`routecostcheck --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements. The [pilot](docs/PILOT.md), lab and workflow demos run from a repository checkout.
+`routecostcheck --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements. The [pilot](docs/PILOT.md), lab and workflow demos run from a repository checkout.
 
 ## Where should I start?
 

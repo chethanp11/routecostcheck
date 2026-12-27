@@ -80,4 +80,4 @@ class Inputs(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare_strategies({"volume": 42})
         self.assertIn("models", assess({"schema":"routecostcheck/1"})["missing"])
-        self.assertEqual(compare_strategies()["mode"], "demo")
+        self.assertEqual(compare_strategies()["status"], "incomplete")

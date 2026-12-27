@@ -42,7 +42,15 @@ def main(argv=None):
                 print("Missing:", ", ".join(result["missing"]) or "none")
                 print("Recommendation:", result["winner"] or "withheld")
             return
-        args.scenario = args.scenario or "default"
+        if args.scenario is None:
+            if args.config is not None:
+                parser.error("--config is demo-only and requires --scenario")
+            if args.json:
+                print(json.dumps(compare_strategies()))
+            else:
+                parser.print_usage()
+                print("Supply --profile FILE or choose --scenario default for the article.")
+            raise SystemExit(2)
         result = compare_strategies(SCENARIOS[args.scenario], root=args.config or CONFIG, demo=True)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))

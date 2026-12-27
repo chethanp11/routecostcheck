@@ -10,7 +10,7 @@ from routecostcheck.__main__ import main
 
 class PackageTest(unittest.TestCase):
     def test_article(self):
-        report = compare_strategies()
+        report = compare_strategies(demo=True)
         self.assertEqual((report["winner"], report["payback"]), ("C", 12))
         costs = [report["rows"][key]["first"]["monthly"] for key in "BC"]
         self.assertAlmostEqual(costs[0] - costs[1], 400)

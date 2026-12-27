@@ -13,10 +13,11 @@ The equivalent command is `routecostcheck --profile FILE --json`. A minimal
 loads the demo catalogue, router defaults or scenario files. Unsupported fields fail validation.
 
 For the article use `routecostcheck --scenario default` or `compare_strategies(demo=True)`.
-For compatibility the original no-argument calls still run the **labelled example**.
+Without an assessment, `compare_strategies()` returns an incomplete record. The bare CLI exits 2 with usage, or with an incomplete record on stdout for `--json`. No example is read. Use `--scenario default --json` to opt into the article.
+RoutePathOpt's current pinned rehearsal uses an older wheel. Before updating its pin, change the smoke check to `run("routecostcheck", "--scenario", "default")`. The pricing bridge works independently of the command.
 Migrate flat overrides to `compare_strategies(overrides, demo=True)` for the example only.
 An alternative article directory also requires `demo=True` in Python. The CLI's
-`--config` selects a demo directory and cannot be combined with `--profile`.
+`--config` requires `--scenario`, selects a demo directory and cannot be combined with `--profile`.
 The checkout-only `economics` shim is for the portfolio examples.
 
 ## Portfolio API

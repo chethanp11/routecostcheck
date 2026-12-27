@@ -30,6 +30,6 @@ class Diagnostics(unittest.TestCase):
         with redirect_stdout(out):
             main(["--scenario", "quality-failure", "--json"])
         self.assertIsNone(json.loads(out.getvalue())["net"])
-        r = compare_strategies()
+        r = compare_strategies(demo=True)
         self.assertEqual((r["threshold"], r["payback"]), (60397, 12))
         self.assertIsNone(r["comparison"]["validated_savings_usd"])

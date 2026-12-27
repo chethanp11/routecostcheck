@@ -4,7 +4,7 @@
 
 - Assess named workflows through `assess` or `--profile`. Use `--example-profile` for an editable [worked example](docs/ASSESSMENT.md).
 - Compare accepted volume, service quality and lifecycle cost with both the incumbent and the best comparable non-routing design.
-- Pass `demo=True` for partial article overrides or an alternate example directory in Python. No-argument calls still run the labelled demo.
+- Pass `demo=True` for partial article overrides or an alternate example directory in Python. Without a profile, explicitly request the demo via `--scenario default` or `demo=True`. Bare CLI calls now exit 2.
 - For rejected article comparisons read `comparison.diagnostics`. Unsupported top-level savings, threshold, curve and payback fields now return null. See the [migration notes](docs/ECONOMICS.md).
 
 ## RouteCostCheck · Python package 0.1.0
