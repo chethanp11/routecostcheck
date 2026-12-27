@@ -2,7 +2,7 @@ from copy import deepcopy
 from importlib.util import find_spec
 import unittest
 
-from routecostcheck import (evidence_pin, prepare_handoff, receive_candidate, export_ledger,
+from routing_decider import (evidence_pin, prepare_handoff, receive_candidate, export_ledger,
                             freeze_pilot, assess)
 from tests.test_paired import case_plan
 from tests.test_finance import sample
@@ -88,7 +88,7 @@ class Exchange(unittest.TestCase):
         packet=prepare_handoff(p,"work","r1",exchange()[1]["spec"]["hurdle"]["inputs"])
         self.assertIn("models.oak.usd",packet["spec"]["missing"])
 
-    @unittest.skipUnless(find_spec("routepathopt"),"Optional companion")
+    @unittest.skipUnless(find_spec("routing_optimizer"),"Optional companion")
     def test_real_companion(self):
         from examples.assessment_cycle import run
         cycle = run()
@@ -103,8 +103,8 @@ class Exchange(unittest.TestCase):
                                    ("quality", "status", "forecast_net_usd", "first_payback")), expected)
             self.assertIsNone(record["validated_savings_usd"])
 
-        from routepathopt import assess as search
-        from routepathopt.bridge import reconcile
+        from routing_optimizer import assess as search
+        from routing_optimizer.bridge import reconcile
         p,packet,frozen,obs=exchange()
         result=search(packet["spec"]["selection"])
         self.assertEqual(result["validation"],"selection_only")

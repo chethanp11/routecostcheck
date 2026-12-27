@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "routecostcheck"
+name = "routing-decider"
 version = "0.1.0"
 description = "Compare the cost, eligibility and payback of model routing strategies offline"
 readme = "README.md"
@@ -14,18 +14,18 @@ dependencies = []
 classifiers = ["Programming Language :: Python :: 3"]
 
 [project.urls]
-Repository = "https://github.com/chethanp11/routecostcheck"
-Documentation = "https://github.com/chethanp11/routecostcheck#guide-index"
-Issues = "https://github.com/chethanp11/routecostcheck/issues"
-Changelog = "https://github.com/chethanp11/routecostcheck/blob/main/CHANGELOG.md"
-Homepage = "https://chethan-space.vercel.app/frameworks/routecostcheck"
+Repository = "https://github.com/chethanp11/routing-decider"
+Documentation = "https://github.com/chethanp11/routing-decider#guide-index"
+Issues = "https://github.com/chethanp11/routing-decider/issues"
+Changelog = "https://github.com/chethanp11/routing-decider/blob/main/CHANGELOG.md"
+Homepage = "https://chethan-space.vercel.app/projects/model-routing-toolkit"
 
 [project.scripts]
-routecostcheck = "routecostcheck.__main__:main"
+routing-decider = "routing_decider.__main__:main"
 
 [tool.setuptools]
-packages = ["routecostcheck", "routecostcheck.config"]
-package-dir = { "routecostcheck.config" = "examples/config" }
+packages = ["routing_decider", "routing_decider.config"]
+package-dir = { "routing_decider.config" = "examples/config" }
 
 [tool.setuptools.package-data]
-"routecostcheck.config" = ["*.json"]
+"routing_decider.config" = ["*.json"]

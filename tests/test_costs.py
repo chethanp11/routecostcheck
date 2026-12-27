@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
-from routecostcheck import assess
-from routecostcheck.costs import CATEGORIES
+from routing_decider import assess
+from routing_decider.costs import CATEGORIES
 from tests.test_profile import example, cli
 
 

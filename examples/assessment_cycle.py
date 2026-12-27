@@ -3,8 +3,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-import routecostcheck as costs
-import routepathopt as paths
+import routing_decider as costs
+import routing_optimizer as paths
 
 
 def nominate():

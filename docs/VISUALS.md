@@ -1,4 +1,4 @@
-# RouteCostCheck visual guide
+# Routing Decider visual guide
 
 [All guides](../README.md#guide-index) · [Reproduce the sample](../README.md#quick-start) · [Report fields](DECISION.md)
 
@@ -23,7 +23,7 @@ Run after the [quick start](../README.md#quick-start) from the same directory.
 ```python
 import json
 from pathlib import Path
-from routecostcheck import decision_report
+from routing_decider import decision_report
 
 profile = json.loads(Path("sample.json").read_text())
 report = decision_report(profile)

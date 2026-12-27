@@ -2,20 +2,20 @@
 
 [Package guide](../README.md) · [Input example](../examples/config/records.json) · [Decision flow](ARCHITECTURE.md) · [Assessment profile](ASSESSMENT.md)
 
-Use your test harness to record elapsed time, usage and actual charges. RouteCostCheck reads the file offline. It makes no requests to model providers. If you have the bill for a call, you can leave the token counts out entirely.
+Use your test harness to record elapsed time, usage and actual charges. Routing Decider reads the file offline. It makes no requests to model providers. If you have the bill for a call, you can leave the token counts out entirely.
 
 ## Try a synthetic run
 
 Use a fresh directory. The example deliberately leaves one price unknown.
 
 ```sh
-routecostcheck --example-records > runs.json
-routecostcheck --records runs.json
-routecostcheck --records runs.json --json > evidence.json
+routing-decider --example-records > runs.json
+routing-decider --records runs.json
+routing-decider --records runs.json --json > evidence.json
 ```
 
 ```python
-from routecostcheck import assess_records
+from routing_decider import assess_records
 
 report = assess_records("runs.json")
 routine, complex_group = report["groups"]
@@ -35,7 +35,7 @@ For a controlled experiment on the sample, supply `2` for `models.elm.tariff.rat
 
 ## Prepare your own records
 
-Use `routecostcheck-records/1` with `currency` set to `USD` and `time_unit` to `ms`. Keep the generated sample separate. Export your own data using opaque IDs. Omit prompts, outputs, names, credentials and provider payloads. The result includes the supplied IDs. Unexpected fields and duplicate JSON keys are rejected.
+Use `routing-decider-records/1` with `currency` set to `USD` and `time_unit` to `ms`. Keep the generated sample separate. Export your own data using opaque IDs. Omit prompts, outputs, names, credentials and provider payloads. The result includes the supplied IDs. Unexpected fields and duplicate JSON keys are rejected.
 
 | Level | Required evidence |
 | --- | --- |

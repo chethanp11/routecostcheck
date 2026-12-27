@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased · Package rename
+
+Install `routing-decider` from this repository in a fresh environment. Use `routing-decider` in the terminal and `routing_decider` for Python imports. Update saved schema identifiers and regenerate paired evidence before comparing results. The [Toolkit](https://chethan-space.vercel.app/projects/model-routing-toolkit) provides matching example inputs.
+
 ## Unreleased
 
 - Add the [two-package decision cycle](README.md#which-package-should-i-use) and a [worked return from search to assessment](docs/HANDOFF.md#run-both-packages).
@@ -9,7 +13,7 @@
 
 - Estimate the funding hurdle, run sensitivity cases and distinguish first recovery from sustained recovery.
 - Compare prospective investment, forward costs, coverage gains and manual capacity. Inspect paired evidence in a versioned [decision report](docs/DECISION.md).
-- Add an optional [RoutePathOpt exchange](docs/HANDOFF.md) and independent wheel checks. The source version remains unchanged pending a release decision.
+- Add an optional [Routing Optimizer exchange](docs/HANDOFF.md) and independent wheel checks. The source version remains unchanged pending a release decision.
 
 - Reconcile recorded batches by explicit case shares and justify conditional stage skips.
 - Freeze a blind pilot and compare the candidate against the incumbent and best comparable fixed design. Inspect a pinned trial without deploying it.
@@ -24,11 +28,11 @@
 - Pass `demo=True` for partial article overrides or an alternate example directory in Python. Without a profile, explicitly request the demo via `--scenario default` or `demo=True`. Bare CLI calls now exit 2.
 - For rejected article comparisons read `comparison.diagnostics`. Unsupported top-level savings, threshold, curve and payback fields now return null. See the [migration notes](docs/ECONOMICS.md).
 
-## RouteCostCheck · Python package 0.1.0
+## Routing Decider · Python package 0.1.0
 
-Install from source to use `compare_strategies` and the `routecostcheck` command outside the checkout. The release number refers to the installable package. Existing portfolio, lab and router commands remain available in the checkout.
+Install from source to use `compare_strategies` and the `routing-decider` command outside the checkout. The release number refers to the installable package. Existing portfolio, lab and router commands remain available in the checkout.
 
-The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routecostcheck.git` after confirming that `origin` points to this project.
+The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routing-decider.git` after confirming that `origin` points to this project.
 
 ## 2.0 · Connected portfolio example
 

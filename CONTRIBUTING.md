@@ -1,6 +1,6 @@
-# Contributing to RouteCostCheck
+# Contributing to Routing Decider
 
-[Guide index](README.md#guide-index) · [Issues](https://github.com/chethanp11/routecostcheck/issues) · [Security](SECURITY.md) · [MIT licence](LICENSE)
+[Guide index](README.md#guide-index) · [Issues](https://github.com/chethanp11/routing-decider/issues) · [Security](SECURITY.md) · [MIT licence](LICENSE)
 
 ## Reproduce the decision
 
@@ -26,7 +26,7 @@ node --test lab/test.cjs
 | Documentation | Link new pages from the [index](README.md#guide-index). Add diagrams to the [visual guide](docs/VISUALS.md), include text alternatives and run the examples. |
 | Packaging | On Linux install `python -m pip install 'setuptools>=77.0.3' wheel`. Commit the candidate locally and run `bash scripts/verify_install.sh`. The script tests the committed snapshot. |
 
-To test both packages, use a separate RoutePathOpt checkout at the [pinned revision](docs/HANDOFF.md). Pass its absolute path to `bash scripts/verify_install.sh`. The script checks the source archive, MIT notice, metadata, isolated installation, CLI and companion exchange.
+To test both packages, use a separate Routing Optimizer checkout at the [pinned revision](docs/HANDOFF.md). Pass its absolute path to `bash scripts/verify_install.sh`. The script checks the source archive, MIT notice, metadata, isolated installation, CLI and companion exchange.
 
 ## Send a focused pull request
 

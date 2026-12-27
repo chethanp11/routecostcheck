@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from routecostcheck import (assess_records, decision_report, evidence_pin, freeze_pilot,
+from routing_decider import (assess_records, decision_report, evidence_pin, freeze_pilot,
                             render_decision, select_trial)
 from tests.test_designs import portfolio
 from tests.test_entrypoints import run
@@ -16,7 +16,7 @@ from tests.test_handoff import exchange
 class Journey(unittest.TestCase):
     def test_measured_calls_to_decision(self):
         p = portfolio()
-        records = dict(schema="routecostcheck-records/1", currency="USD", time_unit="ms",
+        records = dict(schema="routing-decider-records/1", currency="USD", time_unit="ms",
                        as_of=p["as_of"], models=p["models"], stages=p["stages"], cases=[])
         for name, group in p["designs"]["choice"]["groups"].items():
             attempts = []
@@ -28,7 +28,7 @@ class Journey(unittest.TestCase):
                                           attempts=attempts,start_ms=0,end_ms=85,
                                           monthly_requests=p["groups"][name]["requests"]))
         with (patch("socket.socket",side_effect=AssertionError),
-              patch("routecostcheck.economics.settings",side_effect=AssertionError)):
+              patch("routing_decider.economics.settings",side_effect=AssertionError)):
             evidence = assess_records(records)
             for row in evidence["groups"]:
                 group = p["designs"]["choice"]["groups"][row["group"]]

@@ -4,7 +4,7 @@
 
 ## Report a sensitive issue
 
-Check the [Security tab](https://github.com/chethanp11/routecostcheck/security). If **Report a vulnerability** is available, use it for a private report. Otherwise request a private contact channel from the maintainer without posting sensitive details. Include the affected revision, Python version, command, impact and a minimal sanitised example.
+Check the [Security tab](https://github.com/chethanp11/routing-decider/security). If **Report a vulnerability** is available, use it for a private report. Otherwise request a private contact channel from the maintainer without posting sensitive details. Include the affected revision, Python version, command, impact and a minimal sanitised example.
 
 ## Keep evidence local
 

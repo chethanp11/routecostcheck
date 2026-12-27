@@ -3,8 +3,8 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 
-from routecostcheck.__main__ import main
-from routecostcheck.economics import compare_strategies
+from routing_decider.__main__ import main
+from routing_decider.economics import compare_strategies
 
 
 class Diagnostics(unittest.TestCase):

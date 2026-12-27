@@ -15,7 +15,7 @@ def assess(profile):
         rows = measure(data, evidence)
         if inherited and not data.get("synthetic"):
             evidence.missing.append("confirmed_example_inputs")
-        report = dict(schema="routecostcheck-report/1", mode="assessment", inputs=data,
+        report = dict(schema="routing-decider-report/1", mode="assessment", inputs=data,
                       synthetic=synthetic,
                       rows=rows, sources=evidence.sources, missing=evidence.missing,
                       projected=evidence.projected, status="incomplete", winner=None,

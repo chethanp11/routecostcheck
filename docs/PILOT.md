@@ -47,8 +47,8 @@ The eight-case checkout exercise is illustrative. For the installed API, freeze 
 
 ```python
 import json
-from routecostcheck.policy import CONFIG as config
-from routecostcheck import freeze_pilot, evaluate_pilot
+from routing_decider.policy import CONFIG as config
+from routing_decider import freeze_pilot, evaluate_pilot
 
 plan = json.loads(config.joinpath("pilot_plan.json").read_text())
 profile = json.loads(config.joinpath("assessment.json").read_text())

@@ -107,7 +107,7 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
         raise ValueError("Choose demo=True only for the article")
     if not demo and root == CONFIG and (overrides is None or overrides == {}):
         from .assessment import assess
-        return assess({"schema": "routecostcheck/1"})
+        return assess({"schema": "routing-decider/1"})
     if isinstance(overrides, dict) and "schema" in overrides and not demo and root == CONFIG:
         from .assessment import assess
         return assess(overrides)

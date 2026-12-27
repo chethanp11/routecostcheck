@@ -1,4 +1,4 @@
-"""Versioned offline exchange. RoutePathOpt is optional and never imported here."""
+"""Versioned offline exchange. Routing Optimizer is optional and never imported here."""
 from copy import deepcopy
 from .assessment import assess
 from .finance import hurdle
@@ -57,11 +57,11 @@ def prepare_handoff(profile, scope, revision, hurdle_inputs, *, search=None):
                   for name in ("min_acceptance","min_coverage","max_critical","max_ms")}
         limits["max_critical_error"] = limits.pop("max_critical")
         cohorts[k] = dict(item, weight=_requests(report,k), limits=limits)
-    workflow = dict(schema="routepathopt/1", volume=volume, stages=stages, models=models,
+    workflow = dict(schema="routing-optimizer/1", volume=volume, stages=stages, models=models,
                     cohorts=cohorts, costs=costs, max_paths=search.get("max_paths"))
-    selection = dict(schema="routepathopt-assessment/1", workflow=workflow, split="selection",
+    selection = dict(schema="routing-optimizer-assessment/1", workflow=workflow, split="selection",
                      as_of=p["as_of"], synthetic=report["synthetic"], evidence_revision=label(revision))
-    spec = dict(schema="routecostcheck-handoff/1", scope=label(scope), profile_pin=pin(p),
+    spec = dict(schema="routing-decider-handoff/1", scope=label(scope), profile_pin=pin(p),
                 incumbent=report["incumbent"], best_fixed=report["best_fixed"],
                 window=p["window"], hurdle=target, selection=selection, missing=sorted(missing),
                 catalogue=p["models"], groups=p["groups"], basis=report["decision_basis"],
@@ -80,7 +80,7 @@ def receive_candidate(profile, packet, mapping, frozen, observations, *, evidenc
     p = report["inputs"]
     original = deepcopy(p)
     original["designs"].pop(candidate,None)
-    if (spec["schema"] != "routecostcheck-handoff/1" or packet["pin"] != pin(spec)
+    if (spec["schema"] != "routing-decider-handoff/1" or packet["pin"] != pin(spec)
             or spec["missing"] or spec["profile_pin"] not in (pin(p),pin(original))
             or frozen["spec"]["profile_pin"] != pin(p) or plan["scope"] != spec["scope"]
             or report["incumbent"] != spec["incumbent"] or report["best_fixed"] != spec["best_fixed"]
@@ -97,7 +97,7 @@ def receive_candidate(profile, packet, mapping, frozen, observations, *, evidenc
     review = evaluate_pilot(frozen,observations)
     if review["missing"]:
         raise ValueError("Incomplete matched case set")
-    return dict(schema="routecostcheck-return/1", mapping=deepcopy(mapping),
+    return dict(schema="routing-decider-return/1", mapping=deepcopy(mapping),
                 handoff_pin=packet["pin"], evidence_pin=evidence_pin, quality=review,
                 observations=deepcopy(observations), forecast=report, validated_savings_usd=None)
 

@@ -1,5 +1,5 @@
 import unittest
-from routecostcheck import assess
+from routing_decider import assess
 from tests.test_designs import portfolio
 from tests.test_profile import cli
 
@@ -60,7 +60,7 @@ class Outcomes(unittest.TestCase):
         self.assertIn("complex.critical",assess(p)["rows"]["choice"]["reasons"])
 
     def test_article(self):
-        from routecostcheck import compare_strategies
+        from routing_decider import compare_strategies
         r = compare_strategies(demo=True)
         for key in "ABC":
             row = r["rows"][key]

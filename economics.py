@@ -1,15 +1,15 @@
-"""Compatibility imports for checkout examples. Prefer routecostcheck.economics."""
-from routecostcheck.economics import *  # noqa: F403
+"""Compatibility imports for checkout examples. Prefer routing_decider.economics."""
+from routing_decider.economics import *  # noqa: F403
 
 # This checkout-only module drives the synthetic examples and their fixtures.
-from routecostcheck.economics import compare_strategies as _article
+from routing_decider.economics import compare_strategies as _article
 
 
 def compare_strategies(overrides=None, root=CONFIG):
     return _article(overrides, root, demo=True)
 
 
-from routecostcheck.economics import settings as _demo_settings
+from routing_decider.economics import settings as _demo_settings
 
 
 def settings(overrides=None, root=CONFIG):

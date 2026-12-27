@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from routecostcheck import decision_report, render_decision, evidence_pin
+from routing_decider import decision_report, render_decision, evidence_pin
 from tests.test_entrypoints import run
 from tests.test_finance import sample
 from tests.test_handoff import exchange

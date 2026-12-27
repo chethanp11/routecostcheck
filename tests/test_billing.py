@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from routecostcheck import assess
+from routing_decider import assess
 from tests.test_profile import cli
 
 

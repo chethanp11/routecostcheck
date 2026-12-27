@@ -70,7 +70,7 @@ def decision_report(profile=None, *, scenario=None, options=None, expected_pin=N
             raise ValueError("Invalid or incomplete decision options") from error
     if expected_pin is not None and expected_pin != fingerprint:
         raise ValueError("Inputs changed. Review the revised decision before reuse.")
-    return dict(schema="routecostcheck-decision/1",input_pin=fingerprint,
+    return dict(schema="routing-decider-decision/1",input_pin=fingerprint,
                 validated_savings_usd=None,units=dict(currency="USD",time="ms",volume="requests/month"),
                 **result)
 
@@ -142,7 +142,7 @@ def _decision(r, opts):
                 comparison_reasons=pair["reasons"] if pair else [],
                 projection=projection, scenario_inputs=opts.get("scenarios",{}), reversal=reversal,
                 hurdle=target,
-                pilot=brief, next_search="Investigate eligible stage assignments in RoutePathOpt "
+                pilot=brief, next_search="Investigate eligible stage assignments in Routing Optimizer "
                                          "only after confirming cohort constraints and the hurdle.")
 
 
@@ -150,7 +150,7 @@ def render_decision(report):
     def show(value):
         return "withheld" if value is None else str(value)
     tag = "synthetic" if report["synthetic"] else "user inputs"
-    lines = [f"RouteCostCheck | {tag} | {report['status']} | {report['quality']}",
+    lines = [f"Routing Decider | {tag} | {report['status']} | {report['quality']}",
              f"Recommendation: {show(report['winner'])} | {report['reason']}",
              f"Candidate: {show(report['candidate'])} | Comparator: {show(report['comparator'])}",
              f"Forecast net USD: {show(report['forecast_net_usd'])} | First payback month: {show(report['first_payback'])}"]

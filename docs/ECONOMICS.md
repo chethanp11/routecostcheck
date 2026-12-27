@@ -51,7 +51,7 @@ Only the illustrated A/B/C assignments are priced. An incompatible assignment is
 
 ## Reading the article forecast
 
-Run `routecostcheck --scenario quality-failure --json`. C fails the agreement requirement.
+Run `routing-decider --scenario quality-failure --json`. C fails the agreement requirement.
 The old B/C arithmetic is still available under `comparison.diagnostics` for explaining
 the hypothetical case. The top-level `threshold`, `payback`, `net` and `curve` now return
 null if B or C fails or A is the preferred eligible non-routing strategy.
@@ -72,7 +72,7 @@ month at a supplied reviewer rate of $30 per hour.
 
 Use `per_case` with charged cases per month or `per_release` with releases
 across the horizon. Use `once` or `monthly` for aggregates. This follows
-[RoutePathOpt lifecycle accounting](https://github.com/chethanp11/routepathopt/blob/main/docs/ASSESSMENT.md#lifecycle-and-experiment-costs).
+[Routing Optimizer lifecycle accounting](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ASSESSMENT.md#lifecycle-and-experiment-costs).
 Enter automated work at its residual cost. Count shared qualification once and
 leave model attempts out of labour and correction lines. Report historical
 experiment spend and limits separately. Include an evaluation fee in the
@@ -103,7 +103,7 @@ Use `forecast.release_timing` set to `"upfront"` only if the business treats the
 
 Aggregate same-month events before submitting. Months must be unique and fall between 1 and the supplied horizon. Positive integer counts must sum to the line count. Timing distributes the existing fee and never adds a second charge. Common charges declared in `shared` cancel. Equal amounts on separate lines alone do not establish equal payment dates.
 
-In the editable example, $30 of setup and $6 of release fees compete with $3.80 monthly savings. All fees in month 1 give month 10 recovery. Paying in month 12 gives month 8. The annual net is $9.60 either way. Remove both timing declarations and the comparison returns null payback with a missing timing reason. Changing `allocation` alone cannot set the dates. This is the first recovery under a flat forecast. Later reversals and sustained recovery are tracked in [#11](https://github.com/chethanp11/routecostcheck/issues/11).
+In the editable example, $30 of setup and $6 of release fees compete with $3.80 monthly savings. All fees in month 1 give month 10 recovery. Paying in month 12 gives month 8. The annual net is $9.60 either way. Remove both timing declarations and the comparison returns null payback with a missing timing reason. Changing `allocation` alone cannot set the dates. This is the first recovery under a flat forecast. Later reversals and sustained recovery are tracked in [#11](https://github.com/chethanp11/routing-decider/issues/11).
 
 ## Hurdle and sensitivity
 

@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [Economic assumptions](ECONOMICS.md) · [Blind grading](PILOT.md) · [Companion exchange](HANDOFF.md)
 
-Run `routecostcheck --decision --profile profile.json` for a short summary or add `--json` for the same record. Choose `--scenario default` instead of a profile to see the article illustration. Use `--output new-file.json` to require an unused path. The command refuses to overwrite an existing file.
+Run `routing-decider --decision --profile profile.json` for a short summary or add `--json` for the same record. Choose `--scenario default` instead of a profile to see the article illustration. Use `--output new-file.json` to require an unused path. The command refuses to overwrite an existing file.
 
 ## Start with the comparison
 
@@ -18,7 +18,7 @@ Run `routecostcheck --decision --profile profile.json` for a short summary or ad
 ## Reproduce the decision
 
 ```python
-from routecostcheck import decision_report, render_decision
+from routing_decider import decision_report, render_decision
 
 result = decision_report("profile.json")
 print(render_decision(result))
@@ -42,7 +42,7 @@ Pass a dictionary as `options=` or give `--options FILE` a JSON object. Omit sec
 
 ## JSON contract
 
-The envelope is `routecostcheck-decision/1`. Read status, quality, synthetic, reason, winner and comparator first. Forecast-only screening can justify a test. An adverse matched gate withholds the decision and comparison benefit. Never present an aggregate projection as measured savings.
+The envelope is `routing-decider-decision/1`. Read status, quality, synthetic, reason, winner and comparator first. Forecast-only screening can justify a test. An adverse matched gate withholds the decision and comparison benefit. Never present an aggregate projection as measured savings.
 
 - rows contains eligibility, rejection reasons, monthly operating cost, setup and releases, horizon total, cost per accepted answer and links by stable ID to each group's attempts. coverage is separate from savings.
 - projection.original.months shows candidate and comparator spending by month. first_payback is the first recovery. Check reversal_month and sustained_payback before relying on it. Unknown timing can leave only the net amount.

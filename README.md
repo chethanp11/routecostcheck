@@ -1,16 +1,16 @@
-# RouteCostCheck
+# Routing Decider
 
 **Is model routing worth the extra work?**
 
-[![Offline checks](https://github.com/chethanp11/routecostcheck/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chethanp11/routecostcheck/actions/workflows/tests.yml)
+[![Offline checks](https://github.com/chethanp11/routing-decider/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/chethanp11/routing-decider/actions/workflows/tests.yml)
 [![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-326994?logo=python&logoColor=white)](pyproject.toml)
 [![MIT licence](https://img.shields.io/badge/License-MIT-08766b)](LICENSE)
 [![Core runtime dependencies 0](https://img.shields.io/badge/Core_dependencies-0-475569)](pyproject.toml)
 [![Visual guide](https://img.shields.io/badge/Visual_guide-Explore-5346a5)](docs/VISUALS.md)
 
-Compare the workflow you run today, a fixed model for each task and a design that changes models by request. RouteCostCheck screens them against your quality, latency and coverage requirements, then shows the cost per accepted answer and when the extra investment pays back.
+Compare the workflow you run today, a fixed model for each task and a design that changes models by request. Routing Decider screens them against your quality, latency and coverage requirements, then shows the cost per accepted answer and when the extra investment pays back.
 
-[Quick start](#install-routecostcheck) · [Your data](#assess-your-own-workflow) · [All guides](#guide-index) · [Diagrams](docs/VISUALS.md) · [Article](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Simulator](https://chethan-space.vercel.app/frameworks/routecostcheck)
+[Quick start](#install-routing-decider) · [Your data](#assess-your-own-workflow) · [All guides](#guide-index) · [Diagrams](docs/VISUALS.md) · [Article](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Toolkit](https://chethan-space.vercel.app/projects/model-routing-toolkit)
 
 ![Annual example costs of $480 for the current model, $360 for fixed specialists and $350.40 for selective routing](docs/diagrams/baseline.svg)
 
@@ -25,29 +25,28 @@ Compare the workflow you run today, a fixed model for each task and a design tha
 
 | Your question | Start here | What to take forward |
 | --- | --- | --- |
-| Would routing pay for the extra work? | [RouteCostCheck](https://github.com/chethanp11/routecostcheck) | A fixed baseline, service limits and the saving needed to justify a change |
-| Which stage needs another model? | [RoutePathOpt](https://github.com/chethanp11/routepathopt) | A candidate assignment for each request group and the cost of keeping each stage fixed |
-| Does the candidate still earn its place? | [Return to RouteCostCheck](docs/HANDOFF.md#run-both-packages) | Repriced work, matched final answers and a decision to hold or consider a pilot |
+| Which model should handle each eligible stage? | [Routing Optimizer](https://github.com/chethanp11/routing-optimizer) | Compare permitted assignments at the required final quality against the current application and the best fixed alternative. |
+| Is the qualified plan worth implementing? | [Routing Decider](https://github.com/chethanp11/routing-decider) | Compare the execution benefit with implementation, evaluation and support costs over the remaining application life. |
 
 ```mermaid
 flowchart TD
-  A["RouteCostCheck · Establish the best fixed design"] --> B{"Worth exploring a change?"}
-  B -->|No| C["Keep the baseline"]
-  B -->|Yes| D["RoutePathOpt · Nominate a model for each stage"]
-  D --> E["RouteCostCheck · Reprice and compare the same cases"]
-  E --> F{"Quality holds and cost is justified?"}
-  F -->|No or uncertain| G["Hold and review the evidence"]
-  F -->|Yes| H["Consider a controlled pilot"]
+  A["Routing Optimizer · Compare eligible models"] --> B{"Final quality and service limits met?"}
+  B -->|No| C["Keep the current setup or gather evidence"]
+  B -->|Yes| D["Routing Decider · Assess the investment"]
+  D --> E{"Do savings cover the extra work?"}
+  E -->|Missing inputs| F["Complete the evidence"]
+  E -->|No| G["Retain the simpler plan"]
+  E -->|Yes| H["Consider a controlled pilot"]
 ```
 
 Use either package independently. [Run the two-package walkthrough](docs/HANDOFF.md#run-both-packages) to see how a one-point score loss changes a pilot recommendation to a hold. The search and the assessment price overlapping work. Never add their savings together.
 
-## Install RouteCostCheck
+## Install Routing Decider
 
 Use Python 3.10 or newer in a virtual environment. Install from the repository with Git and pip. The installed core uses the standard library.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routecostcheck.git
+python -m pip install git+https://github.com/chethanp11/routing-decider.git
 ```
 
 ## Quick start
@@ -55,15 +54,15 @@ python -m pip install git+https://github.com/chethanp11/routecostcheck.git
 Run this synthetic example in an empty directory. The application chooses between `current`, `fixed` and `choice`. Read the comparison against `fixed` to see the incremental value of routing.
 
 ```sh
-routecostcheck --example-profile > sample.json
-routecostcheck --profile sample.json --decision
-routecostcheck --profile sample.json --decision --json --output decision.json
+routing-decider --example-profile > sample.json
+routing-decider --profile sample.json --decision
+routing-decider --profile sample.json --decision --json --output decision.json
 ```
 
 Read the same report in Python from the directory containing `sample.json`.
 
 ```python
-from routecostcheck import decision_report
+from routing_decider import decision_report
 result = decision_report("sample.json")
 assert result["comparator"] == "fixed"
 assert result["forecast_net_usd"] == 9.6
@@ -90,7 +89,7 @@ assert result["validated_savings_usd"] is None
 | Supply my own evidence | [Assessment](docs/ASSESSMENT.md) · [Recorded attempts](docs/RECORDS.md) · [Profile example](examples/config/assessment.json) |
 | Check the business case | [Economics and sensitivity](docs/ECONOMICS.md) · [Decision report](docs/DECISION.md) |
 | Test an alternative | [Matched pilot](docs/PILOT.md) · [Request traces](docs/PORTFOLIO_WALKTHROUGH.md) · [Release effort](docs/EVALUATION.md) |
-| Integrate the package | [Python API](docs/API.md) · [RoutePathOpt handoff](docs/HANDOFF.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) |
+| Integrate the package | [Python API](docs/API.md) · [Routing Optimizer handoff](docs/HANDOFF.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Explore the reference router | [Configuration](docs/CONFIGURATION.md) · [Integration](docs/INTEGRATION.md) · [Routing rules](SELECTIVE_ROUTING.md) · [Local lab](lab/README.md) |
 | Maintain the project | [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT licence](LICENSE) |
 
@@ -98,15 +97,15 @@ assert result["validated_savings_usd"] is None
 
 [Profile guide and worked example](docs/ASSESSMENT.md) · [Decision diagram](docs/ARCHITECTURE.md) · [Python API](docs/API.md)
 
-Start in an empty directory. The blank file lists the sections to fill using your own evidence. The second command lists missing inputs until you supply them. The Python equivalent is `routecostcheck.blank_profile()`.
+Start in an empty directory. The blank file lists the sections to fill using your own evidence. The second command lists missing inputs until you supply them. The Python equivalent is `routing_decider.blank_profile()`.
 
 ```sh
-routecostcheck --blank-profile > profile.json
-routecostcheck --profile profile.json --json > report.json
+routing-decider --blank-profile > profile.json
+routing-decider --profile profile.json --json > report.json
 ```
 
 ```python
-from routecostcheck import assess
+from routing_decider import assess
 
 result = assess("profile.json")
 print(result["incumbent"], result["best_fixed"], result["winner"])
@@ -117,7 +116,7 @@ The assessment compares nominated designs at a flat monthly workload. It checks 
 
 ## Use recorded test runs
 
-Your test harness can supply [local attempt records](docs/RECORDS.md). A per-call bill is enough when token counts are unavailable. The package calculates elapsed time from case timestamps and keeps incomplete charges visible. Use `routecostcheck --records my-runs.json --json` or `assess_records("my-runs.json")` from `routecostcheck`. These results describe the work observed. A monthly projection requires explicit weights, and a routing decision also needs the workload, service criteria and cost ledger in the [assessment profile](docs/ASSESSMENT.md).
+Your test harness can supply [local attempt records](docs/RECORDS.md). A per-call bill is enough when token counts are unavailable. The package calculates elapsed time from case timestamps and keeps incomplete charges visible. Use `routing-decider --records my-runs.json --json` or `assess_records("my-runs.json")` from `routing_decider`. These results describe the work observed. A monthly projection requires explicit weights, and a routing decision also needs the workload, service criteria and cost ledger in the [assessment profile](docs/ASSESSMENT.md).
 
 ## Verify a proposed change
 
@@ -140,19 +139,19 @@ The article uses a separate card portfolio with its own prices and workload. Its
 These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.
 
 ```sh
-routecostcheck --scenario default
-routecostcheck --scenario medium-half-price
+routing-decider --scenario default
+routing-decider --scenario medium-half-price
 ```
 
 ```python
-from routecostcheck import compare_strategies
+from routing_decider import compare_strategies
 
 report = compare_strategies(demo=True)
 print(report["winner"], report["payback"])  # C, 12 months
 print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
 ```
 
-`routecostcheck --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements.
+`routing-decider --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements.
 
 ## Would a price cut change the decision?
 
@@ -163,8 +162,8 @@ In the sample card portfolio, using Small for routine drafts saves $1,200 a mont
 Use Python 3.10 or later. The Python examples need only the standard library. They run offline with synthetic data, deterministic adapters and illustrative prices. No credentials or model downloads.
 
 ```sh
-git clone https://github.com/chethanp11/routecostcheck.git
-cd routecostcheck
+git clone https://github.com/chethanp11/routing-decider.git
+cd routing-decider
 python3 -m examples.portfolio.run
 python3 -m examples.portfolio.run --scenario medium-half-price
 python3 -m examples.portfolio.run --scenario medium-half-price --apply
@@ -208,9 +207,9 @@ A summary can correctly report a $20,000 increase and still miss a request for g
 
 | Question | Starting point |
 | --- | --- |
-| Does routing pay for this application? | [Economic assessment](routecostcheck/economics.py) and [editable inputs](docs/CONFIGURATION.md) |
+| Does routing pay for this application? | [Economic assessment](routing_decider/economics.py) and [editable inputs](docs/CONFIGURATION.md) |
 | Would a pair improve coverage on one task? | [Task-level planner](routing_plan.py) and [assessment criteria](SELECTIVE_ROUTING.md) |
-| Which model may handle this request? | [Policy](routecostcheck/policy.py), [selection and dispatch](routecostcheck/router.py), [workflow](workflow.py) |
+| Which model may handle this request? | [Policy](routing_decider/policy.py), [selection and dispatch](routing_decider/router.py), [workflow](workflow.py) |
 | What changes at release? | [Evaluation scope](docs/EVALUATION.md) and [architecture](docs/ARCHITECTURE.md) |
 | How do I integrate it? | [Integration guide](docs/INTEGRATION.md) and [API reference](docs/API.md) |
 
@@ -260,12 +259,12 @@ Node 18+ is used for JavaScript and cross-language checks. See [clean rebuild](l
 
 ## Licence and ecosystem
 
-**RouteCostCheck is open source under the [MIT License](LICENSE).** Include the copyright and permission notice when redistributing the software or substantial portions. The [package metadata](pyproject.toml) identifies the licence as `MIT`.
+**Routing Decider is open source under the [MIT License](LICENSE).** Include the copyright and permission notice when redistributing the software or substantial portions. The [package metadata](pyproject.toml) identifies the licence as `MIT`.
 
 | Component | Role | Upstream terms |
 | --- | --- | --- |
 | [Python](https://www.python.org/) | Interpreter for the offline package, version 3.10 or newer | [PSF licence and notices](https://docs.python.org/3/license.html) |
-| [Playwright for Python](https://github.com/microsoft/playwright-python) | Used by the separate [RoutePathOpt Studio checks](https://github.com/chethanp11/routepathopt/blob/main/docs/CONFIGURATION.md#local-workflow-studio) only. RouteCostCheck does not install it. | [Apache 2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) |
+| [Playwright for Python](https://github.com/microsoft/playwright-python) | Used by the separate [Routing Optimizer Studio checks](https://github.com/chethanp11/routing-optimizer/blob/main/docs/CONFIGURATION.md#local-workflow-studio) only. Routing Decider does not install it. | [Apache 2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) |
 | [FastAPI](https://fastapi.tiangolo.com/) | External reference for teams building their own web API. No server or FastAPI dependency is included. | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE) |
 
 These upstream terms apply to their respective projects. Check the notices for any additional components you distribute.

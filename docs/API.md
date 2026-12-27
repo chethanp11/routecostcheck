@@ -1,12 +1,12 @@
-# RouteCostCheck Python API
+# Routing Decider Python API
 
-[RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
 
 ## Decision APIs
 
-Import from `routecostcheck`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.
+Import from `routing_decider`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.
 
 | Call | Result |
 | --- | --- |
@@ -19,14 +19,14 @@ Import from `routecostcheck`. [Decision JSON](DECISION.md) describes the optiona
 ## Installed Python package
 
 See the [assessment guide](ASSESSMENT.md) for a complete input file and report interpretation.
-Use `from routecostcheck import assess` and pass a Python dictionary or local JSON path.
-The equivalent command is `routecostcheck --profile FILE --json`. A minimal
-`assess({"schema":"routecostcheck/1"})` returns the required input list. This path never
+Use `from routing_decider import assess` and pass a Python dictionary or local JSON path.
+The equivalent command is `routing-decider --profile FILE --json`. A minimal
+`assess({"schema":"routing-decider/1"})` returns the required input list. This path never
 loads the demo catalogue, router defaults or scenario files. Unsupported fields fail validation.
 
-For the article use `routecostcheck --scenario default` or `compare_strategies(demo=True)`.
+For the article use `routing-decider --scenario default` or `compare_strategies(demo=True)`.
 Without an assessment, `compare_strategies()` returns an incomplete record. The bare CLI exits 2 with usage, or with an incomplete record on stdout for `--json`. No example is read. Use `--scenario default --json` to opt into the article.
-RoutePathOpt's current pinned rehearsal uses an older wheel. Before updating its pin, change the smoke check to `run("routecostcheck", "--scenario", "default")`. The pricing bridge works independently of the command.
+Routing Optimizer's current pinned rehearsal uses an older wheel. Before updating its pin, change the smoke check to `run("routing-decider", "--scenario", "default")`. The pricing bridge works independently of the command.
 Migrate flat overrides to `compare_strategies(overrides, demo=True)` for the example only.
 An alternative article directory also requires `demo=True` in Python. The CLI's
 `--config` requires `--scenario`, selects a demo directory and cannot be combined with `--profile`.
@@ -34,11 +34,11 @@ The checkout-only `economics` shim is for the portfolio examples.
 
 ## Recorded test runs
 
-`from routecostcheck import assess_records` accepts a dictionary or a local JSON path. `routecostcheck --records FILE --json` returns the same `routecostcheck-evidence/1` object. See [records and billing](RECORDS.md) for input units, aggregation and missing-data rules. Invalid records raise `ValueError` or CLI exit 2. Valid incomplete records return their gaps with exit 0.
+`from routing_decider import assess_records` accepts a dictionary or a local JSON path. `routing-decider --records FILE --json` returns the same `routing-decider-evidence/1` object. See [records and billing](RECORDS.md) for input units, aggregation and missing-data rules. Invalid records raise `ValueError` or CLI exit 2. Valid incomplete records return their gaps with exit 0.
 
 ## Evidence and operating effort
 
-All functions below are exported by `routecostcheck`. They use local dictionaries and return reports without activating any policy.
+All functions below are exported by `routing_decider`. They use local dictionaries and return reports without activating any policy.
 
 | Function | Result |
 | --- | --- |
@@ -51,7 +51,7 @@ All functions below are exported by `routecostcheck`. They use local dictionarie
 
 Only the assessment and recorded evidence interfaces consume user workflows. The reference router below illustrates policy defaults for headroom, uncertainty and complexity. These defaults have no influence on assessment eligibility. Use the profile's own calls, latency, limits and outcomes. The standalone price helpers accept total input including cache. Positive cached quantities now require an explicit rate, even if that rate equals the ordinary one. Four-argument pricing describes entirely uncached input.
 
-Bundled `routecostcheck.economics.settings` and named `routecostcheck.policy.load_policy` calls require `demo=True`. Unqualified imports from the checkout in the examples below are teaching shims.
+Bundled `routing_decider.economics.settings` and named `routing_decider.policy.load_policy` calls require `demo=True`. Unqualified imports from the checkout in the examples below are teaching shims.
 
 ## Portfolio API
 

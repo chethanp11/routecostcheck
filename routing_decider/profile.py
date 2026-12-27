@@ -45,7 +45,7 @@ def _unique(pairs):
 
 def blank_profile():
     """New independent template without model, workload, policy or fee assumptions."""
-    return dict(schema="routecostcheck/1", as_of=None, window=[], stages=[], models={},
+    return dict(schema="routing-decider/1", as_of=None, window=[], stages=[], models={},
                 groups={}, incumbent=None, designs={}, roles={}, shared={},
                 forecast=dict(months=None, basis=None, allocation=None))
 
@@ -58,11 +58,11 @@ def load(profile):
                                   "designs", "forecast", "experiment", "roles", "shared", "decision_basis"])
     if profile.get("decision_basis", "prospective") not in ("prospective", "forward"):
         raise ValueError("Unknown decision basis")
-    if profile["schema"] != "routecostcheck/1":
-        raise ValueError("Expected routecostcheck/1")
+    if profile["schema"] != "routing-decider/1":
+        raise ValueError("Expected routing-decider/1")
     if type(profile.get("synthetic", False)) is not bool:
         raise ValueError("Invalid example marker")
-    if "example_origin" in profile and profile["example_origin"] != "routecostcheck/1":
+    if "example_origin" in profile and profile["example_origin"] != "routing-decider/1":
         raise ValueError("Unrecognised example origin")
     if "confirmed_example_inputs" in profile:
         if ("example_origin" not in profile or type(profile["confirmed_example_inputs"]) is not bool

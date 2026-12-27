@@ -4,8 +4,8 @@ from io import StringIO
 import json
 import unittest
 
-from routecostcheck import compare_strategies
-from routecostcheck.__main__ import main
+from routing_decider import compare_strategies
+from routing_decider.__main__ import main
 
 
 class PackageTest(unittest.TestCase):

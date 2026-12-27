@@ -2,7 +2,7 @@ import json
 import unittest
 from copy import deepcopy
 from pathlib import Path
-from routecostcheck import release_impact, replace_allowance, assess
+from routing_decider import release_impact, replace_allowance, assess
 
 
 def policy(**tasks):

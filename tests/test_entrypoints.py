@@ -4,17 +4,17 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from routecostcheck import compare_strategies
+from routing_decider import compare_strategies
 
 
 def run(*args):
-    return subprocess.run([sys.executable, "-m", "routecostcheck", *args],
+    return subprocess.run([sys.executable, "-m", "routing_decider", *args],
                           capture_output=True, text=True)
 
 
 class Entrypoints(unittest.TestCase):
     def test_no_implicit_example(self):
-        with patch("routecostcheck.economics.settings", side_effect=AssertionError):
+        with patch("routing_decider.economics.settings", side_effect=AssertionError):
             for r in (compare_strategies(), compare_strategies(None, demo=False),
                       compare_strategies({})):
                 self.assertEqual(r["status"], "incomplete")

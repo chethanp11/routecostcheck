@@ -1,7 +1,7 @@
 import json
 import unittest
 from copy import deepcopy
-from routecostcheck import assess, blank_profile
+from routing_decider import assess, blank_profile
 from tests.test_entrypoints import run
 from tests.test_profile import cli
 

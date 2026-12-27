@@ -4,7 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from routecostcheck import assess, compare_strategies
+from routing_decider import assess, compare_strategies
 
 
 def example():
@@ -17,7 +17,7 @@ def example():
                      usage=dict(input=10, output=2, cache_read=4, cache_write=1)),
                      write=dict(model="ash", calls=100, usd=.01)),
                reserves=dict(read="ash"), extras=[], latency_ms=dict(source="measured", value=100))
-    return dict(schema="routecostcheck/1", as_of="2026-12-01", window=["2026-11-01","2026-11-30"],
+    return dict(schema="routing-decider/1", as_of="2026-12-01", window=["2026-11-01","2026-11-30"],
                 stages=["read","write"], models=models, groups={"alpha":{"requests":100}},
                 incumbent="old", designs=dict(old=dict(version="v1", groups={"alpha":row})))
 
@@ -26,7 +26,7 @@ def cli(profile):
     with tempfile.TemporaryDirectory() as temp:
         file = Path(temp)/"input.json"
         file.write_text(json.dumps(profile))
-        return json.loads(subprocess.check_output([sys.executable,"-m","routecostcheck",
+        return json.loads(subprocess.check_output([sys.executable,"-m","routing_decider",
                                                    "--profile",str(file),"--json"]))
 
 
@@ -79,5 +79,5 @@ class Inputs(unittest.TestCase):
     def test_no_implicit_demo(self):
         with self.assertRaises(ValueError):
             compare_strategies({"volume": 42})
-        self.assertIn("models", assess({"schema":"routecostcheck/1"})["missing"])
+        self.assertIn("models", assess({"schema":"routing-decider/1"})["missing"])
         self.assertEqual(compare_strategies()["status"], "incomplete")

@@ -1,7 +1,7 @@
 from copy import deepcopy
 import unittest
 
-from routecostcheck import assess
+from routing_decider import assess
 from tests.test_costs import priced
 from tests.test_profile import cli
 

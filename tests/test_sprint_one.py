@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from routecostcheck import assess
+from routing_decider import assess
 from tests.test_profile import cli
 from tests.test_designs import portfolio
 
@@ -74,7 +74,7 @@ class EndToEnd(unittest.TestCase):
     def test_published_profile_walkthrough(self):
         guide = Path("docs/ASSESSMENT.md").read_text(encoding="utf8")
         snippet = guide.split("```python\n")[1].split("```")[0]
-        profile = subprocess.check_output([sys.executable, "-m", "routecostcheck", "--example-profile"])
+        profile = subprocess.check_output([sys.executable, "-m", "routing_decider", "--example-profile"])
         with tempfile.TemporaryDirectory() as work:
             Path(work, "profile.json").write_bytes(profile)
             # The guide should also run from a checkout without an editable install.

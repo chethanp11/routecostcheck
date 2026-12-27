@@ -11,7 +11,7 @@ from .records import assess_records
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="routing-decider", description=__doc__)
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), help="Explicit synthetic example")
     parser.add_argument("--config", type=Path, help="Demo configuration directory")
     parser.add_argument("--blank-profile", action="store_true", help="Print empty input sections")
@@ -55,7 +55,7 @@ def main(argv=None):
             if args.json:
                 print(json.dumps(result, allow_nan=False))
             else:
-                print("RouteCostCheck | recorded attempts only |", result["status"],
+                print("Routing Decider | recorded attempts only |", result["status"],
                       "| synthetic" if result["synthetic"] else "")
                 for group in result["groups"]:
                     print(group["strategy"], group["group"], "cases", group["support"],
@@ -84,7 +84,7 @@ def main(argv=None):
             if args.json:
                 print(json.dumps(result, allow_nan=False))
             else:
-                print("RouteCostCheck |", "synthetic" if result["synthetic"] else "user",
+                print("Routing Decider |", "synthetic" if result["synthetic"] else "user",
                       "assessment |", result["status"])
                 for key, row in result["rows"].items():
                     print(key, row["kind"], "monthly model USD", row["model_usd"],
@@ -114,7 +114,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(result, allow_nan=False))
         return
-    print(f"RouteCostCheck | synthetic demo | {args.scenario} | month 1, USD")
+    print(f"Routing Decider | synthetic demo | {args.scenario} | month 1, USD")
     labels = {"A": "One model", "B": "Fixed specialists", "C": "Selective routing"}
     for key, row in result["rows"].items():
         status = "eligible" if row["eligible"] else ", ".join(row["reasons"])

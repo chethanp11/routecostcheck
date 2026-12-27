@@ -193,7 +193,7 @@ def _collect(data):
            ("roles", "synthetic", "example_origin", "conditional", "batches"))
     if "example_origin" in data and data["example_origin"] != data["schema"]:
         raise ValueError("Unknown example origin")
-    if (data["schema"] != "routecostcheck-records/1" or data["currency"] != "USD"
+    if (data["schema"] != "routing-decider-records/1" or data["currency"] != "USD"
             or data["time_unit"] != "ms" or type(data.get("synthetic", False)) is not bool):
         raise ValueError("Expected records v1 in USD and milliseconds")
     stages = data["stages"]
@@ -220,7 +220,7 @@ def _collect(data):
         seen.add(key)
         groups[row["strategy"], row["group"]].append(case)
     results = [_group(*key, cases) for key, cases in groups.items()]
-    return dict(schema="routecostcheck-evidence/1", as_of=data["as_of"],
+    return dict(schema="routing-decider-evidence/1", as_of=data["as_of"],
                 synthetic="example_origin" in data or data.get("synthetic", False), currency="USD", time_unit="ms",
                 batches=batches, models=data["models"], roles=data.get("roles", {}), groups=results,
                 status="unpriced" if any(r["missing"] for r in results) else "priced",

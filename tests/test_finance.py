@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import unittest
-from routecostcheck import compare_strategies, hurdle, sensitivity
+from routing_decider import compare_strategies, hurdle, sensitivity
 
 
 def sample():

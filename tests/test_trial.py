@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
-from routecostcheck import assess, select_trial, trace_trial
+from routing_decider import assess, select_trial, trace_trial
 
 
 class Trial(unittest.TestCase):

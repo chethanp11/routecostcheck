@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from routecostcheck import assess_records
+from routing_decider import assess_records
 from tests.test_entrypoints import run
 
 

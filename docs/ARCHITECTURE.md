@@ -1,6 +1,6 @@
 # Routing assessment architecture
 
-[RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 ## How the installed package makes a decision
 
@@ -247,7 +247,7 @@ flowchart TD
   A["User profile and recorded charges"] --> B{"Eligible fixed comparator?"}
   B -->|No| C["Report coverage or hold"]
   B -->|Yes| D["Set funding hurdle"]
-  D --> E["Nominate design locally or in RoutePathOpt"]
+  D --> E["Nominate design locally or in Routing Optimizer"]
   E --> F["Compare lifecycle cash flows"]
   E --> G["Grade identical held-out cases"]
   F --> H["Pinned decision record"]
