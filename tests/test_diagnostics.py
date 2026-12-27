@@ -12,7 +12,7 @@ class Diagnostics(unittest.TestCase):
         for override, winner in [({"consistency": 96}, "B"), ({"bScore": 95}, "C"),
                                  ({"floor": 100}, "Hold"), ({"aScore": 99}, "A")]:
             with self.subTest(override=override):
-                r = compare_strategies(override)
+                r = compare_strategies(override, demo=True)
                 self.assertEqual(r["winner"], winner)
                 self.assertEqual(r["comparison"]["status"], "diagnostic_only")
                 self.assertAlmostEqual(r["comparison"]["diagnostics"]["net"], 4800)

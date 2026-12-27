@@ -19,10 +19,10 @@ class PackageTest(unittest.TestCase):
         out = StringIO()
         with redirect_stdout(out):
             main(["--scenario", "medium-half-price", "--json"])
-        self.assertEqual(json.loads(out.getvalue()), compare_strategies({"medium": 2.5, "mediumOutput": 10}))
+        self.assertEqual(json.loads(out.getvalue()), compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True))
 
     def test_no_eligible_strategy(self):
-        self.assertEqual(compare_strategies({"floor": 100})["winner"], "Hold")
+        self.assertEqual(compare_strategies({"floor": 100}, demo=True)["winner"], "Hold")
 
     def test_unknown_scenario(self):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:

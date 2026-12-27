@@ -30,7 +30,7 @@ from routecostcheck import compare_strategies
 
 report = compare_strategies()
 print(report["winner"], report["payback"])  # C, 12 months
-print(compare_strategies({"medium": 2.5, "mediumOutput": 10})["winner"])  # B
+print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
 ```
 
 `routecostcheck --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements. The [pilot](docs/PILOT.md), lab and workflow demos run from a repository checkout.

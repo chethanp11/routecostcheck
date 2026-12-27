@@ -4,22 +4,38 @@ import json
 from pathlib import Path
 from .economics import SCENARIOS, compare_strategies
 from .policy import CONFIG
+from .assessment import assess
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario", choices=sorted(SCENARIOS), default="default")
-    parser.add_argument("--config", type=Path, default=CONFIG, help="Directory of assessment JSON files")
+    parser.add_argument("--scenario", choices=sorted(SCENARIOS), help="Explicit synthetic example")
+    parser.add_argument("--config", type=Path, help="Demo configuration directory")
+    parser.add_argument("--profile", type=Path, help="Standalone user assessment JSON")
     parser.add_argument("--json", action="store_true", help="Print the complete comparison")
     args = parser.parse_args(argv)
     try:
-        result = compare_strategies(SCENARIOS[args.scenario], root=args.config)
+        if args.profile is not None:
+            if args.config or args.scenario:
+                parser.error("Choose either a user profile or a synthetic scenario")
+            result = assess(args.profile)
+            if args.json:
+                print(json.dumps(result, allow_nan=False))
+            else:
+                print("RouteCostCheck | assessment |", result["status"])
+                for key, row in result["rows"].items():
+                    print(key, "monthly model USD", row["model_usd"])
+                print("Missing:", ", ".join(result["missing"]) or "none")
+                print("Recommendation:", result["winner"] or "withheld")
+            return
+        args.scenario = args.scenario or "default"
+        result = compare_strategies(SCENARIOS[args.scenario], root=args.config or CONFIG, demo=True)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     if args.json:
         print(json.dumps(result, allow_nan=False))
         return
-    print(f"RouteCostCheck | {args.scenario} | month 1, USD")
+    print(f"RouteCostCheck | synthetic demo | {args.scenario} | month 1, USD")
     labels = {"A": "One model", "B": "Fixed specialists", "C": "Selective routing"}
     for key, row in result["rows"].items():
         status = "eligible" if row["eligible"] else ", ".join(row["reasons"])

@@ -99,7 +99,13 @@ def recommend_strategy(rows):
     return best, "Lowest eligible horizon cost including setup. Prefer simpler designs on ties."
 
 
-def compare_strategies(overrides=None, root=CONFIG):
+def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
+    """Compatibility entry point. An override must explicitly select the demo."""
+    if isinstance(overrides, dict) and "schema" in overrides and not demo and root == CONFIG:
+        from .assessment import assess
+        return assess(overrides)
+    if (overrides is not None or root != CONFIG) and demo is not True:
+        raise ValueError("Use assess(profile) or select the article with demo=True")
     x = settings(overrides, root)
     rows = {}
     for name, score in zip("ABC", ("aScore", "bScore", "consistency")):

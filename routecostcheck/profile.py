@@ -1,0 +1,202 @@
+"""Strict offline user inputs. The article catalogue is never consulted here."""
+from copy import deepcopy
+from datetime import date
+from fractions import Fraction
+import json
+import re
+from math import isfinite
+from pathlib import Path
+
+
+def fields(obj, required=(), optional=()):
+    if not isinstance(obj, dict):
+        raise ValueError("Expected an object")
+    missing = set(required) - obj.keys()
+    extra = obj.keys() - set(required) - set(optional)
+    if missing or extra:
+        raise ValueError(f"Missing {sorted(missing)}, unexpected {sorted(extra)}")
+
+
+def label(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_:/.-]{0,150}", value):
+        raise ValueError("Use opaque aliases and version IDs")
+    return value
+
+
+def number(value, *, count=False):
+    if type(value) not in (int, float) or not isfinite(value) or not 0 <= value <= 10**15:
+        raise ValueError("Expected a finite non-negative quantity")
+    if count and type(value) is not int:
+        raise ValueError("Expected an integer count")
+    return Fraction(str(value))
+
+
+def complete_sum(values):
+    amounts = list(values)
+    return None if None in amounts else sum(amounts, Fraction())
+
+
+def _unique(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return obj
+
+
+def load(profile):
+    if isinstance(profile, (str, Path)):
+        profile = json.loads(Path(profile).read_text(encoding="utf8"), object_pairs_hook=_unique)
+    fields(profile, ["schema"], ["as_of", "window", "models", "stages", "groups", "incumbent",
+                                  "designs", "forecast", "experiment", "roles", "shared"])
+    if profile["schema"] != "routecostcheck/1":
+        raise ValueError("Expected routecostcheck/1")
+    json.dumps(profile, allow_nan=False)
+    return deepcopy(profile)
+
+
+class Evidence:
+    """Resolve explicit numeric inputs. Keep the unresolved and adjusted paths."""
+
+    def __init__(self):
+        self.missing = []
+        self.projected = []
+        self.sources = {}
+
+    def read(self, path, raw, *, count=False, policy=False):
+        meta = raw if isinstance(raw, dict) else {"value": raw}
+        fields(meta, ["value"], ["source", "fallback", "override", "enabled", "reason"])
+        source = meta.get("source", "user")
+        if source not in ("user", "measured", "excluded") or (policy and source != "user"):
+            raise ValueError(f"Invalid source at {path}")
+        val = meta["value"]
+        if val is not None:
+            number(val, count=count)
+        edits = {"fallback", "override"} & meta.keys()
+        if source == "excluded" and (val is not None or edits):
+            raise ValueError("An exclusion is not a price")
+        if edits:
+            kind = next(iter(edits))
+            if (policy or len(edits) != 1 or type(meta.get("enabled")) is not bool
+                    or (kind == "fallback") != (val is None)):
+                raise ValueError(f"Invalid adjustment at {path}")
+            label(meta.get("reason"))
+            number(meta[kind], count=count)
+            if meta["enabled"]:
+                source, val = kind, meta[kind]
+                self.projected.append(path)
+        elif "enabled" in meta or "reason" in meta:
+            raise ValueError("Expected an adjustment")
+        if val is None:
+            self.missing.append(path)
+            if source != "excluded":
+                source = "missing"
+        self.sources[path] = dict(source=source, effective=val, original=meta)
+        return None if val is None else number(val, count=count)
+
+
+TOKENS = ("input", "output", "cache_read", "cache_write")
+
+
+def _catalogue(data, as_of):
+    for key, model in data["models"].items():
+        label(key)
+        fields(model, ["provider", "deployment", "revision", "eligible"], ["tariff"])
+        for field in ("provider", "deployment", "revision"):
+            label(model[field])
+        if type(model["eligible"]) is not list or set(model["eligible"]) - set(data["stages"]):
+            raise ValueError("Unknown eligible stage")
+        tariff = model.get("tariff")
+        if tariff is None:
+            continue
+        fields(tariff, ["revision", "version", "from", "until", "per", "rates"])
+        label(tariff["version"])
+        if (tariff["revision"] != model["revision"] or
+                not date.fromisoformat(tariff["from"]) <= as_of <= date.fromisoformat(tariff["until"])
+                or type(tariff["per"]) is not int or tariff["per"] not in (1, 1000, 1000000)):
+            raise ValueError("Check tariff revision, date and billing unit")
+        fields(tariff["rates"], optional=TOKENS)
+        for price in tariff["rates"].values():
+            if price is not None:
+                number(price)
+
+
+def _attempt(item, stage, catalogue, evidence, path, extra=False):
+    fields(item, ["model"] + (["stage", "kind"] if extra else []), ["calls", "usd", "usage"])
+    model = catalogue.get(item["model"])
+    if not model or stage not in model["eligible"]:
+        raise ValueError(f"Unknown or ineligible deployment at {path}")
+    calls = evidence.read(path+".calls", item.get("calls"), count=True)
+    if "usd" in item and "usage" in item:
+        raise ValueError("Supply one cost basis per call")
+    if "usage" in item:
+        fields(item["usage"], optional=TOKENS)
+        tariff = model.get("tariff") or {}
+        parts = []
+        for unit in TOKENS:
+            qty = evidence.read(path+".usage."+unit, item["usage"].get(unit))
+            if qty == 0:
+                parts.append(Fraction())
+                continue
+            rate = evidence.read(path+".rate."+unit, tariff.get("rates", {}).get(unit))
+            parts.append(qty * rate / tariff["per"] if None not in (qty, rate) else None)
+        price = complete_sum(parts)
+    else:
+        price = evidence.read(path+".usd", item.get("usd"))
+    return dict(model=item["model"], stage=stage, kind=item.get("kind", "primary"),
+                calls=calls, per_call_usd=price,
+                monthly_usd=calls*price if None not in (calls, price) else None)
+
+
+def _group(row, data, evidence, path):
+    fields(row, ["primary", "reserves", "extras"], ["latency_ms", "outcomes"])
+    fields(row["primary"], data["stages"])
+    fields(row["reserves"], optional=data["stages"])
+    for stage, key in row["reserves"].items():
+        if (key == row["primary"][stage]["model"] or
+                stage not in data["models"].get(key, {}).get("eligible", [])):
+            raise ValueError("Reserve must be distinct and eligible")
+    attempts = [_attempt(row["primary"][s], s, data["models"], evidence, path+".primary."+s)
+                for s in data["stages"]]
+    if type(row["extras"]) is not list:
+        raise ValueError("Declare repeats and reserves explicitly")
+    for i, item in enumerate(row["extras"]):
+        stage, kind = item["stage"], item["kind"]
+        if kind not in ("repeat", "reserve") or stage not in data["stages"]:
+            raise ValueError("Invalid additional attempt")
+        allowed = row["reserves"].get(stage) if kind == "reserve" else row["primary"][stage]["model"]
+        if item["model"] != allowed:
+            raise ValueError("Unexpected repeat or reserve")
+        attempts.append(_attempt(item, stage, data["models"], evidence, f"{path}.extras.{i}", True))
+    return dict(attempts=attempts, model_usd=complete_sum(a["monthly_usd"] for a in attempts),
+                latency_ms=evidence.read(path+".latency_ms", row.get("latency_ms")))
+
+
+def measure(data, evidence):
+    required = ("as_of", "window", "models", "stages", "groups", "designs")
+    evidence.missing.extend(k for k in required if not data.get(k))
+    if evidence.missing:
+        return {}
+    as_of = date.fromisoformat(data["as_of"])
+    start, end = map(date.fromisoformat, data["window"])
+    if not start <= end <= as_of:
+        raise ValueError("Invalid observation window")
+    stages = data["stages"]
+    if type(stages) is not list or len(set(map(label, stages))) != len(stages):
+        raise ValueError("Supply unique ordered stage IDs")
+    _catalogue(data, as_of)
+    for key, group in data["groups"].items():
+        label(key)
+        fields(group, optional=["requests", "limits"])
+        count = evidence.read("groups."+key+".requests", group.get("requests"), count=True)
+        if count == 0:
+            raise ValueError("Supply positive monthly demand")
+    rows = {}
+    for key, design in data["designs"].items():
+        label(key)
+        fields(design, ["version", "groups"], ["costs"])
+        fields(design["groups"], data["groups"])
+        groups = {g: _group(group, data, evidence, f"designs.{key}.groups.{g}")
+                  for g, group in design["groups"].items()}
+        rows[key] = dict(version=label(design["version"]), groups=groups,
+                         model_usd=complete_sum(row["model_usd"] for row in groups.values()))
+    return rows

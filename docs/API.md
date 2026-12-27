@@ -6,7 +6,17 @@ Use [the integration guide](INTEGRATION.md) for complete examples and [the archi
 
 ## Installed Python package
 
-Use `from routecostcheck import compare_strategies` for the assessment. The installed modules `routecostcheck.economics`, `routecostcheck.policy` and `routecostcheck.router` also expose the lower-level functions. The bundled JSON inputs reproduce the article assumptions. Supply a separate configuration directory with `compare_strategies(root=path)` or `routecostcheck --config path`.
+Use `from routecostcheck import assess` and pass a Python dictionary or local JSON path.
+The equivalent command is `routecostcheck --profile FILE --json`. A minimal
+`assess({"schema":"routecostcheck/1"})` returns the required input list. This path never
+loads the demo catalogue, router defaults or scenario files. Unsupported fields fail validation.
+
+For the article use `routecostcheck --scenario default` or `compare_strategies(demo=True)`.
+For compatibility the original no-argument calls still run the **labelled example**.
+Migrate flat overrides to `compare_strategies(overrides, demo=True)` for the example only.
+An alternative article directory also requires `demo=True` in Python. The CLI's
+`--config` selects a demo directory and cannot be combined with `--profile`.
+The checkout-only `economics` shim is for the portfolio examples.
 
 ## Portfolio API
 
