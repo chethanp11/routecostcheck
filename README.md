@@ -46,6 +46,10 @@ For a separate synthetic walkthrough, run `routecostcheck --example-profile > sa
 
 The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
 
+## Use recorded test runs
+
+Your test harness can supply [local attempt records](docs/RECORDS.md). A per-call bill is enough when token counts are unavailable. The package calculates elapsed time from case timestamps and keeps incomplete charges visible. Use `routecostcheck --records my-runs.json --json` or `assess_records("my-runs.json")` from `routecostcheck`. These results describe the work observed. A monthly projection requires explicit weights, and a routing decision also needs the workload, service criteria and cost ledger in the [assessment profile](docs/ASSESSMENT.md).
+
 ## Reproduce the article example
 
 These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.

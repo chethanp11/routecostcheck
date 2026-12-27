@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Start with `--blank-profile` or `blank_profile()`. Generated examples retain their origin. See the [conversion requirements](docs/ASSESSMENT.md).
+- Reconcile [observed attempts](docs/RECORDS.md) with `assess_records` or `--records`. No provider access is required.
+- Positive calls with zero counters require billing evidence. Pricing helpers require an explicit cache rate for cache hits. [Reference settings](docs/API.md) and bundled policy loads require `demo=True` in the installed package.
+
 - Assess named workflows through `assess` or `--profile`. Use `--example-profile` for an editable [worked example](docs/ASSESSMENT.md).
 - Compare accepted volume, service quality and lifecycle cost with both the incumbent and the best comparable non-routing design.
 - Pass `demo=True` for partial article overrides or an alternate example directory in Python. Without a profile, explicitly request the demo via `--scenario default` or `demo=True`. Bare CLI calls now exit 2.

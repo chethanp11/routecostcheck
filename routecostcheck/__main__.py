@@ -6,6 +6,7 @@ from .economics import SCENARIOS, compare_strategies
 from .policy import CONFIG
 from .assessment import assess
 from .profile import blank_profile
+from .records import assess_records
 
 
 def main(argv=None):
@@ -14,10 +15,36 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, help="Demo configuration directory")
     parser.add_argument("--blank-profile", action="store_true", help="Print empty input sections")
     parser.add_argument("--example-profile", action="store_true", help="Print the editable synthetic profile")
+    parser.add_argument("--example-records", action="store_true", help="Print synthetic test attempts")
+    parser.add_argument("--records", type=Path, help="Reconcile local test attempts (USD, ms)")
     parser.add_argument("--profile", type=Path, help="Standalone user assessment JSON")
     parser.add_argument("--json", action="store_true", help="Print the complete comparison")
     args = parser.parse_args(argv)
     try:
+        if args.example_records:
+            if args.records or args.profile or args.config or args.scenario or args.example_profile or args.blank_profile:
+                parser.error("Use --example-records by itself")
+            print((CONFIG / "records.json").read_text(encoding="utf8"), end="")
+            return
+        if args.records is not None:
+            if args.profile or args.config or args.scenario or args.example_profile or args.blank_profile:
+                parser.error("Use --records independently of profiles and examples")
+            result = assess_records(args.records)
+            if args.json:
+                print(json.dumps(result, allow_nan=False))
+            else:
+                print("RouteCostCheck | recorded attempts only |", result["status"],
+                      "| synthetic" if result["synthetic"] else "")
+                for group in result["groups"]:
+                    print(group["strategy"], group["group"], "cases", group["support"],
+                          "mean ms", group["mean_elapsed_ms"], "observed bills USD",
+                          group["observed_bills_usd"], "test cost USD", group["test_cost_usd"],
+                          "projected monthly USD", group["projected_monthly_usd"])
+                    for gap in group["missing"]:
+                        print("Unpriced", gap["case"], gap["stage"], gap["attempt"], gap["fields"])
+                    if group["missing_weights"]:
+                        print("No monthly weights for", ", ".join(group["missing_weights"]))
+            return
         if args.blank_profile:
             if args.profile or args.config or args.scenario or args.example_profile:
                 parser.error("Use --blank-profile by itself")

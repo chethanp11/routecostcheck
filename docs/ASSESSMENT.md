@@ -4,6 +4,8 @@
 
 Compare the workflow you run today with the best credible fixed alternative. Only then ask what routing adds. RouteCostCheck screens designs you supply. RoutePathOpt can help find those designs separately.
 
+If your evidence comes from a test harness, [reconcile local records](RECORDS.md) first. Use a fresh blank profile for the actual forecast.
+
 ## Reproduce a decision
 
 From an installed package, use a fresh directory. The first command writes a **synthetic** worked example. It contains no provider quotes.

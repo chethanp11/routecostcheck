@@ -20,6 +20,10 @@ An alternative article directory also requires `demo=True` in Python. The CLI's
 `--config` requires `--scenario`, selects a demo directory and cannot be combined with `--profile`.
 The checkout-only `economics` shim is for the portfolio examples.
 
+## Recorded test runs
+
+`from routecostcheck import assess_records` accepts a dictionary or a local JSON path. `routecostcheck --records FILE --json` returns the same `routecostcheck-evidence/1` object. See [records and billing](RECORDS.md) for input units, aggregation and missing-data rules. Invalid records raise `ValueError` or CLI exit 2. Valid incomplete records return their gaps with exit 0.
+
 ## Legacy reference interfaces
 
 Only the assessment and recorded evidence interfaces consume user workflows. The reference router below illustrates policy defaults for headroom, uncertainty and complexity. These defaults have no influence on assessment eligibility. Use the profile's own calls, latency, limits and outcomes. The standalone price helpers accept total input including cache. Positive cached quantities now require an explicit rate, even if that rate equals the ordinary one. Four-argument pricing describes entirely uncached input.

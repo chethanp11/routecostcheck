@@ -24,6 +24,27 @@ flowchart TD
 
 Each pair keeps its own eligibility and diagnostic arithmetic. The least expensive eligible fixed strategy can differ from the incumbent. Rejected pairs receive no payback. A candidate that passes aggregate checks still needs a [paired pilot](PILOT.md).
 
+## Where the evidence comes from
+
+The [records importer](RECORDS.md) accepts local observations from a caller-owned test harness. It runs separately from the strategy comparison.
+
+```mermaid
+flowchart TD
+  A["Recorded cases"] --> B["Validate IDs, revisions and time units"]
+  B --> C{"Bill present?"}
+  C -->|Yes| D["Use bill and show any calculation difference"]
+  C -->|No| E{"Usage and tariff or effort and rate?"}
+  E -->|Yes| F["Calculate attempt cost"]
+  E -->|No| G["Keep unpriced work visible"]
+  D --> H["Group by strategy, cohort and stage"]
+  F --> H
+  G --> H
+  H --> I["Observed bills, elapsed time and gaps"]
+  H --> J{"Complete prices and explicit weights?"}
+  J -->|Yes| K["Project recorded work only"]
+  J -->|No| L["Withhold monthly projection"]
+```
+
 ## What runs in the reference checkout
 
 ![Offline qualification and human review produce an approved map. The runtime uses it to constrain selection. The release planner compares versions of the same map.](diagrams/architecture.svg)
