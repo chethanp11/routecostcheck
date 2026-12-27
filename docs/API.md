@@ -1,8 +1,12 @@
 # Router API reference
 
-[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
+
+## Installed Python package
+
+Use `from routecostcheck import compare_strategies` for the assessment. The installed modules `routecostcheck.economics`, `routecostcheck.policy` and `routecostcheck.router` also expose the lower-level functions. The bundled JSON inputs reproduce the article assumptions. Supply a separate configuration directory with `compare_strategies(root=path)` or `routecostcheck --config path`.
 
 ## Portfolio API
 

@@ -1,8 +1,10 @@
 # Change log
 
-## Routing Assessment Framework
+## RouteCostCheck · Python package 0.1.0
 
-The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routing-assessment-framework.git` after confirming that `origin` points to this project.
+Install from source to use `compare_strategies` and the `routecostcheck` command outside the checkout. The release number refers to the installable package. Existing portfolio, lab and router commands remain available in the checkout.
+
+The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routecostcheck.git` after confirming that `origin` points to this project.
 
 ## 2.0 · Connected portfolio example
 

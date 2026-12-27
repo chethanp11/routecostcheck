@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "routecostcheck"
+version = "0.1.0"
+description = "Compare the cost, eligibility and payback of model routing strategies offline"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+classifiers = ["Programming Language :: Python :: 3"]
+
+[project.urls]
+Repository = "https://github.com/chethanp11/routecostcheck"
+Documentation = "https://chethan-space.vercel.app/frameworks/routecostcheck"
+
+[project.scripts]
+routecostcheck = "routecostcheck.__main__:main"
+
+[tool.setuptools]
+packages = ["routecostcheck", "routecostcheck.config"]
+package-dir = { "routecostcheck.config" = "examples/config" }
+
+[tool.setuptools.package-data]
+"routecostcheck.config" = ["*.json"]

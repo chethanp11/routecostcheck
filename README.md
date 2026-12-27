@@ -1,10 +1,39 @@
-# Routing Assessment Framework
+# RouteCostCheck
 
 **Should you use one model, assign a specialist to each task or let a task choose between models?**
 
-Use this Python toolkit to decide which strategy deserves a pilot. Compare the cost of producing an accepted answer, inspect where quality or coverage changes and estimate what each release will require. Keeping the current setup is a valid outcome.
+Use this offline Python package to decide which strategy deserves a pilot. Compare the cost of producing an accepted answer, inspect where quality or coverage changes and estimate what each release will require. Keeping the current setup is a valid outcome.
 
-[Read the article · When Is Model Routing Worth the Cost?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Try the interactive framework](https://chethan-space.vercel.app/frameworks/routing-assessment-framework) · [Plan a paired pilot](docs/PILOT.md)
+[Read the article · When Is Model Routing Worth the Cost?](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Try RouteCostCheck](https://chethan-space.vercel.app/frameworks/routecostcheck) · [Plan a paired pilot](docs/PILOT.md)
+
+## Two Python packages for model routing
+
+| Question | Package | Result |
+| --- | --- | --- |
+| Is routing worth a pilot? | **RouteCostCheck** (`routecostcheck`) | Compare three strategies against quality, latency and coverage requirements. Estimate total cost, break-even volume and payback. |
+| Where should models change? | [RoutePathOpt](https://chethan-space.vercel.app/projects/routepathopt) (`routepathopt`) | Search eligible paths and compare model assignments at each stage. |
+
+Use either package independently. If you use both, carry over your measured prices, volumes and quality limits. The examples use different inputs and the packages do not exchange files automatically.
+
+## Install RouteCostCheck
+
+Use Python 3.10 or newer in a virtual environment. Until the planned PyPI release, install from GitHub.
+
+```sh
+python -m pip install git+https://github.com/chethanp11/routecostcheck.git
+routecostcheck
+routecostcheck --scenario medium-half-price
+```
+
+```python
+from routecostcheck import compare_strategies
+
+report = compare_strategies()
+print(report["winner"], report["payback"])  # C, 12 months
+print(compare_strategies({"medium": 2.5, "mediumOutput": 10})["winner"])  # B
+```
+
+`routecostcheck --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements. The [pilot](docs/PILOT.md), lab and workflow demos run from a repository checkout.
 
 ## Where should I start?
 
@@ -19,15 +48,15 @@ Use this Python toolkit to decide which strategy deserves a pilot. Compare the c
 
 ## Would a price cut change the decision?
 
-In a fictional card portfolio, using Small for routine drafts saves $1,200 a month in model calls. After repeat work, routing, maintenance and testing, $400 remains. Halve Medium’s prices and the same choice **costs $400 extra**. Follow the change from recommendation to request to release.
+In the sample card portfolio, using Small for routine drafts saves $1,200 a month in model calls. After repeat work, routing, maintenance and testing, $400 remains. Halve Medium’s prices and the same choice **costs $400 extra**. Follow the change from recommendation to request to release.
 
 ## Run the portfolio in five minutes
 
 Use Python 3.10 or later. The Python examples need only the standard library. They run offline with synthetic data, deterministic adapters and illustrative prices. No credentials or model downloads.
 
 ```sh
-git clone https://github.com/chethanp11/routing-assessment-framework.git
-cd routing-assessment-framework
+git clone https://github.com/chethanp11/routecostcheck.git
+cd routecostcheck
 python3 -m examples.portfolio.run
 python3 -m examples.portfolio.run --scenario medium-half-price
 python3 -m examples.portfolio.run --scenario medium-half-price --apply
@@ -71,9 +100,9 @@ A summary can correctly report a $20,000 increase and still miss a request for g
 
 | Question | Starting point |
 | --- | --- |
-| Does routing pay for this application? | [Economic assessment](economics.py) and [editable inputs](docs/CONFIGURATION.md) |
+| Does routing pay for this application? | [Economic assessment](routecostcheck/economics.py) and [editable inputs](docs/CONFIGURATION.md) |
 | Would a pair improve coverage on one task? | [Task-level planner](routing_plan.py) and [assessment criteria](SELECTIVE_ROUTING.md) |
-| Which model may handle this request? | [Policy](policy.py), [selection and dispatch](router.py), [workflow](workflow.py) |
+| Which model may handle this request? | [Policy](routecostcheck/policy.py), [selection and dispatch](routecostcheck/router.py), [workflow](workflow.py) |
 | What changes at release? | [Evaluation scope](docs/EVALUATION.md) and [architecture](docs/ARCHITECTURE.md) |
 | How do I integrate it? | [Integration guide](docs/INTEGRATION.md) and [API reference](docs/API.md) |
 

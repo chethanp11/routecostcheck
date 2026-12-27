@@ -1,6 +1,6 @@
 # Routing assessment architecture
 
-[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 ## What runs where
 

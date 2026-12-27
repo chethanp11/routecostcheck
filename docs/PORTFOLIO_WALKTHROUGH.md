@@ -1,6 +1,6 @@
 # Trace one portfolio request
 
-[Run the example](../README.md) · [Inspect the interactive trace](https://chethan-space.vercel.app/frameworks/routing-assessment-framework#runtime) · [Watch the missed detail at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s)
+[Run the example](../README.md) · [Inspect the interactive trace](https://chethan-space.vercel.app/frameworks/routecostcheck#runtime) · [Watch the missed detail at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s)
 
 The [synthetic extract](../examples/portfolio/data.json) contains two quarter-end arrears rates and two quarters of losses. A falling arrears rate and rising loss amount describe different measures. Neither establishes a cause.
 

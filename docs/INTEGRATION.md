@@ -1,8 +1,8 @@
 # Integration guide
 
-[Routing Assessment Framework](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
+[RouteCostCheck](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
-Try a local example first. Use the approved map in your application to define one or two primary models and an optional reserve per task. The adapter examples below also show the original catalog-wide behaviour when the map is omitted.
+For the cost comparison alone, [install RouteCostCheck](../README.md#install-routecostcheck). Run the workflow and lab examples below from the repository root. Use the approved map in your application to define one or two primary models and an optional reserve per task. The adapter examples below also show the original catalog-wide behaviour when the map is omitted.
 
 ## Integrate one task at a time
 
