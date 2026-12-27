@@ -1,0 +1,47 @@
+{
+  "scope": "report-v1",
+  "split": "holdout",
+  "selection": [
+    "training"
+  ],
+  "cases": {
+    "a": "routine",
+    "b": "routine",
+    "c": "complex",
+    "d": "complex"
+  },
+  "rubric": "rubric-v2",
+  "scorer": "grader-v1",
+  "direction": "higher",
+  "arms": {
+    "current": "X",
+    "fixed": "Y",
+    "choice": "Z"
+  },
+  "candidate": "choice",
+  "evidence": {
+    "current": "r1",
+    "fixed": "r2",
+    "choice": "r3"
+  },
+  "rules": {
+    "routine": {
+      "min_cases": 2,
+      "uncertainty": "census",
+      "score_limit": 80,
+      "max_p95_ms": 150,
+      "min_acceptance": 0.5,
+      "min_coverage": 0.5,
+      "max_corrections_per_1000": 100
+    },
+    "complex": {
+      "min_cases": 2,
+      "uncertainty": "census",
+      "score_limit": 80,
+      "max_p95_ms": 150,
+      "min_acceptance": 0.5,
+      "min_coverage": 0.5,
+      "max_corrections_per_1000": 100
+    }
+  }
+}

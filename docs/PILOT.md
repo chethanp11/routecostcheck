@@ -40,3 +40,32 @@ For each case, mark whether B or C delivered a verified answer. Their union is a
 6. Count the additional corrections per thousand. At the example volume, two additional $2 corrections per thousand consume $400 per month. Include reviewer effort once, using either measured effort or a per-review price for the same work. Add selection, maintenance, evaluation and remaining setup to the matched workload before recommending a change.
 
 The command always runs a simulation. For independent measurements, call `assess_policy` with verified metrics, net benefit over the selected horizon, independent quality and latency decisions and `simulated=False`. A critical failure calls for disabling and reviewing the policy. Incomplete evidence keeps the decision open. Retain the previous map for rollback. No function changes deployment state.
+
+## Installed final-answer gate
+
+The eight-case checkout exercise is illustrative. For the installed API, freeze the protocol before collecting grades. Keep its arm mapping away from the grader. The following small synthetic example tests a census of four cases. It cannot establish production quality.
+
+```python
+import json
+from importlib.resources import files
+from routecostcheck import freeze_pilot, evaluate_pilot
+
+config = files("routecostcheck.config")
+plan = json.loads(config.joinpath("pilot_plan.json").read_text())
+profile = json.loads(config.joinpath("assessment.json").read_text())
+frozen = freeze_pilot(profile, plan)
+grades = [dict(case=c, arm=a, grade="pass", critical=False, corrections=0,
+               score=89 if a == "Z" else 90, elapsed_ms=100)
+          for c in plan["cases"] for a in plan["arms"].values()]
+result = evaluate_pilot(frozen, dict(pin=frozen["pin"], blind=True, grades=grades))
+assert result["status"] == "regression"
+```
+
+All arms passed every case. The candidate lost one point on the final rubric in each cohort. A repeat-agreement score cannot change this decision.
+
+The [plan](../examples/config/pilot_plan.json) binds scope, candidate, selection and holdout IDs, scorer, rubric, direction, evidence revisions and rules to the assessment's incumbent and best eligible fixed comparator. Retain the frozen JSON separately. The pin detects edits and stale submissions. It does not certify the source or guarantee that an external grader was blind.
+
+- Submit one blind grade per arm and case. Use `pass` or `fail` for delivered answers, `correct_hold` for a justified deferral and `miss` for other non-delivery. Use a consistent non-negative final score for every action, including holds.
+- Group limits apply to mean score in rubric units, acceptance and coverage fractions, nearest-rank p95 milliseconds and corrections per thousand. A critical failure blocks the candidate. Inspect both comparators and the paired wins and losses.
+- Choose `"census"` only for the complete population under review. Otherwise supply `{"standard_errors": 2}` with your own positive multiplier and at least two observations. The screening bound subtracts that multiple of the paired sample standard error from each oriented mean difference. It is a sensitivity check, not a guarantee about unseen cases.
+- Missing pairs, insufficient support or a lower bound below the required margin preclude equivalence. A permitted score loss inside an explicitly chosen tolerance is a trade-off. The gate reports evidence only. Validated savings stay null.
