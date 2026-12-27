@@ -18,7 +18,19 @@ class GuideTests(unittest.TestCase):
                 self.assertIn(path.relative_to(ROOT).as_posix(), index)
         visuals = (ROOT / "docs/VISUALS.md").read_text(encoding="utf8")
         for path in ROOT.glob("docs/diagrams/*.svg"):
-            self.assertIn(f"(diagrams/{path.name})", readme.replace("(docs/", "(") + visuals)
+            self.assertIn(f"(diagrams/{path.name})", visuals)
+
+    def test_flowcharts_have_visual_guide_links(self):
+        guide = ROOT / "docs/VISUALS.md"
+        index = guide.read_text(encoding="utf8")
+        for page in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("lab/*.md")]:
+            if page == guide:
+                continue
+            for section in re.split(r"^#{1,6} ", page.read_text(encoding="utf8"), flags=re.MULTILINE):
+                if "```mermaid" in section:
+                    title = section.splitlines()[0]
+                    anchor = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+                    self.assertIn(f"{page.name}#{anchor})", index)
 
     def test_quick_start_and_recovery_chart(self):
         with tempfile.TemporaryDirectory() as directory:

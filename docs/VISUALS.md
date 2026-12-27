@@ -43,6 +43,7 @@ A $10 increase in setup cost erases the forecast gain. Try removing the engineer
 | Did quality change? | [Matched comparison](ARCHITECTURE.md#compare-outcomes-before-using-the-forecast) | [Blind review](PILOT.md) |
 | When do we pay for a release? | [Release payments](ARCHITECTURE.md#how-release-payments-affect-the-forecast) | [Impact](EVALUATION.md) |
 | Can we try another model assignment? | [Companion exchange](HANDOFF.md#who-decides-what) | [Round-trip test](../tests/test_handoff.py) |
+| What if the primary model fails eligibility? | [Approved fallback or review](../SELECTIVE_ROUTING.md#2-approve-and-enforce-the-map) | [Selection API](API.md) |
 | How does the sample router act? | [Dispatch decisions](ARCHITECTURE.md#dispatch-flow) | [Reference code](INTEGRATION.md) |
 | What should reviewers see? | [Evidence to decision](ARCHITECTURE.md#from-evidence-to-a-decision) | [Decision JSON](DECISION.md) |
 
@@ -56,4 +57,4 @@ The [portfolio](PORTFOLIO_WALKTHROUGH.md) and [coding exercise](../README.md#try
 | Follow a request | [Architecture](diagrams/architecture.svg) · [Adaptive routing](diagrams/adaptive-routing.svg) · [Coding example](diagrams/coding.svg) |
 | Review a change | [Policy lifecycle](diagrams/policy-lifecycle.svg) · [Release checks](diagrams/release.svg) · [Pilot](diagrams/pilot.svg) |
 
-[Watch the walkthroughs](../README.md#watch-the-decisions) · [Open the lab guide](../lab/README.md) · [Return to the index](../README.md#guide-index)
+[Watch the walkthroughs](../README.md#watch-the-decisions) · [Open the lab guide](../lab/README.md) · [Coding demo screenshot](../demo/preview.png) · [Return to the index](../README.md#guide-index)
