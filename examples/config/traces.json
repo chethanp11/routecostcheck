@@ -1,0 +1,114 @@
+{
+  "evidence_revision": "r3",
+  "reference": "direct",
+  "cases": [
+    {
+      "id": "direct",
+      "steps": [
+        {
+          "stage": "read",
+          "group": "complex",
+          "unavailable": [],
+          "attempt": {
+            "stage": "read",
+            "id": "1",
+            "status": "ok",
+            "kind": "primary",
+            "model": "oak",
+            "revision": "r2",
+            "start_ms": 1,
+            "end_ms": 2,
+            "billed_usd": 0.04
+          }
+        },
+        {
+          "stage": "write",
+          "group": "complex",
+          "unavailable": [],
+          "attempt": {
+            "stage": "write",
+            "id": "2",
+            "status": "ok",
+            "kind": "primary",
+            "model": "ash",
+            "revision": "r2",
+            "start_ms": 2,
+            "end_ms": 3,
+            "billed_usd": 0.02
+          }
+        }
+      ]
+    },
+    {
+      "id": "miss",
+      "steps": [
+        {
+          "stage": "read",
+          "group": "complex",
+          "unavailable": [],
+          "attempt": {
+            "stage": "read",
+            "id": "1",
+            "status": "ok",
+            "kind": "primary",
+            "model": "oak",
+            "revision": "r2",
+            "start_ms": 1,
+            "end_ms": 2,
+            "billed_usd": 0.04
+          }
+        },
+        {
+          "stage": "write",
+          "group": "routine",
+          "unavailable": [],
+          "attempt": {
+            "stage": "write",
+            "id": "2",
+            "status": "ok",
+            "kind": "primary",
+            "model": "ash",
+            "revision": "r2",
+            "start_ms": 2,
+            "end_ms": 3,
+            "billed_usd": 0.005
+          }
+        },
+        {
+          "stage": "read",
+          "group": "complex",
+          "unavailable": [],
+          "attempt": {
+            "stage": "read",
+            "id": "3",
+            "status": "ok",
+            "kind": "rework",
+            "model": "oak",
+            "revision": "r2",
+            "start_ms": 3,
+            "end_ms": 4,
+            "billed_usd": 0.04
+          },
+          "safe": true
+        },
+        {
+          "stage": "write",
+          "group": "complex",
+          "unavailable": [],
+          "attempt": {
+            "stage": "write",
+            "id": "4",
+            "status": "ok",
+            "kind": "rework",
+            "model": "ash",
+            "revision": "r2",
+            "start_ms": 4,
+            "end_ms": 5,
+            "billed_usd": 0.02
+          },
+          "safe": true
+        }
+      ]
+    }
+  ]
+}

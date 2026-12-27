@@ -38,3 +38,24 @@ The planner receives the required evidence type and an optional deliberately mis
 ![Half-price Medium changes the trial from C to B and retires Small](diagrams/policy-lifecycle.svg)
 
 `python3 -m examples.portfolio.run --scenario medium-half-price --apply` selects Medium at $0.010 per draft. The Capable plan stays at $0.040. Inspect [release testing](EVALUATION.md) for the nine remaining checks. The offline coding demo uses its own workload and model IDs.
+
+## Inspect an installed trial
+
+```python
+import json
+from importlib.resources import files
+from routecostcheck import select_trial, trace_trial
+
+config = files("routecostcheck.config")
+p = json.loads(config.joinpath("assessment.json").read_text())
+runs = json.loads(config.joinpath("traces.json").read_text())
+trial = select_trial(p, "choice", evidence_revision="r3", max_repeats=1)
+report = trace_trial(p, trial, runs)
+assert report["cases"]["miss"]["increment_usd"] == 0.045
+```
+
+In the [synthetic trace](../examples/config/traces.json), read stands for planning and write for drafting. The supplied bills are the article's direct $0.060 path and $0.105 missed-detail path. The initial plan and short draft add $0.045. The trial compares these observed bills independently of the profile's forecast unit prices.
+
+Select a named policy, supply the evidence revision and bound additional attempts per stage. Each proposed model step declares the group and unavailable IDs before dispatch. Use an empty list only when availability is confirmed. A reserve can replace an unavailable primary. A paid failure remains charged when a safe repeat follows. Rework follows an earlier success. Both require explicit permission on the step and remaining repeat capacity.
+
+Use a null attempt to record a blocked dispatch. Exhaustion, unsafe repetition or unfinished work holds the case. An attempt contradicting a hold is invalid evidence. Record tools and human work with their own attempt IDs and bills or active time as in [recorded runs](RECORDS.md). Missing fees block cost differences. A changed profile, selection or evidence revision requires a new snapshot. The API never activates a policy or sends a model request.
