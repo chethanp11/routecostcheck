@@ -25,6 +25,8 @@ def main(argv=None):
                 print("RouteCostCheck | assessment |", result["status"])
                 for key, row in result["rows"].items():
                     print(key, "monthly model USD", row["model_usd"])
+                print("Incumbent:", result["incumbent"], "Best non-routing:", result["best_fixed"])
+                print(result["reason"])
                 print("Missing:", ", ".join(result["missing"]) or "none")
                 print("Recommendation:", result["winner"] or "withheld")
             return

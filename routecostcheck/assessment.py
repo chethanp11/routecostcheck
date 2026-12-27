@@ -1,6 +1,7 @@
 """User assessments are independent of the synthetic teaching examples."""
 import json
 from .costs import price
+from .decision import decide
 from .profile import Evidence, load, measure
 
 
@@ -15,6 +16,7 @@ def assess(profile):
                       projected=evidence.projected, status="incomplete", winner=None,
                       validated_savings_usd=None)
         price(data, report, evidence)
+        decide(data, report, evidence)
         report["missing"] = sorted(set(evidence.missing))
         report["projected"] = sorted(set(evidence.projected))
         return json.loads(json.dumps(report, allow_nan=False, default=float))

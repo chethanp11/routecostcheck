@@ -217,3 +217,16 @@ Fallback selection precedes dispatch. An exception never triggers a second model
 - **Unmodeled operational factors:** rate limits, cache write surcharges, batch discounts, streaming, tool loops, and privacy/data-residency enforcement are out of scope.
 - **Simple linear heuristic:** `score - k * margin` is not a statistical guarantee unless supplied margins are calibrated for the target task distribution.
 - **No novelty, correctness, savings, or optimality claims:** no empirical benchmarks, measured production savings, or global optimality guarantees are claimed.
+
+## Compare nominated designs
+
+The assessment takes an explicit incumbent and one or more named designs. For each
+request group supply the same ordered stages. Using one deployment everywhere is
+`single`. Different deployments in one shared sequence are `fixed`. Different
+primary sequences by group are `selective`. A reserve does not itself add routing.
+
+Inspect `incumbent` and `best_fixed` separately. The second identifies the cheapest
+eligible, comparable single or fixed option among the supplied designs. No
+combinatorial search runs. You may omit selective designs. Ties prefer fewer
+paths, fewer models, the incumbent and finally the stable design key. When
+only selective designs qualify, `coverage_only` withholds a financial winner.
