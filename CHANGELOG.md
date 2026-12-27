@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Estimate the funding hurdle, run sensitivity cases and distinguish first recovery from sustained recovery.
+- Compare prospective investment, forward costs, coverage gains and manual capacity. Inspect paired evidence in a versioned [decision report](docs/DECISION.md).
+- Add an optional [RoutePathOpt exchange](docs/HANDOFF.md) and independent wheel checks. The source version remains unchanged pending a release decision.
+
 - Reconcile recorded batches by explicit case shares and justify conditional stage skips.
 - Freeze a blind pilot and compare the candidate against the incumbent and best comparable fixed design. Inspect a pinned trial without deploying it.
 - Price affected release checks and replace existing allowances. For per-release charges, supply [payment dates or explicit upfront timing](docs/ECONOMICS.md#payment-timing) to retain timing-dependent payback. Missing timing leaves the horizon total intact.

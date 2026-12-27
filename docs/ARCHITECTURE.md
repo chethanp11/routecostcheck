@@ -239,3 +239,22 @@ python3 router.py
 ## Portfolio example
 
 Follow the planner, reserve and review paths in the [offline portfolio lab](../lab/README.md).
+
+## From evidence to a decision
+
+```mermaid
+flowchart TD
+  A["User profile and recorded charges"] --> B{"Eligible fixed comparator?"}
+  B -->|No| C["Report coverage or hold"]
+  B -->|Yes| D["Set funding hurdle"]
+  D --> E["Nominate design locally or in RoutePathOpt"]
+  E --> F["Compare lifecycle cash flows"]
+  E --> G["Grade identical held-out cases"]
+  F --> H["Pinned decision record"]
+  G --> H
+  H --> I{"Evidence sufficient?"}
+  I -->|No| J["Collect evidence or stop"]
+  I -->|Yes| K["Review keep, replace or pilot"]
+```
+
+The [handoff](HANDOFF.md) keeps selection separate from grading. The [report](DECISION.md) binds the workload, forecast and submitted evidence together. A report does not authorise a switch.

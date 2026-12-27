@@ -4,6 +4,18 @@
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
 
+## Decision APIs
+
+Import from `routecostcheck`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.
+
+| Call | Result |
+| --- | --- |
+| `hurdle(months=..., monthly_requests=..., transition_usd=..., monthly_upkeep_usd=..., release_usd=..., required_gain_usd=...)` | Minimum savings per eligible request, or add `improvement_usd` for required demand |
+| `sensitivity(profile, baseline, candidate, scenarios)` | Monthly flows and single or combined scenarios for a named eligible pair |
+| `decision_report(profile, options=..., expected_pin=...)` | Pinned decision. Both optional keywords may be omitted. For the article use `decision_report(scenario="default")`. |
+| `render_decision(report)` | Human-readable summary of the same record |
+| `prepare_handoff`, `receive_candidate`, `export_ledger` and `evidence_pin` | [Optional interoperability](HANDOFF.md) without importing the companion |
+
 ## Installed Python package
 
 See the [assessment guide](ASSESSMENT.md) for a complete input file and report interpretation.

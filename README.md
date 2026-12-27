@@ -13,7 +13,19 @@ Use this offline Python package to decide which strategy deserves a pilot. Compa
 | Is routing worth a pilot? | **RouteCostCheck** (`routecostcheck`) | Compare three strategies against quality, latency and coverage requirements. Estimate total cost, break-even volume and payback. |
 | Where should models change? | [RoutePathOpt](https://chethan-space.vercel.app/projects/routepathopt) (`routepathopt`) | Search eligible paths and compare model assignments at each stage. |
 
-Use either package independently. If you use both, carry over your measured prices, volumes and quality limits. The examples use different inputs and the packages do not exchange files automatically.
+Use either package independently. For both together, follow the [versioned local handoff](docs/HANDOFF.md). A search result is a nomination for evaluation. It cannot establish savings by itself.
+
+## Guide index
+
+| Task | Guide |
+| --- | --- |
+| Prepare a workflow | [Assessment](docs/ASSESSMENT.md) · [Recorded usage](docs/RECORDS.md) · [Configuration](docs/CONFIGURATION.md) |
+| Decide whether to fund a change | [Decision report and JSON](docs/DECISION.md) · [Financial hurdle and cash flows](docs/ECONOMICS.md) |
+| Test the change | [Matched quality](docs/PILOT.md) · [Trial traces](docs/PORTFOLIO_WALKTHROUGH.md) · [Release effort](docs/EVALUATION.md) |
+| Integrate or audit | [Data flow](docs/ARCHITECTURE.md) · [Python API](docs/API.md) · [RoutePathOpt](docs/HANDOFF.md) |
+| Maintain or upgrade | [Troubleshooting](docs/TROUBLESHOOTING.md) · [Reference router](docs/INTEGRATION.md) · [Change log](CHANGELOG.md) |
+
+The [interactive lab](lab/README.md) and [reference implementation](SELECTIVE_ROUTING.md) are checkout exercises. The decision workflow runs from an installed wheel.
 
 ## Install RouteCostCheck
 
@@ -21,6 +33,24 @@ Use Python 3.10 or newer in a virtual environment. Until the planned PyPI releas
 
 ```sh
 python -m pip install git+https://github.com/chethanp11/routecostcheck.git
+```
+
+## Quick start
+
+Run this synthetic example in an empty directory. The application chooses between `current`, `fixed` and `choice`. Read the comparison against `fixed` to see the incremental value of routing.
+
+```sh
+routecostcheck --example-profile > sample.json
+routecostcheck --profile sample.json --decision
+routecostcheck --profile sample.json --decision --json --output decision.json
+```
+
+```python
+from routecostcheck import decision_report
+result = decision_report("sample.json")
+assert result["comparator"] == "fixed"
+assert result["forecast_net_usd"] == 9.6
+assert result["first_payback"] == 10
 ```
 
 ## Assess your own workflow
@@ -42,7 +72,7 @@ print(result["incumbent"], result["best_fixed"], result["winner"])
 print(result["status"], result["missing"])
 ```
 
-For a separate synthetic walkthrough, run `routecostcheck --example-profile > sample.json` and `routecostcheck --profile sample.json`. In that example, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
+In the quick start, routing saves a forecast $129.60 over the current design but only **$9.60 over fixed specialists** in 12 months. One extra $10 of setup cost reverses the decision. Missing labour rates leave model spend visible and withhold the recommendation. No token estimates are needed when per-call bills are available.
 
 The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
 
@@ -192,5 +222,7 @@ The [coding example](demo/build.py) isolates one task. Run `python3 -m demo.buil
 python3 -m unittest discover
 node --test lab/test.cjs
 ```
+
+Run `bash scripts/verify_install.sh` on Linux with setuptools 77.0.3 or later, wheel and pip. The script builds the committed source archive and installs its wheel outside the checkout. To check the optional [pinned dependency](docs/HANDOFF.md), supply its absolute checkout path as the first argument. It is installed separately first. Both packages are then tested together.
 
 Node 18+ is used for JavaScript and cross-language checks. See [clean rebuild](lab/README.md) and [changes since v1](CHANGELOG.md).

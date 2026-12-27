@@ -29,3 +29,14 @@ jobs:
           python3 -m lab.build
           python3 -m demo.build
           git diff --exit-code -- lab/traces.json lab/index.html
+      - name: Check out the pinned optional companion
+        uses: actions/checkout@v4
+        with:
+          repository: chethanp11/routepathopt
+          ref: 2201aaf8b4c18a404dae6ed579638f2402c5a3db
+          path: companion
+          persist-credentials: false
+      - name: Verify independent installations and local handoff
+        run: |
+          python3 -m pip install 'setuptools>=77.0.3' wheel
+          bash scripts/verify_install.sh "$GITHUB_WORKSPACE/companion"
