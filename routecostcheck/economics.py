@@ -14,7 +14,9 @@ SCENARIOS = {
 }
 
 
-def settings(overrides=None, root=CONFIG):
+def settings(overrides=None, root=CONFIG, *, demo=False):
+    if demo is not True:
+        raise ValueError("Article settings require demo=True. Use assess for a workflow.")
     x = {k: v for file in ("workload", "economics", "constraints") for k, v in read(file, root).items()}
     for m in read("models", root):
         key = m["id"].lower()
@@ -37,7 +39,7 @@ def settings(overrides=None, root=CONFIG):
 
 
 def priced_policy(name, x, root=CONFIG):
-    p = load_policy(name, root)
+    p = load_policy(name, root, demo=True)
     p.update(input=x["input"], output=x["output"])
     for m in p["models"]:
         k = m["id"].lower()
@@ -111,7 +113,7 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
         return assess(overrides)
     if (overrides is not None or root != CONFIG) and demo is not True:
         raise ValueError("Use assess(profile) or select the article with demo=True")
-    x = settings(overrides, root)
+    x = settings(overrides, root, demo=True)
     rows = {}
     for name, score in zip("ABC", ("aScore", "bScore", "consistency")):
         p = priced_policy(name, x, root)

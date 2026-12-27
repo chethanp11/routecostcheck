@@ -140,7 +140,7 @@ effective_quality      = max(Decimal(0), Decimal(score) - Decimal(uncertainty_mu
 
 **Shared cache estimate:** `cached_input_tokens` is one request-wide estimate applied to all candidates, not a per-model cache lookup. Model-specific cache states can differ; use `0` unless the estimate is valid across the candidates being compared.
 
-**Cached-input pricing semantics:** `cached_input_tokens` is a subset of `input_tokens`, so total billed input tokens always equal `uncached_input_tokens + cached_input_tokens == input_tokens` (never double-counted). Cache hits are never assumed: if a model omits `cached_input_price_per_1m`, all input tokens are conservatively billed at `input_price_per_1m` (`cached_pricing_applied=False`). When `cached_input_tokens == 0`, the formula reduces identically to the standard uncached calculation.
+**Cached-input pricing semantics:** `cached_input_tokens` is a subset of `input_tokens`, so total billed input tokens always equal `uncached_input_tokens + cached_input_tokens == input_tokens` (never double-counted). Positive cache hits require an explicit cache price. Missing rates exclude the candidate. When `cached_input_tokens == 0`, the formula reduces identically to the standard uncached calculation.
 
 Qualified models (those passing every gate) are ranked using a single transitive tuple sort key (a strict total order once unique `model_id`s are enforced):
 

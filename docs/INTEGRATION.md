@@ -339,7 +339,7 @@ The [API reference](API.md) describes the error cases. The [architecture guide](
 python3 -m unittest -v
 ```
 
-The full suite covers selective routing and the original router (selection, missing evidence/margins, uncertainty filtering, constraints, duplicate IDs, exact `Decimal` budget/quality boundaries, headroom, optional latency limits & missing-latency exclusion, caller allowlists, cached-input pricing & conservative fallback, backwards compatibility, transitive permutation invariance, caller-supplied complexity, optional classifier, dispatch, missing adapters, exception propagation, offline OpenAI Responses API adapter wiring, and HTML documentation checks).
+The full suite covers selective routing and the original router (selection, missing evidence/margins, uncertainty filtering, constraints, duplicate IDs, exact `Decimal` budget/quality boundaries, headroom, optional latency limits & missing-latency exclusion, caller allowlists, cached-input pricing and missing rates, backwards compatibility, transitive permutation invariance, caller-supplied complexity, optional classifier, dispatch, missing adapters, exception propagation, offline OpenAI Responses API adapter wiring, and HTML documentation checks).
 
 <details>
 <summary>Full output from the offline routing demo</summary>

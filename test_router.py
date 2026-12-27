@@ -1204,7 +1204,7 @@ class TestLatencyAllowlistAndCachedPricing(unittest.TestCase):
         self.assertEqual(invalid["status"], "no_match")
         self.assertTrue(any("allowed_model_ids" in err for err in invalid["input_errors"]))
 
-    def test_cached_input_pricing_no_double_counting_and_conservative_fallback(self) -> None:
+    def test_cached_input_pricing_no_double_counting_and_missing_rate(self) -> None:
         catalog = [
             {
                 "id": "with-cache-price",
@@ -1222,7 +1222,7 @@ class TestLatencyAllowlistAndCachedPricing(unittest.TestCase):
         ]
         # 10,000 total input (8,000 cached + 2,000 uncached) + 1,000 output:
         # with-cache-price: (2000*1.00 + 8000*0.10 + 1000*2.00)/1e6 = 0.0048
-        # no-cache-price: conservative full input price = (10000*0.50 + 1000*2.00)/1e6 = 0.0070
+        # The second model has no rate for the observed cache hits.
         res = route_request(
             catalog,
             {
@@ -1237,9 +1237,9 @@ class TestLatencyAllowlistAndCachedPricing(unittest.TestCase):
         self.assertTrue(res["selected"]["cached_pricing_applied"])
         self.assertEqual(res["request_summary"]["uncached_input_tokens"], 2_000)
 
-        fallback = next(item for item in res["qualified"] if item["model_id"] == "no-cache-price")
-        self.assertAlmostEqual(fallback["estimated_cost"], 0.0070)
-        self.assertFalse(fallback["cached_pricing_applied"])
+        missing = next(item for item in res["excluded"] if item["model_id"] == "no-cache-price")
+        self.assertIsNone(missing["estimated_cost"])
+        self.assertIn("cached_input_price", missing["exclusions"][0]["detail"])
 
         # Same request with cached_input_tokens=0 -> no-cache-price wins (0.0070 vs 0.0120).
         no_cache_req = route_request(

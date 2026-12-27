@@ -20,6 +20,12 @@ An alternative article directory also requires `demo=True` in Python. The CLI's
 `--config` requires `--scenario`, selects a demo directory and cannot be combined with `--profile`.
 The checkout-only `economics` shim is for the portfolio examples.
 
+## Legacy reference interfaces
+
+Only the assessment and recorded evidence interfaces consume user workflows. The reference router below illustrates policy defaults for headroom, uncertainty and complexity. These defaults have no influence on assessment eligibility. Use the profile's own calls, latency, limits and outcomes. The standalone price helpers accept total input including cache. Positive cached quantities now require an explicit rate, even if that rate equals the ordinary one. Four-argument pricing describes entirely uncached input.
+
+Bundled `routecostcheck.economics.settings` and named `routecostcheck.policy.load_policy` calls require `demo=True`. Unqualified imports from the checkout in the examples below are teaching shims.
+
 ## Portfolio API
 
 All examples below use [these configuration records](CONFIGURATION.md). Import from the module in the first column. Results are ordinary dictionaries unless stated otherwise. Costs are USD and durations are milliseconds unless the name states otherwise.
@@ -79,7 +85,7 @@ A `list` or `tuple` of model dictionaries. Every valid model `id` (whitespace-tr
 | --- | --- | --- | --- |
 | `id` | `str` | Yes | Unique, non-empty provider-neutral model identifier (used to look up `adapters[id]`). |
 | `input_price_per_1m` | `int \| float` | Yes | Finite price per 1,000,000 uncached input tokens (`>= 0`; booleans rejected). |
-| `cached_input_price_per_1m` | `int \| float` | No | Optional finite price per 1,000,000 cached input tokens (`>= 0`). If omitted when `cached_input_tokens > 0`, falls back conservatively to `input_price_per_1m` (no assumed cache discount). |
+| `cached_input_price_per_1m` | `int \| float` | No | Optional finite price per 1,000,000 cached input tokens (`>= 0`). Required when `cached_input_tokens > 0`. A missing rate excludes that model. |
 | `output_price_per_1m` | `int \| float` | Yes | Finite price per 1,000,000 output tokens (`>= 0`; booleans rejected). |
 | `estimated_latency_ms` | `int \| float` | No | Optional finite caller-supplied estimated latency in **milliseconds** (`>= 0`). Required only when the step sets `max_latency_ms`. |
 | `context_limit` | `int \| float` | Yes | Total input (including cached input) + output token limit (`> 0`). |

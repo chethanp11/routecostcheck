@@ -1,5 +1,7 @@
 """Provider-neutral LLM step router and dispatcher for agentic AI applications.
 
+Legacy reference module only. User assessments never invoke its policy defaults.
+
 Routes low-effort agent steps to smaller, cheaper qualifying models and harder
 steps to more capable models, then dispatches each selected step to a
 caller-supplied adapter callable.
@@ -77,7 +79,7 @@ ILLUSTRATIVE_CATALOG: list[dict[str, Any]] = [
         "id": "noisy-bargain",
         "provider": "illustrative-c",
         "input_price_per_1m": 0.18,
-        # cached_input_price_per_1m intentionally omitted (falls back conservatively to input price).
+        # cached_input_price_per_1m intentionally omitted (ineligible on cached requests).
         "output_price_per_1m": 0.75,
         "estimated_latency_ms": 500,
         "context_limit": 32_000,
@@ -224,6 +226,8 @@ def _exact_cost(
     cached_input_tokens: int | float = 0,
     cached_input_price_per_1m: int | float | None = None,
 ) -> Decimal:
+    if cached_input_tokens and cached_input_price_per_1m is None:
+        raise ValueError("Supply a cached input rate for cached tokens")
     input_dec = _to_decimal(input_tokens)
     cached_dec = _to_decimal(cached_input_tokens)
     uncached_dec = input_dec - cached_dec
@@ -252,8 +256,8 @@ def estimate_cost(
     """Estimate request cost from token counts and per-1M-token prices.
 
     ``cached_input_tokens`` is treated as a subset of ``input_tokens`` (never
-    double-counted). If ``cached_input_price_per_1m`` is omitted, cached input
-    tokens are conservatively billed at ``input_price_per_1m``.
+    double-counted). Positive cached input requires its own rate. Supply the
+    ordinary input rate explicitly when the billing terms coincide.
     """
     return float(
         _exact_cost(
@@ -548,6 +552,8 @@ def _evaluate_model(
 ) -> tuple[dict[str, Any], tuple[Any, ...] | None]:
     exclusions: list[dict[str, str]] = []
     spec_issues = _validate_model_spec(model)
+    if not spec_issues and req["cached_input_tokens"] and model.get("cached_input_price_per_1m") is None:
+        spec_issues.append("cached_input_price_per_1m required when cache is used")
     model_id = (
         model["id"]
         if isinstance(model, dict) and isinstance(model.get("id"), str) and model["id"].strip()

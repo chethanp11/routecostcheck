@@ -45,8 +45,10 @@ def validate_policy(p):
     return p
 
 
-def load_policy(name="C", root=CONFIG):
+def load_policy(name="C", root=CONFIG, *, demo=False):
     if name in ("A", "B", "C"):
+        if demo is not True:
+            raise ValueError("Bundled policies require demo=True")
         p = read("policy_" + name.lower(), root)
         p["models"] = read("models", root)
         workload = read("workload", root)
