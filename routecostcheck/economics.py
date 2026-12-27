@@ -63,7 +63,7 @@ def estimate_review_cost(x, selective):
 
 
 def estimate_release_cost(x, name):
-    return x["releases"]*({"A": 100, "B": 200, "C": 200+x["retest"]}[name])*(1-x["automation"]/100)
+    return x["releases"]*((x["release"+name] + (x["retest"] if name == "C" else 0)))*(1-x["automation"]/100)
 
 
 def estimate_operating_cost(x, name, rates, month=0):
@@ -75,7 +75,7 @@ def estimate_operating_cost(x, name, rates, month=0):
                   reserve=(1-routine)*x["fallback"]/100*(r-m),
                   repeat=estimate_repeat_cost(x, m, plan, s, c), routing=x["route"] if c else 0)
     variable = sum(ledger.values())*x["pairs"] + estimate_review_cost(x, c)
-    fixed = {"A": 200, "B": 300, "C": 300+x["upkeep"]}[name]+estimate_release_cost(x, name)
+    fixed = x["support"+name] + (x["upkeep"] if c else 0) + estimate_release_cost(x, name)
     volume = x["volume"]*(1+x["growth"]/100)**(month/12)
     return dict(variable=variable, fixed=fixed, monthly=variable*volume+fixed, volume=volume, ledger=ledger)
 
@@ -134,7 +134,7 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
             reasons.append(f"Agreement {x[score]}% below {x['floor']}%")
         if x["failed"] == 100 or seconds*x["pairs"] > x["maxSeconds"]:
             reasons.append("Zero acceptance or excessive mean latency")
-        setup = x["buildHours"]*x["hourly"] if name == "C" else 0
+        setup = x["setup"+name] + (x["buildHours"]*x["hourly"] if name == "C" else 0)
         series = [estimate_operating_cost(x, name, rates, i) for i in range(x["months"])]
         total = setup + sum(t["monthly"] for t in series)
         accepted = sum(t["volume"] for t in series)*(1-x["failed"]/100)

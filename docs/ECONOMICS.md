@@ -58,3 +58,22 @@ null if B or C fails or A is the preferred eligible non-routing strategy.
 Check `comparison.status`, `comparison.reasons` and `best_fixed` before consuming these
 fields. A valid article forecast still gives a 12-month payback, with no measured
 savings claim. The independent JavaScript teaching calculator retains its raw numbers.
+
+## User cost ledger
+
+For each strategy, supply each cost category once at the design level or in
+`shared`. Use zero only for a confirmed absence of work. A charge can be a list
+of distinct activities. For example, the following review activity costs $6 a
+month at a supplied reviewer rate of $30 per hour.
+
+```json
+{"id":"review1","basis":"per_case","count":4,"minutes":3,"role":"reviewer"}
+```
+
+Use `per_case` with charged cases per month or `per_release` with releases
+across the horizon. Use `once` or `monthly` for aggregates. This follows
+[RoutePathOpt lifecycle accounting](https://github.com/chethanp11/routepathopt/blob/main/docs/ASSESSMENT.md#lifecycle-and-experiment-costs).
+Enter automated work at its residual cost. Count shared qualification once and
+leave model attempts out of labour and correction lines. Report historical
+experiment spend and limits separately. Include an evaluation fee in the
+business case only when it is additional future work.
