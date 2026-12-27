@@ -148,7 +148,7 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
         rows[name] = dict(eligible=not reasons, reasons=reasons, setup=setup, total=total,
                           perAccepted=total/accepted if accepted else None, first=series[0], series=series)
     b, c = rows["B"], rows["C"]
-    running = -c["setup"]
+    running = b["setup"]-c["setup"]
     curve = []
     for fixed, routed in zip(b["series"], c["series"]):
         running += fixed["monthly"]-routed["monthly"]
@@ -161,10 +161,12 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
     reasons = [f"{key} excluded" for key in "BC" if not rows[key]["eligible"]]
     if baseline == "A":
         reasons.append("A is the preferred non-routing alternative")
-    comparison = dict(baseline="B", alternative="C", scope="article_forecast_usd",
+    from .finance import crossings
+    diagnostics["recovery"] = crossings([round(v, 8) for v in curve])
+    comparison = dict(recovery=None if reasons else diagnostics["recovery"], baseline="B", alternative="C", scope="article_forecast_usd",
                       eligible=not reasons, status="diagnostic_only" if reasons else "forecast",
                       reasons=reasons, diagnostics=diagnostics, validated_savings_usd=None)
     # The original aliases are only for the article's eligible B/C comparison.
-    projected = {k: None if reasons else value for k, value in diagnostics.items()}
+    projected = {k: None if reasons else diagnostics[k] for k in ("payback","threshold","curve","net")}
     return dict(winner=winner, reason=why, rows=rows, settings=x, mode="demo",
                 best_fixed=baseline, comparison=comparison, **projected)
