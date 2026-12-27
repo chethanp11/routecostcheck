@@ -20,6 +20,38 @@ flowchart TD
 
 A nomination is a design to test. Keep a trusted copy of the original scope, then return the candidate with its own observed charges and grades. Never add the two packages’ forecasts together.
 
+## Run both packages
+
+This example follows the [small assessment profile](ASSESSMENT.md) from screening through reassessment. Its 1,000 requests a month, two stages and 12-month horizon differ from the [article’s drafting example](../README.md#reproduce-the-article-example) and the [three-stage optimiser demo](https://github.com/chethanp11/routepathopt/blob/main/docs/WALKTHROUGH.md).
+
+Use Python 3.10+ and Git in an empty directory. The installation needs network access. The example then runs locally without credentials, provider calls or live traffic.
+
+```sh
+git clone https://github.com/chethanp11/routecostcheck.git
+git clone https://github.com/chethanp11/routepathopt.git
+cd routecostcheck
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install . ../routepathopt
+python -m examples.assessment_cycle
+```
+
+In Windows PowerShell, replace the activation line with `.venv\Scripts\Activate.ps1`. If you already have both checkouts, use a fresh environment in the RouteCostCheck checkout and adjust the companion path as needed.
+
+### Follow the evidence
+
+1. **Screen the baseline.** [The script](../examples/assessment_cycle.py) removes the sample candidate before its first assessment. The best fixed design costs $360 over the year, compared with $480 for the incumbent.
+2. **Search for a candidate.** The search prices calls only. For routine requests it selects `ash → ash`. For complex work it selects `oak → ash`. Only the reader changes. The two names are synthetic deployment IDs.
+3. **Bring back the full costs.** The matching sample ledger adds $1 monthly upkeep and $36 upfront. The annual total reaches $350.40. Collect a fresh ledger for an actual nomination. Keep the same groups, dates and service requirements throughout.
+4. **Check the final answers.** Freeze the plan and compare four synthetic cases across three designs. In the second run, only the candidate’s routine scores change. Every answer still passes the absolute threshold.
+
+| Routine scores, fixed → candidate | Quality | Decision | Forecast net | First payback |
+| --- | --- | --- | ---: | --- |
+| 90 → 90 | `no_degradation` | `pilot_selective` | $9.60 | Month 10 |
+| 90 → 89 | `regression` | `hold` | Withheld | Withheld |
+
+Both runs leave `validated_savings_usd` empty. Four made-up cases demonstrate the decision rule. They cannot establish a production saving. For a real review, [collect attempt records](RECORDS.md), [freeze representative cases](PILOT.md) and inspect [the final decision](DECISION.md). Missing prices stay unknown. Unchanged pass rates alone do not establish equivalent quality.
+
 ## Run the exchange
 
 1. Assess the incumbent and fixed alternatives. Call `prepare_handoff(profile, scope, revision, hurdle_inputs, search=search)`. Keep the returned pin with the assessment. The `routecostcheck-handoff/1` envelope retains dates, scope, catalogue, tariff terms, limits, denominator, funding hurdle and omitted capabilities.

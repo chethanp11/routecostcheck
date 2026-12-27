@@ -19,6 +19,29 @@ Compare the workflow you run today, a fixed model for each task and a design tha
 > [!IMPORTANT]
 > This is a synthetic forecast. The package runs offline. Supply your deployments, bills or measured usage, service limits and labour rates. An unknown charge stays visible. A forecast alone cannot validate savings or approve a rollout.
 
+**Coming from the website?** [Reproduce the article’s $400 monthly saving](#reproduce-the-article-example) with `--scenario default`. The quick start below uses a smaller, two-stage workload to show how the baseline changes the decision.
+
+## Which package should I use?
+
+| Your question | Start here | What to take forward |
+| --- | --- | --- |
+| Would routing pay for the extra work? | [RouteCostCheck](https://github.com/chethanp11/routecostcheck) | A fixed baseline, service limits and the saving needed to justify a change |
+| Which stage needs another model? | [RoutePathOpt](https://github.com/chethanp11/routepathopt) | A candidate assignment for each request group and the cost of keeping each stage fixed |
+| Does the candidate still earn its place? | [Return to RouteCostCheck](docs/HANDOFF.md#run-both-packages) | Repriced work, matched final answers and a decision to hold or consider a pilot |
+
+```mermaid
+flowchart TD
+  A["RouteCostCheck · Establish the best fixed design"] --> B{"Worth exploring a change?"}
+  B -->|No| C["Keep the baseline"]
+  B -->|Yes| D["RoutePathOpt · Nominate a model for each stage"]
+  D --> E["RouteCostCheck · Reprice and compare the same cases"]
+  E --> F{"Quality holds and cost is justified?"}
+  F -->|No or uncertain| G["Hold and review the evidence"]
+  F -->|Yes| H["Consider a controlled pilot"]
+```
+
+Use either package independently. [Run the two-package walkthrough](docs/HANDOFF.md#run-both-packages) to see how a one-point score loss changes a pilot recommendation to a hold. The search and the assessment price overlapping work. Never add their savings together.
+
 ## Install RouteCostCheck
 
 Use Python 3.10 or newer in a virtual environment. Install from the repository with Git and pip. The installed core uses the standard library.
@@ -70,15 +93,6 @@ assert result["validated_savings_usd"] is None
 | Integrate the package | [Python API](docs/API.md) · [RoutePathOpt handoff](docs/HANDOFF.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) |
 | Explore the reference router | [Configuration](docs/CONFIGURATION.md) · [Integration](docs/INTEGRATION.md) · [Routing rules](SELECTIVE_ROUTING.md) · [Local lab](lab/README.md) |
 | Maintain the project | [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT licence](LICENSE) |
-
-## Two Python packages for model routing
-
-| Question | Package | Result |
-| --- | --- | --- |
-| Is routing worth a pilot? | **RouteCostCheck** (`routecostcheck`) | Compare three strategies against quality, latency and coverage requirements. Estimate total cost, break-even volume and payback. |
-| Where should models change? | [RoutePathOpt](https://github.com/chethanp11/routepathopt) (`routepathopt`) | Search eligible paths and compare model assignments at each stage. |
-
-Use either package independently. For both together, follow the [versioned local handoff](docs/HANDOFF.md). A search result is a nomination for evaluation. It cannot establish savings by itself.
 
 ## Assess your own workflow
 

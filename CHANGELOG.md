@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the [two-package decision cycle](README.md#which-package-should-i-use) and a [worked return from search to assessment](docs/HANDOFF.md#run-both-packages).
+
 - Adopt the [MIT licence](LICENSE). Builds use setuptools 77.0.3 or newer. Verify the licence in the source archive, distribution metadata and wheel.
 - Add a [visual guide](docs/VISUALS.md), a reproducible payback example, [contribution instructions](CONTRIBUTING.md) and [data handling guidance](SECURITY.md).
 

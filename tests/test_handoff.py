@@ -90,6 +90,19 @@ class Exchange(unittest.TestCase):
 
     @unittest.skipUnless(find_spec("routepathopt"),"Optional companion")
     def test_real_companion(self):
+        from examples.assessment_cycle import run
+        cycle = run()
+        self.assertEqual(cycle["best_fixed"], "fixed")
+        self.assertEqual(cycle["mapping"], {"routine": ["ash", "ash"], "complex": ["oak", "ash"]})
+        for name, expected in [
+            ("same_quality", ("no_degradation", "pilot_selective", 9.6, 10)),
+            ("lower_quality", ("regression", "hold", None, None)),
+        ]:
+            record = cycle[name]
+            self.assertEqual(tuple(record[key] for key in
+                                   ("quality", "status", "forecast_net_usd", "first_payback")), expected)
+            self.assertIsNone(record["validated_savings_usd"])
+
         from routepathopt import assess as search
         from routepathopt.bridge import reconcile
         p,packet,frozen,obs=exchange()

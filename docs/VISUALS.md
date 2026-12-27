@@ -2,6 +2,8 @@
 
 [All guides](../README.md#guide-index) · [Reproduce the sample](../README.md#quick-start) · [Report fields](DECISION.md)
 
+[How the two packages work together](../README.md#which-package-should-i-use) · [Run the shared example](../docs/HANDOFF.md#run-both-packages)
+
 ## Which baseline matters?
 
 ![Annual cost for the current, fixed and selective designs](diagrams/baseline.svg)
