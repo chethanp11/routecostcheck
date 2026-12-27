@@ -4,9 +4,11 @@
 
 [How the two packages work together](../README.md#which-package-should-i-use) · [Run the shared example](../docs/HANDOFF.md#run-both-packages)
 
+[Follow the installed decision flow](WORKSPACE.md#calculate-and-review) · [Open the workspace](WORKSPACE.md)
+
 ## Which baseline matters?
 
-![Annual cost for the current, fixed and selective designs](diagrams/baseline.svg)
+![Annual cost for the current, fixed and optimized designs](diagrams/baseline.svg)
 
 The [sample](../examples/config/assessment.json) has 800 routine requests and 200 complex ones each month. Every design accepts all 1,000 answers under the same limits. The current design costs $480 a year. Keeping a fixed model for each task costs $360. Varying a model by request costs $350.40, including the change itself.
 
@@ -18,20 +20,18 @@ The choice to investigate is **$360 versus $350.40**. The larger difference agai
 
 Month 0 covers $30 of engineering and $6 of release checks. Each month after that, $30 of fixed spend becomes $25.20 in model calls plus $1 of other work. After ten months the saving is $38, just $2 more than the investment. This is a flat-demand example. [Payment timing](ECONOMICS.md#payment-timing) can move the recovery date.
 
-Run after the [quick start](../README.md#quick-start) from the same directory.
+From the checkout, copy `examples/config/assessment.json` to `sample.json` to inspect the illustration. Marked examples cannot produce decision exports.
 
 ```python
 import json
 from pathlib import Path
-from routing_decider import decision_report
+from routing_decider import assess
 
 profile = json.loads(Path("sample.json").read_text())
-report = decision_report(profile)
-flow = report["projection"]["original"]
-assert flow["upfront_difference_usd"] == 36
-assert [round(m["cumulative_usd"], 2) for m in flow["months"][8:]] == [-1.8, 2, 5.8, 9.6]
-profile["roles"]["engineer"] = 40
-assert decision_report(profile)["winner"] == "fixed"
+result = assess(profile)
+assert result["synthetic"] and result["winner"] is None
+pair = next(p for p in result["comparisons"] if p["baseline"] == "fixed" and p["alternative"] == "choice")
+assert pair["payback_months"] == 10 and pair["forecast_net_usd"] == 9.6
 ```
 
 A $10 increase in setup cost erases the forecast gain. Try removing the engineer rate in the [assessment exercise](ASSESSMENT.md) to see what remains knowable when a price is missing.

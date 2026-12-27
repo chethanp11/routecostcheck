@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import patch
 
 from routing_decider import assess
-from routing_decider.economics import settings, estimate_inference_cost
-from routing_decider.policy import load_policy
-from routing_decider.router import estimate_cost
+from teaching.economics import settings, estimate_inference_cost
+from teaching.policy import load_policy
+from teaching.router import estimate_cost
 from tests.test_designs import portfolio
 
 
@@ -32,9 +32,9 @@ class Isolation(unittest.TestCase):
         p = portfolio()
         expected = assess(p)
         self.assertEqual(expected["winner"], "choice")
-        with (patch("routing_decider.economics.read", side_effect=AssertionError),
-              patch("routing_decider.policy.read", side_effect=AssertionError),
-              patch("routing_decider.router.DEFAULT_OPTIONS", {}),
-              patch("routing_decider.economics.SCENARIOS", {}),
-              patch("routing_decider.router.ILLUSTRATIVE_CATALOG", [])):
+        with (patch("teaching.economics.read", side_effect=AssertionError),
+              patch("teaching.policy.read", side_effect=AssertionError),
+              patch("teaching.router.DEFAULT_OPTIONS", {}),
+              patch("teaching.economics.SCENARIOS", {}),
+              patch("teaching.router.ILLUSTRATIVE_CATALOG", [])):
             self.assertEqual(assess(p), expected)

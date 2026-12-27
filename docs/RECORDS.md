@@ -6,10 +6,10 @@ Use your test harness to record elapsed time, usage and actual charges. Routing 
 
 ## Try a synthetic run
 
-Use a fresh directory. The example deliberately leaves one price unknown.
+From the source checkout, use a fresh destination. The example deliberately leaves one price unknown.
 
 ```sh
-routing-decider --example-records > runs.json
+cp examples/config/records.json runs.json
 routing-decider --records runs.json
 routing-decider --records runs.json --json > evidence.json
 ```

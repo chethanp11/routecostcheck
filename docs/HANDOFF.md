@@ -1,58 +1,54 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/af9cf8bd98255a1fbdf9ceaf934e749431f47c05)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/bdad02e5a0e741268c3c4b0123850c59c71900a8)
 
-Routing Decider owns the economic decision. Routing Optimizer can search an explicitly priced sequence. Both packages run separately. No provider, credential or production service is involved.
+Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
 ## Who decides what?
 
 ```mermaid
 flowchart TD
-  A["Routing Decider · Compare current and fixed designs"] --> B{"Are alternative paths worth exploring?"}
-  B -->|No| C["Keep the assessment and record the reason"]
-  B -->|Yes| D["Supply scope, prices and eligible assignments"]
-  D --> E["Routing Optimizer · Search and nominate a path"]
-  E --> F["Reprice the path and grade matched cases"]
-  F --> G{"Comparable evidence?"}
-  G -->|No| H["Resolve gaps or retain the incumbent"]
-  G -->|Yes| I["Routing Decider · Review cost and payback"]
+ A["Routing Optimizer freezes selection"] --> B["Grade disjoint matched cases"]
+ B --> C{"Quality passes and execution improves?"}
+ C -->|No| D["File for diagnosis only"]
+ C -->|Yes| E{"Compatible installation?"}
+ E -->|No| F["Save assessment and import file"]
+ E -->|Yes| G["Open in Routing Decider"]
+ F --> H["Validate and preview"]
+ G --> H
+ H --> I{"Consent within five minutes?"}
+ I -->|No| J["Discard pending transfer"]
+ I -->|Yes| K["Save or reopen by evidence ID"]
+ K --> L["Confirm receipt and check financial readiness"]
 ```
-
-A nomination is a design to test. Keep a trusted copy of the original scope, then return the candidate with its own observed charges and grades. Never add the two packages’ forecasts together.
 
 ## Run both packages
 
-This example follows the [small assessment profile](ASSESSMENT.md) from screening through reassessment. Its 1,000 requests a month, two stages and 12-month horizon differ from the [article’s drafting example](../README.md#reproduce-the-article-example) and the [three-stage optimiser demo](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WALKTHROUGH.md).
+| Installed pair | Behaviour |
+| --- | --- |
+| Routing Optimizer 0.2.1 and Routing Decider 0.2.0 | Local confirmation and independent file import for `routing-nomination/1`. |
+| Routing Optimizer 0.2.0 with Routing Decider 0.1.0 | The receiver lacks nomination support. Preserve downloads and upgrade Decider. Use Optimizer 0.2.1 for receiver discovery. |
+| Historical all-in reports | Keep for reconciliation. Re-export from original measured evidence. Never convert a bundled saving into an execution charge. |
 
-Use Python 3.10+ and Git in an empty directory. The installation needs network access. The example then runs locally without credentials, provider calls or live traffic.
+Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-git clone https://github.com/chethanp11/routing-decider.git
-git clone https://github.com/chethanp11/routing-optimizer.git
-cd routing-decider
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install . ../routing-optimizer
-python -m examples.assessment_cycle
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@bdad02e5a0e741268c3c4b0123850c59c71900a8
+python -m pip install git+https://github.com/chethanp11/routing-decider.git
+routing-optimizer studio
 ```
 
-In Windows PowerShell, replace the activation line with `.venv\Scripts\Activate.ps1`. If you already have both checkouts, use a fresh environment in the Routing Decider checkout and adjust the companion path as needed.
+Open an authorised measurement and review the incumbent, eligible fixed plan, assignments, evidence ID and excluded costs. **Open in Routing Decider** starts a local process after confirmation. Complete the review there. The sender checks receiver capability before passing evidence over a pipe. A cancelled or expired review requires a new transfer. A lost acknowledgement may follow a successful save. Reopen the same workspace or retry the identical file. The stored ID prevents duplicate projects and preserves saved inputs.
+
+Both import paths rebuild the frozen selection and matched validation from the supplied receipts. Changed revisions, duplicate attempts, incompatible schemas and unexpected fields fail validation. A digest checks consistency. Verify source authenticity independently. Keep prompts, credentials, raw answers and identifying data out of all fields. Use opaque IDs. No model or grader runs during the check.
 
 ### Follow the evidence
 
-1. **Screen the baseline.** [The script](../examples/assessment_cycle.py) removes the sample candidate before its first assessment. The best fixed design costs $360 over the year, compared with $480 for the incumbent.
-2. **Search for a candidate.** The search prices calls only. For routine requests it selects `ash → ash`. For complex work it selects `oak → ash`. Only the reader changes. The two names are synthetic deployment IDs.
-3. **Bring back the full costs.** The matching sample ledger adds $1 monthly upkeep and $36 upfront. The annual total reaches $350.40. Collect a fresh ledger for an actual nomination. Keep the same groups, dates and service requirements throughout.
-4. **Check the final answers.** Freeze the plan and compare four synthetic cases across three designs. In the second run, only the candidate’s routine scores change. Every answer still passes the absolute threshold.
-
-| Routine scores, fixed → candidate | Quality | Decision | Forecast net | First payback |
-| --- | --- | --- | ---: | --- |
-| 90 → 90 | `no_degradation` | `pilot_selective` | $9.60 | Month 10 |
-| 90 → 89 | `regression` | `hold` | Withheld | Withheld |
-
-Both runs leave `validated_savings_usd` empty. Four made-up cases demonstrate the decision rule. They cannot establish a production saving. For a real review, [collect attempt records](RECORDS.md), [freeze representative cases](PILOT.md) and inspect [the final decision](DECISION.md). Missing prices stay unknown. Unchanged pass rates alone do not establish equivalent quality.
+One held-out attempt contributes its charge once to its plan and group. Within each group, divide total charges and accepted count by observed requests. Weight both by the declared request mix and divide weighted execution by weighted acceptance. The same attempt also appears in the historical test-spend record. Never add that spend to future investment. See [the ledger and verification steps](WORKSPACE.md).
 
 ## Run the exchange
+
+**Legacy profile readers only.** Historical `routing-decider-handoff/1` and comparable ledgers remain inspectable through the APIs below. They cannot stand in for a measured nomination. For a new assessment start above.
 
 1. Assess the incumbent and fixed alternatives. Call `prepare_handoff(profile, scope, revision, hurdle_inputs, search=search)`. Keep the returned pin with the assessment. The `routing-decider-handoff/1` envelope retains dates, scope, catalogue, tariff terms, limits, denominator, funding hurdle and omitted capabilities.
 2. Inspect `packet["spec"]["missing"]`. Supply a flat per-deployment USD and ms basis, explicit path cap, overheads, cohort eligibility and outcome inputs. A stage's observed unit price need not be the same at another stage. Use a flat search only when a representative rate is justified. The selected path must be costed again with actual stage evidence.

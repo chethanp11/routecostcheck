@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [Economic assumptions](ECONOMICS.md) · [Blind grading](PILOT.md) · [Companion exchange](HANDOFF.md)
 
-Run `routing-decider --decision --profile profile.json` for a short summary or add `--json` for the same record. Choose `--scenario default` instead of a profile to see the article illustration. Use `--output new-file.json` to require an unused path. The command refuses to overwrite an existing file.
+Run `routing-decider --decision --profile profile.json` for a short summary or add `--json` for the same record. For a measured nomination use [Studio](WORKSPACE.md). Use `--output new-file.json` to require an unused path. The command refuses to overwrite an existing file.
 
 ## Start with the comparison
 

@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Scenario inputs](CONFIGURATION.md) · [Pricing simulator](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it#calculator)
 
-All prices are synthetic USD. One request has a plan and a draft. Each call assumes 2,000 input and 500 output tokens. Multiply each token count by its own per-million rate, sum and divide by a million. Cached input, if supplied to `estimate_inference_cost`, uses the cached rate where available.
+See [current ledger rules](WORKSPACE.md#calculate-and-review). Prices below are teaching inputs in USD. One request has a plan and a draft. Each call assumes 2,000 input and 500 output tokens. Multiply each token count by its own per-million rate, sum and divide by a million. Cached input, if supplied to `estimate_inference_cost`, uses the cached rate where available.
 
 | Model | Input / million | Output / million | Call |
 | --- | ---: | ---: | ---: |
@@ -51,7 +51,7 @@ Only the illustrated A/B/C assignments are priced. An incompatible assignment is
 
 ## Reading the article forecast
 
-Run `routing-decider --scenario quality-failure --json`. C fails the agreement requirement.
+In the historical quality-failure exercise, examine the agreement rule. C fails the agreement requirement.
 The old B/C arithmetic is still available under `comparison.diagnostics` for explaining
 the hypothetical case. The top-level `threshold`, `payback`, `net` and `curve` now return
 null if B or C fails or A is the preferred eligible non-routing strategy.

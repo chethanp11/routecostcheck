@@ -1,3 +1,4 @@
+from tests.profile_input import sample
 import json
 from pathlib import Path
 import unittest
@@ -8,7 +9,7 @@ from tests.test_profile import cli
 
 class Payments(unittest.TestCase):
     def setUp(self):
-        self.p = json.loads(Path("examples/config/assessment.json").read_text())
+        self.p = sample()
         self.p["forecast"].pop("release_timing")
         self.charge = self.p["designs"]["choice"]["costs"]["release"]
 

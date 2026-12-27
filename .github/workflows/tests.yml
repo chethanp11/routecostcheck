@@ -33,10 +33,18 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chethanp11/routing-optimizer
-          ref: af9cf8bd98255a1fbdf9ceaf934e749431f47c05
+          ref: bdad02e5a0e741268c3c4b0123850c59c71900a8
           path: companion
           persist-credentials: false
       - name: Verify independent installations and local handoff
         run: |
           python3 -m pip install 'setuptools>=77.0.3' wheel
           bash scripts/verify_install.sh "$GITHUB_WORKSPACE/companion"
+      - name: Exercise installed Studios with a local application
+        if: matrix.python == '3.12'
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install chromium --only-shell
+          python3 -m venv "$RUNNER_TEMP/pair"
+          "$RUNNER_TEMP/pair/bin/python" -m pip install . ./companion
+          python3 scripts/check_studio.py "$RUNNER_TEMP/pair" "$GITHUB_WORKSPACE/companion"

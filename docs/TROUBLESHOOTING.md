@@ -4,7 +4,7 @@
 
 | Symptom | Check |
 | --- | --- |
-| Bare command exits 2 | Supply `--profile FILE` or explicitly choose `--scenario default` for the article. Python example overrides need `demo=True`. Never merge example fees into a user assessment. |
+| Bare command exits 2 | Use `routing-decider studio` or supply `--nomination FILE`. See [migration](HANDOFF.md). |
 | No recommendation | Inspect missing fields, projected values and exclusion reasons. A confirmed zero, unknown rate and excluded activity have different meanings. |
 | Known charge, unknown token counts | Supply the direct per-call bill. A recorded bill wins when both forms of pricing are supplied. |
 | No payback date | Check the comparator, timing, operating advantage and horizon. Horizon net can exist without a payment schedule. |

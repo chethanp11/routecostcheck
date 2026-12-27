@@ -4,7 +4,7 @@
 
 ## How the installed package makes a decision
 
-The [user profile](ASSESSMENT.md) supplies the entire workload. Both Python and the CLI call `assess`. No provider adapter, example defaults or production router participate.
+For a measured plan see the [current validation and receipt flow](HANDOFF.md#who-decides-what) and [investment calculation](WORKSPACE.md#calculate-and-review). For the older standalone API the [user profile](ASSESSMENT.md) supplies the entire workload. The profile command calls `assess`. No provider adapter, example defaults or production router participate.
 
 ```mermaid
 flowchart TD
@@ -214,7 +214,7 @@ Qualified models (those passing every gate) are ranked using a single transitive
 - `router.py` — Reusable routing and dispatch module (`route_request`, `dispatch_step`, `AgentStepRouter`), helper utilities (`compute_buffered_output_tokens`, `estimate_cost`, `format_cost`), `DEFAULT_COMPLEXITY_REQUIREMENTS`, `DEFAULT_OPTIONS`, `ILLUSTRATIVE_CATALOG`, and a runnable offline mock-adapter demo.
 - `routing_plan.py` — Offline model comparison and component regression planning.
 - `demo/` — Simulator builder, HTML template and example screenshot.
-- `test_selective.py` — Selective routing, workload replay, release scope and demo tests.
+- `test_selective.py` — Optimized Routing, workload replay, release scope and demo tests.
 - `test_router.py` — Focused `unittest` suite covering selection, missing evidence, uncertainty margins, constraints, duplicate IDs, headroom, optional latency, allowlists, cached-input pricing, backwards compatibility, transitive tie-breaking, complexity tiers, optional classifier behavior, adapter dispatch, error propagation, offline OpenAI adapter wiring, and HTML documentation checks.
 - `index.html` — Offline HTML reference with a local preview image.
 - `README.md` — Problem, approach and simulator quick start.

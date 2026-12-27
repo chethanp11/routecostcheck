@@ -1,5 +1,7 @@
 # Integration guide
 
+> The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
+
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 For the cost comparison alone, [install Routing Decider](../README.md#install-routing-decider). Run the workflow and lab examples below from the repository root. Use the approved map in your application to define one or two primary models and an optional reserve per task. The adapter examples below also show the original catalog-wide behaviour when the map is omitted.
@@ -339,7 +341,7 @@ The [API reference](API.md) describes the error cases. The [architecture guide](
 python3 -m unittest -v
 ```
 
-The full suite covers selective routing and the original router (selection, missing evidence/margins, uncertainty filtering, constraints, duplicate IDs, exact `Decimal` budget/quality boundaries, headroom, optional latency limits & missing-latency exclusion, caller allowlists, cached-input pricing and missing rates, backwards compatibility, transitive permutation invariance, caller-supplied complexity, optional classifier, dispatch, missing adapters, exception propagation, offline OpenAI Responses API adapter wiring, and HTML documentation checks).
+The full suite covers optimized routing and the original router (selection, missing evidence/margins, uncertainty filtering, constraints, duplicate IDs, exact `Decimal` budget/quality boundaries, headroom, optional latency limits & missing-latency exclusion, caller allowlists, cached-input pricing and missing rates, backwards compatibility, transitive permutation invariance, caller-supplied complexity, optional classifier, dispatch, missing adapters, exception propagation, offline OpenAI Responses API adapter wiring, and HTML documentation checks).
 
 <details>
 <summary>Full output from the offline routing demo</summary>

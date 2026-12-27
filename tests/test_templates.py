@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 import unittest
 from copy import deepcopy
@@ -17,7 +18,7 @@ def numeric(obj, path=()):
 class Templates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sample = json.loads(run("--example-profile").stdout)
+        cls.sample = json.loads(Path("examples/config/assessment.json").read_text())
 
     def test_blank(self):
         empty = blank_profile()
@@ -40,8 +41,13 @@ class Templates(unittest.TestCase):
         p["synthetic"] = False
         self.assertIsNone(assess(p)["winner"])
         p["confirmed_example_inputs"] = True
-        self.assertFalse(assess(p)["synthetic"])
-        self.assertEqual(assess(p)["winner"], "choice")
+        self.assertTrue(assess(p)["synthetic"])
+        self.assertIsNone(assess(p)["winner"])
+        from routing_decider import decision_report
+        with self.assertRaisesRegex(ValueError,"Teaching"):
+            decision_report(p)
+        from tests.profile_input import sample
+        p = sample()
         p["roles"]["engineer"] = dict(value=30, source="measured")
         self.assertEqual(assess(p)["sources"]["roles.engineer"]["source"], "measured")
         p["roles"]["engineer"] = dict(value=None, source="excluded")

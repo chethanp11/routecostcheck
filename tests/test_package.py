@@ -4,7 +4,7 @@ from io import StringIO
 import json
 import unittest
 
-from routing_decider import compare_strategies
+from teaching.economics import compare_strategies
 from routing_decider.__main__ import main
 
 
@@ -16,10 +16,9 @@ class PackageTest(unittest.TestCase):
         self.assertAlmostEqual(costs[0] - costs[1], 400)
 
     def test_price_change(self):
-        out = StringIO()
-        with redirect_stdout(out):
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             main(["--scenario", "medium-half-price", "--json"])
-        self.assertEqual(json.loads(out.getvalue()), compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True))
+        self.assertEqual(compare_strategies({"medium": 2.5,"mediumOutput":10},demo=True)["winner"],"B")
 
     def test_no_eligible_strategy(self):
         self.assertEqual(compare_strategies({"floor": 100}, demo=True)["winner"], "Hold")

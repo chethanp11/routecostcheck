@@ -1,0 +1,659 @@
+const $ = (id) => document.getElementById(id),
+  esc = (x) =>
+    String(x ?? "—").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"),
+  money = (x) =>
+    x == null || !Number.isFinite(x)
+      ? "Unknown"
+      : "$" + x.toLocaleString("en-US", { maximumFractionDigits: 8 }),
+  entries = Object.entries;
+const secret = location.hash.slice(1) || sessionStorage.getItem("session");
+sessionStorage.setItem("session", secret);
+history.replaceState(null, "", "/");
+let current, timer;
+async function call(op, obj = {}) {
+  let r = await fetch("/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Session": secret },
+    body: JSON.stringify({ op, id: current?.id, rev: current?.rev, ...obj }),
+  });
+  let v = await r.json();
+  if (!r.ok) throw Error(v.error || "Request failed");
+  return v;
+}
+function fail(e) {
+  $("notice").textContent = e.message || "Check the selected inputs.";
+}
+function bind(id, fn) {
+  if ($(id))
+    $(id).onclick = async () => {
+      try {
+        $("notice").textContent = "";
+        await fn();
+      } catch (e) {
+        fail(e);
+      }
+    };
+}
+function table(head, rows) {
+  return (
+    '<div class="scroll" tabindex="0"><table><thead><tr>' +
+    head.map((h) => "<th>" + esc(h) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    rows
+      .map(
+        (row) =>
+          "<tr>" + row.map((c) => "<td>" + esc(c) + "</td>").join("") + "</tr>",
+      )
+      .join("") +
+    "</tbody></table></div>"
+  );
+}
+function tiles(obj) {
+  return (
+    '<div class="grid">' +
+    entries(obj)
+      .map(
+        ([k, v]) =>
+          "<article><small>" +
+          esc(k) +
+          "</small><b>" +
+          esc(v) +
+          "</b></article>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function download(data, name, type = "application/json") {
+  let link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob(
+      [type === "application/json" ? JSON.stringify(data, null, 2) : data],
+      { type },
+    ),
+  );
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+}
+function line(title, items) {
+  let max = Math.max(...items.map((x) => x[1] || 0));
+  return (
+    "<h3>" +
+    esc(title) +
+    "</h3>" +
+    items
+      .map(
+        ([k, v]) =>
+          "<p>" +
+          esc(k) +
+          " · " +
+          money(v) +
+          '<span class="strip" style="width:' +
+          (max ? (100 * v) / max : 0) +
+          '%"></span></p>',
+      )
+      .join("")
+  );
+}
+const btn = (id, title, cls = "") =>
+  '<button id="' + id + '" class="' + cls + '">' + esc(title) + "</button>";
+const row = (...xs) => '<div class="row">' + xs.join("") + "</div>";
+const up =
+  "Return to Routing Optimizer for a fresh benchmark. Keep the existing application unchanged.";
+let dirty = false,
+  seq = 0;
+window.onbeforeunload = (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+};
+function leave() {
+  if (dirty && !confirm("Discard unsaved edits?")) return false;
+  dirty = false;
+  seq++;
+  return true;
+}
+async function home() {
+  current = null;
+  $("view").innerHTML = "";
+  const d = await call("list");
+  $("home").innerHTML =
+    '<section><div class="over">Start an assessment</div><h2>Import Routing Optimizer plan</h2><p>Choose the reviewed file from Routing Optimizer or an equivalent owner nomination. If you have no plan yet, run Routing Optimizer first.</p><label>Local nomination file<input id="file" type="file" accept=".json"></label>' +
+    row(
+      btn("preview", "Preview file", "primary"),
+      d.source ? btn("fetch", "Read approved store") : "",
+    ) +
+    "<small>Companion " +
+    (d.companion ? "installed" : "optional · file import works independently") +
+    " · No model calls. Only accept trusted, redacted evidence.</small></section><section><h2>Resume an assessment</h2>" +
+    (d.projects
+      .map((p, i) =>
+        row(
+          btn("open" + i, "Resume " + p.title + " · v" + p.rev),
+          esc(p.id.slice(0, 12)),
+          btn("del" + i, "Remove", "danger"),
+        ),
+      )
+      .join("") || "<p>No local assessments yet.</p>") +
+    "<small>Local SQLite workspace. Remove deletes the assessment and saved scenarios from this workspace.</small></section>";
+  bind("preview", async () => {
+    const f = $("file").files[0];
+    if (!f || f.size > 15000000) throw Error("Choose a nomination under 15 MB");
+    preview(await call("preview", { text: await f.text() }));
+  });
+  bind("fetch", async () => preview(await call("source")));
+  d.projects.forEach((p, i) => {
+    bind("open" + i, async () => show(await call("open", { id: p.id })));
+    bind("del" + i, async () => {
+      if (confirm("Remove this local assessment and all its revisions?")) {
+        await call("remove", { id: p.id, rev: p.rev });
+        await home();
+      }
+    });
+  });
+  if (d.pending) preview(d.pending);
+}
+function evidence(p) {
+  const s = p.scope,
+    r = p.result,
+    plans = Object.keys(r.validation),
+    changes = [];
+  for (const [g, w] of entries(s.groups)) {
+    for (const [stage, info] of entries(s.stages)) {
+      changes.push([
+        g + " · " + (100 * w).toFixed(2) + "%",
+        stage,
+        info.kind,
+        ...plans.map((k) =>
+          info.binding ? s.plans[k][g][info.binding] : "Unchanged",
+        ),
+      ]);
+    }
+  }
+  return (
+    '<div class="over">Read-only evidence · ' +
+    esc(s.application) +
+    " / " +
+    esc(s.revision) +
+    "</div><h2>" +
+    esc(s.source) +
+    " · " +
+    esc(s.as_of) +
+    "</h2>" +
+    tiles({
+      Current: s.incumbent,
+      "No routing": s.no_routing,
+      "Best fixed": r.fixed,
+      Proposed: r.candidate,
+      "Test spend · excluded": money(r.experiment.total_usd),
+    }) +
+    '<div class="' +
+    (r.status === "qualified" ? "good" : "warn") +
+    '">' +
+    esc(r.status) +
+    " · " +
+    esc(r.reasons.join(" · ") || "Matched final answers") +
+    (r.status === "qualified" ? "" : " · Diagnostic only. " + up) +
+    "</div><p>Evidence " +
+    esc(s.evidence) +
+    " · " +
+    esc(p.id) +
+    "</p><h3>Existing workflow · model assignments</h3>" +
+    row(
+      ...Object.keys(s.stages).map((x) => "<article>" + esc(x) + "</article>"),
+    ) +
+    table(["Request mix", "Stage", "Type", ...plans], changes) +
+    "<h3>Held-out quality · " +
+    esc(s.protocol.rubric) +
+    " · " +
+    esc(s.protocol.scorer) +
+    "</h3>" +
+    table(
+      [
+        "Plan",
+        "Group",
+        "Cases / required",
+        "Accepted",
+        "Score",
+        "p95 ms",
+        "Corrections",
+        "Checks",
+      ],
+      entries(r.validation).flatMap(([k, o]) =>
+        entries(o.groups).map(([g, x]) => [
+          k,
+          g,
+          x.n + " / " + x.required,
+          x.accepted,
+          x.score,
+          x.p95_ms.toFixed(3),
+          x.corrections,
+          o.errors.join(", ") || "Pass",
+        ]),
+      ),
+    ) +
+    line(
+      "Execution · USD per accepted answer",
+      entries(r.validation).map(([k, o]) => [k, o.usd_per_accepted]),
+    ) +
+    table(
+      ["Plan", "Included charge", "USD / accepted"],
+      entries(r.validation).flatMap(([k, o]) =>
+        entries(o.execution).map(([a, b]) => [k, a, money(b)]),
+      ),
+    ) +
+    "<p>Only reviewed IDs, assignments, measurements and charges. No prompts, responses, credentials or investment assumptions.</p>"
+  );
+}
+function preview(d) {
+  $("home").innerHTML =
+    "<section><h2>Review before saving</h2>" +
+    evidence(d.preview) +
+    row(
+      btn("accept", "Import assessment", "primary"),
+      btn("cancel", "Cancel"),
+    ) +
+    "<small>Consent expires in five minutes. Matching evidence reopens the saved project.</small></section>";
+  bind("accept", async () => show(await call("accept", { token: d.token })));
+  bind("cancel", async () => {
+    await call("cancel", { token: d.token });
+    $("home").innerHTML =
+      "<p>Cancelled. No assessment saved. You can close this tab.</p>";
+    if (!d.direct) await home();
+  });
+}
+function inputs() {
+  let x = {};
+  for (const k of Object.keys(current.plan.labels)) {
+    const f = $("f-" + k);
+    if (f.validity.badInput) throw Error("Check " + current.plan.labels[k]);
+    if (f.type === "checkbox") x[k] = f.checked;
+    else if (f.value !== "")
+      x[k] = f.type === "number" ? f.valueAsNumber : f.value;
+  }
+  return x;
+}
+function fields(obj) {
+  return entries(obj.plan.labels)
+    .map(([k, v]) => {
+      let flag = ["confirmed", "current"].includes(k),
+        value = obj.inputs[k];
+      return (
+        '<label class="' +
+        (flag ? "check" : "") +
+        '">' +
+        esc(v) +
+        '<input id="f-' +
+        k +
+        '" ' +
+        (flag
+          ? 'type="checkbox" ' + (value === true ? "checked" : "")
+          : 'type="' +
+            (k === "source" ? "text" : k === "as_of" ? "date" : "number") +
+            '" min="0" step="any" value="' +
+            esc(value ?? "") +
+            '"') +
+        "></label>"
+      );
+    })
+    .join("");
+}
+function gaps(checks) {
+  const blocked = checks.filter((x) => x.reason);
+  $("calculate").disabled = !!blocked.length;
+  $("missing").innerHTML = blocked.length
+    ? "<p>" +
+      blocked.length +
+      " checks pending. A blank is unknown. Confirm zero explicitly.</p>" +
+      row(
+        ...blocked.map(
+          (i) =>
+            '<a href="#' +
+            (!document.getElementById("f-" + i.field)
+              ? "proof"
+              : "f-" + i.field) +
+            '">' +
+            esc(i.unit) +
+            " · " +
+            esc(i.reason) +
+            "</a>",
+        ),
+      )
+    : '<p class="good">All required inputs supplied. Ready for a local calculation.</p>';
+  $("missing").innerHTML +=
+    "<details><summary>Readiness and sources</summary>" +
+    table(
+      ["Item", "Status", "Source", "Revision", "Action"],
+      checks.map((i) => [
+        i.unit,
+        i.status,
+        i.source,
+        i.revision.slice(0, 12),
+        i.action,
+      ]),
+    ) +
+    "</details>";
+}
+function waterfall(r, b, v) {
+  const n = r.assumptions.months - r.assumptions.start + 1;
+  const values = entries(v.waterfall);
+  let subtotal = 0,
+    items = values.map(([k, y]) => {
+      let start = subtotal;
+      subtotal += y;
+      return [k, y, start, subtotal];
+    });
+  items.push(["Net benefit", v.net, 0, v.net]);
+  const scale = Math.max(1, ...items.map((x) => Math.abs(x[3])));
+  return (
+    "<h3>Cost waterfall · " +
+    n +
+    " active months · USD</h3><p>Teal adds value. Amber reduces it. Each step starts at the previous subtotal.</p>" +
+    items
+      .map(
+        ([k, y, a, z]) =>
+          '<div class="bridge"><span>' +
+          esc(k) +
+          " · " +
+          money(y) +
+          '</span><div><i style="left:' +
+          (50 + (49 * Math.min(a, z)) / scale) +
+          "%;width:" +
+          (49 * Math.abs(y)) / scale +
+          "%;background:" +
+          (y < 0 ? "#b85212" : "#04766a") +
+          '"></i></div></div>',
+      )
+      .join("") +
+    "<details><summary>Ledger and sources</summary>Measured execution from " +
+    esc(r.plan_id) +
+    " · Costs from " +
+    esc(r.assumptions.source) +
+    " on " +
+    esc(r.assumptions.as_of) +
+    " · Engineering = hours × rate. Test spend excluded." +
+    table(
+      ["Item", "Change USD", "Running USD"],
+      items.map(([k, y, a, z]) => [k, money(y), money(z)]),
+    ) +
+    "</details>"
+  );
+}
+function series(v) {
+  let data = v.series,
+    m = Math.max(1, ...data.map((x) => Math.abs(x.cumulative)));
+  return (
+    "<h3>Cumulative benefit · USD from setup to month " +
+    (data.length - 1) +
+    '</h3><svg viewBox="0 0 600 160" role="img" aria-label="Cumulative net benefit. Monthly values in the table below."><path d="M0 80 H600" stroke="#62778a" stroke-dasharray="5 4"/><polyline fill="none" stroke="#057569" stroke-width="3" points="' +
+    data
+      .map(
+        (x) =>
+          (x.month * 598) / (data.length - 1) +
+          1 +
+          "," +
+          (80 - (75 * x.cumulative) / m),
+      )
+      .join(" ") +
+    '"/></svg><small>Dashed line = break-even. Month 0 = setup.</small><details><summary>Monthly values</summary>' +
+    table(
+      ["Month", "Alternative USD", "Proposed USD", "Cumulative USD"],
+      data.map((x) => [
+        x.month,
+        money(x.baseline),
+        money(x.proposed),
+        money(x.cumulative),
+      ]),
+    ) +
+    "</details>"
+  );
+}
+function dashboard(obj) {
+  const r = obj.result,
+    p = obj.pinned;
+  let s =
+    '<section><div class="over">Investment review · forecast only</div><h2>' +
+    esc(r.status) +
+    "</h2><p>" +
+    esc(r.next) +
+    "</p>";
+  if (r.costs)
+    s +=
+      tiles({
+        "Preferred plan": r.preferred,
+        "Next best": r.runner_up,
+        Advantage: money(r.advantage),
+      }) +
+      "<p>" +
+      esc(r.reason) +
+      "</p>" +
+      table(
+        [
+          "Plan",
+          "USD / accepted",
+          "Total USD over " + r.assumptions.months + " months",
+          "Extra vs preferred",
+        ],
+        entries(r.costs).map(([k, v]) => [
+          k,
+          money(r.units[k]),
+          money(v),
+          money(r.savings[k]),
+        ]),
+      );
+  if (p)
+    s +=
+      "<h3>Changes since pin</h3>" +
+      table(
+        ["Input", "Pinned", "Now"],
+        entries(obj.plan.labels)
+          .filter(([k]) => p.assumptions[k] !== obj.inputs[k])
+          .map(([k, v]) => [v, p.assumptions[k], obj.inputs[k]]),
+      ) +
+      table(
+        ["Scenario", "Decision", "Setup", "Upkeep / month"],
+        [
+          ["Pinned", p.status, money(p.investment), money(p.monthly)],
+          ["Current", r.status, money(r.investment), money(r.monthly)],
+        ],
+      );
+  return (
+    s +
+    entries(r.comparisons)
+      .map(([b, v]) => {
+        let old = p?.comparisons[b];
+        return (
+          "<h2>" +
+          esc(r.candidate) +
+          " compared with " +
+          esc(b) +
+          " · " +
+          r.assumptions.months +
+          " months</h2>" +
+          tiles({
+            Investment: money(r.investment),
+            "Execution saved / active month": money(v.gross),
+            "After upkeep / active month": money(v.monthly_net),
+            "Net over life": money(v.net),
+            "First recovery": v.first ?? v.recovery,
+            "Sustained recovery": v.sustained ?? v.recovery,
+            "Break-even answers / month": v.break_even_volume,
+          }) +
+          (old
+            ? table(
+                [
+                  "Scenario",
+                  "Monthly net",
+                  "Sustained recovery",
+                  "Lifetime net",
+                ],
+                [
+                  [
+                    "Pinned",
+                    money(old.monthly_net),
+                    old.sustained ?? old.recovery,
+                    money(old.net),
+                  ],
+                  [
+                    "Current",
+                    money(v.monthly_net),
+                    v.sustained ?? v.recovery,
+                    money(v.net),
+                  ],
+                ],
+              )
+            : "") +
+          waterfall(r, b, v) +
+          series(v)
+        );
+      })
+      .join("") +
+    "</section>"
+  );
+}
+function show(obj) {
+  current = obj;
+  dirty = false;
+  seq++;
+  $("home").innerHTML = row(
+    btn("back", "All assessments"),
+    esc(obj.title) + " · v" + obj.rev + " · " + esc(obj.id.slice(0, 12)),
+  );
+  $("view").innerHTML =
+    '<section><div class="over">Technical result · ' +
+    esc(obj.result.technical) +
+    "</div><h2>" +
+    esc(obj.plan.scope.incumbent) +
+    " → " +
+    esc(obj.result.candidate) +
+    '</h2><details id="proof"><summary>Review assignments, test costs and final grades</summary>' +
+    evidence(obj.plan) +
+    btn("inspect", "Inspect recorded attempts") +
+    '<div id="attempts"></div></details></section><div id="dash">' +
+    dashboard(obj) +
+    '</div><section><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
+    fields(obj) +
+    '</div><div role="status" id="missing"></div>' +
+    row(
+      btn("calculate", "Calculate investment benefit", "primary"),
+      btn("again", "Recompute"),
+      btn("pin", "Pin current scenario"),
+      obj.pinned ? btn("restore", "Restore pinned") : "",
+    ) +
+    '<label>Scenario ID (optional)<input id="name"></label>' +
+    row(
+      btn("save", "Save as"),
+      '<select aria-label="Saved versions" id="hist">' +
+        obj.history
+          .map(
+            (n, i) =>
+              '<option value="' +
+              i +
+              '">' +
+              (i + 1) +
+              " · " +
+              esc(n) +
+              "</option>",
+          )
+          .join("") +
+        "</select>",
+      obj.history.length ? btn("restoreHistory", "Restore version") : "",
+    ) +
+    "<p>Changed model, tariff, quality rule or workload mix? Clear the evidence checkbox and save. " +
+    up +
+    '</p></section><section id="reports"><h2>Share a decision</h2>' +
+    btn("report", "Preview report") +
+    '<div id="out"></div></section>';
+  gaps(obj.result.checks);
+  $("fields").oninput = () => {
+    dirty = true;
+    const order = ++seq;
+    clearTimeout(timer);
+    $("dash").innerHTML =
+      '<p class="warn">Edits pending. Previous investment result hidden.</p>';
+    $("out").innerHTML = "";
+    $("report").disabled = true;
+    $("calculate").disabled = true;
+    timer = setTimeout(async () => {
+      try {
+        let c = await call("check", { inputs: inputs() });
+        if (order === seq) gaps(c);
+      } catch (e) {
+        if (order === seq) $("missing").textContent = e.message;
+      }
+    }, 150);
+  };
+  bind("back", () => leave() && home());
+  bind("inspect", async () => {
+    const a = await call("attempts");
+    $("attempts").innerHTML = a.length
+      ? table(
+          Object.keys(a[0]),
+          a.map((x) => Object.values(x)),
+        )
+      : "No attempts";
+  });
+  for (let [id, op] of entries({
+    save: "save",
+    pin: "pin",
+    calculate: "recompute",
+    again: "recompute",
+  }))
+    bind(id, async () => {
+      let old = seq;
+      const response = await call(op, {
+        inputs: inputs(),
+        name: $("name").value,
+      });
+      if (old !== seq)
+        throw Error("View changed during save. Reopen the assessment.");
+      show(response);
+      $("dash").scrollIntoView();
+    });
+  for (let [id, index] of [
+    ["restore", "pin"],
+    ["restoreHistory", null],
+  ])
+    bind(id, async () => {
+      if (leave())
+        show(
+          await call("restore", { index: index ?? Number($("hist").value) }),
+        );
+    });
+  bind("report", async () => {
+    let old = seq,
+      d = await call("report");
+    if (old !== seq) return;
+    $("out").innerHTML =
+      "<p>v" +
+      obj.rev +
+      " · " +
+      esc(obj.plan.scope.as_of) +
+      " · Current " +
+      (obj.pinned ? "and pinned" : "") +
+      " · Opaque IDs and financial inputs included. No raw application records. Review before sharing.</p>" +
+      dashboard(obj) +
+      row(
+        btn("html", "Export decision report"),
+        btn("json", "Save JSON"),
+        btn("close", "Cancel"),
+      );
+    bind("close", () => {
+      $("out").innerHTML = "";
+    });
+    bind("html", () =>
+      download(d.html, "decision-v" + obj.rev + ".html", "text/html"),
+    );
+    bind("json", () =>
+      download(
+        d.json,
+        "decision-v" + obj.rev + ".json",
+        "application/json;charset=utf-8",
+      ),
+    );
+  });
+  window.scrollTo(0, 0);
+}
+home().catch(fail);

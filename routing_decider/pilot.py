@@ -17,6 +17,8 @@ def pin(data):
 def freeze_pilot(profile, plan):
     """Freeze the decision scope and caller's blind arm codes before grading."""
     report = assess(profile)
+    if report["synthetic"]:
+        raise ValueError("Teaching evidence cannot support a decision. Start with an owner profile.")
     fields(plan, ("scope", "split", "selection", "cases", "rubric", "scorer", "direction",
                   "arms", "candidate", "evidence", "rules"))
     for key in ("scope", "split", "rubric", "scorer", "candidate"):

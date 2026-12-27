@@ -1,0 +1,61 @@
+# Routing Decider Studio
+
+[Install](../README.md#install-routing-decider) · [Compatibility](HANDOFF.md) · [API](API.md)
+
+## Import and resume
+
+`routing-decider studio` opens a private loopback session. Use `--no-browser` to copy the printed URL locally, `--port` for a free port or `--workspace PATH` for a separate directory. With no port the OS selects one. For access errors choose a writable private folder. Ctrl+C stops the server. The local database at `$HOME/.routing-decider/projects.sqlite` is unencrypted. Keep the directory private. **Remove** deletes a project and its local revisions. Reports you saved elsewhere are separate. Direct transfers use `ROUTING_DECIDER_HOME` if set.
+
+Start with a [reviewed nomination](HANDOFF.md). An application owner may supply the same versioned document with source, timestamps, bindings, cases, grades and charge history. The optional `--source` flag accepts an approved read-only store base URL. **Read approved store** requests `GET /nomination` only when clicked. Keep `ROUTING_TOKEN` in the process environment. No external requests occur on normal launch.
+
+Inspect each group's rubric, evaluator, paired observations, coverage, corrections, score and P95. Missing pairs, a lower group score at unchanged acceptance, unsupported samples or failing critical checks withhold advice. Request corrected measurements upstream. Blocked and no-gain files are for diagnosis. Direct receipt requires qualification.
+
+## Calculate and review
+
+```mermaid
+flowchart TD
+ A["Read-only measured execution"] --> C{"Complete and current?"}
+ B["Owner costs, workload and dates"] --> C
+ C -->|No| D["Save draft and address gaps"]
+ D --> C
+ C -->|Yes| E["Compare distinct plans over remaining life"]
+ E --> F{"Lowest horizon cost"}
+ F -->|Current| G["Retain current"]
+ F -->|Fixed| H["Prefer fixed"]
+ F -->|Optimized Routing| I["Consider a controlled pilot"]
+```
+
+The checklist is shared by `readiness(packet, inputs)`, `assess_plan(packet, inputs)`, CLI and browser. Each item carries a unit, source, revision, reason and next action. Supply these owner inputs in Studio or a single flat object using `--inputs`.
+
+| Fields | Units and timing |
+| --- | --- |
+| `source`, `as_of` | Opaque source ID and YYYY-MM-DD for this set of assumptions |
+| `volume`, `months`, `start` | Accepted answers per month, remaining months and first active month, all positive integers |
+| `hours`, `rate` | Engineering hours and USD per hour |
+| `integration`, `migration`, `qualification`, `release` | Additional USD at month zero. Exclude engineering already entered. |
+| `evaluation`, `reevaluation`, `monitoring`, `maintenance`, `support`, `rework` | Additional USD per active month. Exclude measured retry, fallback and routing charges. |
+| `fixed_setup`, `fixed_monthly` | USD once and per active month for a distinct fixed comparator. Omit when already counted. |
+| `confirmed`, `current` | Confirm charges do not overlap and measurements, mix and prices are current. |
+
+**Reading the ledger.** Everyone continues to pay the incumbent execution cost before the start month. The cost over the supplied life is setup plus those prior months plus active months times execution and incremental upkeep. Shared unchanged costs cancel. Costs unrelated to this decision are excluded. Benchmark and grading spend are historical. No future evaluation charge is inferred from them.
+
+Rebuild charges from billed USD or measured tokens and USD per million using 60-digit decimal arithmetic. Keep per-call precision. Round accumulated plan balances to cents using ties-to-even. Monthly entries are differences between consecutive balances. Recovery and comparisons use these same balances. The nominal break-even volume is the unrounded equality threshold rounded up to a whole answer. On equal totals prefer current, then fixed. First recovery is the first nonnegative cumulative difference. Sustained recovery begins after the final negative month. A positive run rate beyond life is labelled conditional. The chart stops at the supplied horizon.
+
+`routing-investment/1` returns the preferred plan, next choice, difference, absolute costs, measured execution by category, monthly series and waterfall. **Pin** before changing an input and **Recompute** to compare. Use **Save as** for a partial draft. Reopen the project to restore saved versions. Review **Preview report** before saving `routing-review/1` JSON or offline HTML. Exports include financial inputs and opaque identifiers. Keep them private.
+
+## Verify a checkout
+
+Record `git rev-parse HEAD` for each checkout. Use the [pinned Optimizer](HANDOFF.md) and a clean Decider 0.2.0 revision. From the Decider checkout with Python 3.10+, setuptools 77.0.3+ and wheel, run
+
+```sh
+python -m unittest discover
+bash scripts/verify_install.sh
+bash scripts/verify_install.sh "$(cd ../routing-optimizer && pwd)"
+python -m venv /tmp/routing-pair
+/tmp/routing-pair/bin/python -m pip install . ../routing-optimizer
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/check_studio.py /tmp/routing-pair ../routing-optimizer
+```
+
+The Linux browser check drives clean installations at two viewport widths. The local application runs SQL and text classification on test inputs. The tests exercise handoff and financial reversals. Owner-specific production quality, billing and external integrations require independent validation.

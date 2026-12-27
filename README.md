@@ -8,18 +8,34 @@
 [![Core runtime dependencies 0](https://img.shields.io/badge/Core_dependencies-0-475569)](pyproject.toml)
 [![Visual guide](https://img.shields.io/badge/Visual_guide-Explore-5346a5)](docs/VISUALS.md)
 
-Compare the workflow you run today, a fixed model for each task and a design that changes models by request. Routing Decider screens them against your quality, latency and coverage requirements, then shows the cost per accepted answer and when the extra investment pays back.
+**Step 2 of Model Routing Toolkit.** Would a technically cheaper plan still save money after engineering, qualification, evaluation and support? Compare the current application, the best fixed assignment and Optimized Routing on the same accepted workload.
 
-[Quick start](#install-routing-decider) · [Your data](#assess-your-own-workflow) · [All guides](#guide-index) · [Diagrams](docs/VISUALS.md) · [Article](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it) · [Toolkit](https://chethan-space.vercel.app/projects/model-routing-toolkit)
+[Quick start](#quick-start) · [Studio guide](docs/WORKSPACE.md) · [Compatibility](docs/HANDOFF.md) · [All guides](#guide-index) · [Routing Decision Engine](https://chethan-space.vercel.app/frameworks/routing-decision-engine)
 
-![Annual example costs of $480 for the current model, $360 for fixed specialists and $350.40 for selective routing](docs/diagrams/baseline.svg)
+## Install Routing Decider
 
-**The comparison changes the decision.** In the [sample assessment](docs/ASSESSMENT.md), routing appears to save $129.60 a year. Assigning a fixed specialist to each task already saves $120. That leaves just **$9.60** to justify routing. An extra $10 of setup work puts fixed specialists ahead.
+Use Python 3.10 or newer and Git in a fresh virtual environment.
 
-> [!IMPORTANT]
-> This is a synthetic forecast. The package runs offline. Supply your deployments, bills or measured usage, service limits and labour rates. An unknown charge stays visible. A forecast alone cannot validate savings or approve a rollout.
+```sh
+python -m pip install git+https://github.com/chethanp11/routing-decider.git
+routing-decider studio
+```
 
-**Coming from the website?** [Reproduce the article’s $400 monthly saving](#reproduce-the-article-example) with `--scenario default`. The quick start below uses a smaller, two-stage workload to show how the baseline changes the decision.
+Studio runs on this machine. Follow the private link printed in the terminal if the browser does not open. Stop with Ctrl+C. No model catalogue, sample run, assumed rate or active routing policy ships with the package.
+
+## Quick start
+
+1. **Import a measured plan.** Open a nomination from Routing Optimizer or an equivalent owner recording in the same format. Check the revisions, assignments, spend, coverage and grades before saving.
+2. **Fill the gaps.** Enter volume, remaining life, timing and incremental costs. Save a partial assessment and resume later. A blank cost stays unknown. Enter zero only when confirmed.
+3. **Calculate investment benefit.** Read the preferred option and its advantage over the next best. Inspect the monthly ledger, pin the result and change a cost to see whether the decision holds.
+4. **Review before sharing.** Check the plan ID and assumptions in the report preview. Export locally as HTML or JSON. A pilot recommendation carries no deployment approval.
+
+| Outcome | What to do |
+| --- | --- |
+| Retain current | Keep the existing workflow and its model assignments. |
+| Prefer fixed | Review the lower total cost of a fixed assignment, including its own setup and upkeep. |
+| Consider a controlled pilot | Check the forecast in an owner-approved trial. |
+| Gather evidence | Complete missing financial inputs or return upstream for corrected measurements. |
 
 ## Which package should I use?
 
@@ -39,197 +55,36 @@ flowchart TD
   E -->|Yes| H["Consider a controlled pilot"]
 ```
 
-Use either package independently. [Run the two-package walkthrough](docs/HANDOFF.md#run-both-packages) to see how a one-point score loss changes a pilot recommendation to a hold. The search and the assessment price overlapping work. Never add their savings together.
+Use [file import or confirmed local transfer](docs/HANDOFF.md#run-both-packages). The same measured charges enter the forecast once. Neither package deploys a change.
 
-## Install Routing Decider
+## Assess your own workflow
 
-Use Python 3.10 or newer in a virtual environment. Install from the repository with Git and pip. The installed core uses the standard library.
-
-```sh
-python -m pip install git+https://github.com/chethanp11/routing-decider.git
-```
-
-## Quick start
-
-Run this synthetic example in an empty directory. The application chooses between `current`, `fixed` and `choice`. Read the comparison against `fixed` to see the incremental value of routing.
-
-```sh
-routing-decider --example-profile > sample.json
-routing-decider --profile sample.json --decision
-routing-decider --profile sample.json --decision --json --output decision.json
-```
-
-Read the same report in Python from the directory containing `sample.json`.
+For automation use `routing-decider --nomination plan.json --inputs costs.json --json`. Omit `--inputs` to inspect missing fields. For the older standalone profile format start with an empty template.
 
 ```python
-from routing_decider import decision_report
-result = decision_report("sample.json")
-assert result["comparator"] == "fixed"
-assert result["forecast_net_usd"] == 9.6
-assert result["first_payback"] == 10
-assert result["validated_savings_usd"] is None
+from routing_decider import assess, blank_profile
+
+empty = blank_profile()
+assert not empty["models"]
+assert assess(empty)["winner"] is None
 ```
-
-### Read the result
-
-| Report field | Sample | What to check |
-| --- | --- | --- |
-| `comparator` | `fixed` | Would a simpler eligible design deliver most of the saving? |
-| `forecast_net_usd` | `9.60` | What remains after setup, release checks and operating costs? |
-| `first_payback` | `10` | When does the cumulative difference first reach zero or better? |
-| `quality` | `forecast_only` | Have both designs answered the same held-out cases? |
-
-[Trace the monthly cash flows](docs/VISUALS.md#when-does-the-investment-pay-back) · [Read the JSON](docs/DECISION.md) · [Resolve missing inputs](docs/TROUBLESHOOTING.md)
 
 ## Guide index
 
 | I want to… | Start here |
 | --- | --- |
+| Open a measured plan | [Local workspace](docs/WORKSPACE.md) · [Evidence transfer](docs/HANDOFF.md) |
 | Follow one decision visually | [Charts and every diagram](docs/VISUALS.md) · [Architecture](docs/ARCHITECTURE.md) |
 | Supply my own evidence | [Assessment](docs/ASSESSMENT.md) · [Recorded attempts](docs/RECORDS.md) · [Profile example](examples/config/assessment.json) |
 | Check the business case | [Economics and sensitivity](docs/ECONOMICS.md) · [Decision report](docs/DECISION.md) |
 | Test an alternative | [Matched pilot](docs/PILOT.md) · [Request traces](docs/PORTFOLIO_WALKTHROUGH.md) · [Release effort](docs/EVALUATION.md) |
 | Integrate the package | [Python API](docs/API.md) · [Routing Optimizer handoff](docs/HANDOFF.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) |
-| Explore the reference router | [Configuration](docs/CONFIGURATION.md) · [Integration](docs/INTEGRATION.md) · [Routing rules](SELECTIVE_ROUTING.md) · [Local lab](lab/README.md) |
+| Study the historical router in the checkout only | [Configuration](docs/CONFIGURATION.md) · [Integration](docs/INTEGRATION.md) · [Routing rules](SELECTIVE_ROUTING.md) · [Local lab](lab/README.md) |
 | Maintain the project | [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT licence](LICENSE) |
-
-## Assess your own workflow
-
-[Profile guide and worked example](docs/ASSESSMENT.md) · [Decision diagram](docs/ARCHITECTURE.md) · [Python API](docs/API.md)
-
-Start in an empty directory. The blank file lists the sections to fill using your own evidence. The second command lists missing inputs until you supply them. The Python equivalent is `routing_decider.blank_profile()`.
-
-```sh
-routing-decider --blank-profile > profile.json
-routing-decider --profile profile.json --json > report.json
-```
-
-```python
-from routing_decider import assess
-
-result = assess("profile.json")
-print(result["incumbent"], result["best_fixed"], result["winner"])
-print(result["status"], result["missing"])
-```
-
-The assessment compares nominated designs at a flat monthly workload. It checks aggregate outcomes for each group. Matched final-answer testing is a separate step before claiming measured savings.
-
-## Use recorded test runs
-
-Your test harness can supply [local attempt records](docs/RECORDS.md). A per-call bill is enough when token counts are unavailable. The package calculates elapsed time from case timestamps and keeps incomplete charges visible. Use `routing-decider --records my-runs.json --json` or `assess_records("my-runs.json")` from `routing_decider`. These results describe the work observed. A monthly projection requires explicit weights, and a routing decision also needs the workload, service criteria and cost ledger in the [assessment profile](docs/ASSESSMENT.md).
-
-## Verify a proposed change
-
-Use these installed Python interfaces independently. Each walkthrough includes a synthetic example and a failure case.
-
-| What needs checking? | Start here | What to look for |
-| --- | --- | --- |
-| Did one call serve many requests? | [Batch and conditional records](docs/RECORDS.md#batch-and-conditional-evidence) | Allocate the bill once. Keep the original case count. |
-| Did the final answer get worse? | [Paired pilot](docs/PILOT.md#installed-final-answer-gate) | Freeze the rubric and compare blind grades against both baselines. |
-| Where did the extra cost arise? | [Trial inspection](docs/PORTFOLIO_WALKTHROUGH.md#inspect-an-installed-trial) | Separate reserve substitution from a charged failure, a repeat or a replan. |
-| What must we retest? | [Release impact](docs/EVALUATION.md#installed-incremental-release-checks) | Replace the existing allowance with changed qualification and release effort. |
-| When would the change pay back? | [Payment timing](docs/ECONOMICS.md#payment-timing) | Check timing separately from the total cost and accounting allocation. |
-
-See the [decision and evidence diagrams](docs/ARCHITECTURE.md). The package inspects submitted evidence offline. A trial never changes the running policy.
 
 ## Reproduce the article example
 
-The article uses a separate card portfolio with its own prices and workload. Its monthly totals differ from the quick start. The two scenario commands work after installation. The portfolio, local lab and coding exercises below require a checkout.
-
-These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.
-
-```sh
-routing-decider --scenario default
-routing-decider --scenario medium-half-price
-```
-
-```python
-from routing_decider import compare_strategies
-
-report = compare_strategies(demo=True)
-print(report["winner"], report["payback"])  # C, 12 months
-print(compare_strategies({"medium": 2.5, "mediumOutput": 10}, demo=True)["winner"])  # B
-```
-
-`routing-decider --scenario default --json` returns the full comparison. Read the eligibility reasons before interpreting savings. A result of `Hold` means none of the three strategies meets the requirements.
-
-## Would a price cut change the decision?
-
-In the sample card portfolio, using Small for routine drafts saves $1,200 a month in model calls. After repeat work, routing, maintenance and testing, $400 remains. Halve Medium’s prices and the same choice **costs $400 extra**. Follow the change from recommendation to request to release.
-
-## Run the portfolio in five minutes
-
-Use Python 3.10 or later. The Python examples need only the standard library. They run offline with synthetic data, deterministic adapters and illustrative prices. No credentials or model downloads.
-
-```sh
-git clone https://github.com/chethanp11/routing-decider.git
-cd routing-decider
-python3 -m examples.portfolio.run
-python3 -m examples.portfolio.run --scenario medium-half-price
-python3 -m examples.portfolio.run --scenario medium-half-price --apply
-```
-
-| Run | Recommendation | Active trial | Routine draft | Release impact |
-| --- | --- | --- | --- | --- |
-| Default | C | C | Small | No change |
-| Medium half-price | B | C | Small | Await approval |
-| Same prices with `--apply` | B | B | Medium | Retire Small, run nine checks |
-
-Each invocation starts fresh. `--apply` affects this simulation only. Save the map with `--save-policy trial.json` or export the full decision and trace with `--export report.json`. A trial never changes a deployed application.
-
-## Decide where choice adds value
-
-| Design | Planning | Drafting | Monthly cost | Assumed agreement |
-| --- | --- | --- | ---: | ---: |
-| A · Single model | Medium | Medium | $6,342 | 95% |
-| B · Fixed specialists | Capable | Medium | $8,542 | 99% |
-| C · Selective routing | Capable | Small for eligible summaries, Medium for breakdowns | $8,142 | 99% |
-
-A misses the 98% requirement. C recovers $4,800 of setup in 12 months against B. Two additional corrections per thousand at $2 each erase the monthly benefit. [Check the assumptions](docs/ECONOMICS.md) or [change the prices](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it#calculator).
-
-![Monthly savings after four incremental expenses](docs/diagrams/economics.svg)
-
-## Follow a request
-
-```sh
-python3 -m examples.portfolio.run --case hidden
-python3 -m examples.portfolio.run --case offline
-python3 -m examples.portfolio.run --case missing
-```
-
-A summary can correctly report a $20,000 increase and still miss a request for group contributions. A second plan calls the calculation tool. Medium explains +$25,000 and −$5,000. When Medium is offline an approved reserve can draft the answer. A missing group requires evidence, so the workflow holds the answer.
-
-[Walk through every case](docs/PORTFOLIO_WALKTHROUGH.md) · [Open the offline lab locally](lab/README.md)
-
-## How the assessment works
-
-![Compare strategies, apply a trial, execute the workflow, plan release tests and evaluate the decision](docs/diagrams/architecture.svg)
-
-| Question | Starting point |
-| --- | --- |
-| Does routing pay for this application? | [Economic assessment](routing_decider/economics.py) and [editable inputs](docs/CONFIGURATION.md) |
-| Would a pair improve coverage on one task? | [Task-level planner](routing_plan.py) and [assessment criteria](SELECTIVE_ROUTING.md) |
-| Which model may handle this request? | [Policy](routing_decider/policy.py), [selection and dispatch](routing_decider/router.py), [workflow](workflow.py) |
-| What changes at release? | [Evaluation scope](docs/EVALUATION.md) and [architecture](docs/ARCHITECTURE.md) |
-| How do I integrate it? | [Integration guide](docs/INTEGRATION.md) and [API reference](docs/API.md) |
-
-## What does each additional choice cost?
-
-![Four tasks support 4, 5 or 16 pairs across fixed, selective and unrestricted designs](docs/diagrams/comparison.svg)
-
-In the separate four-task example, 100 tests per pair means 400, 500 or 1,600 component checks. Four choices at each step give **up to 256 assignments** if every task runs once. Select workflow tests according to reachable paths and consequences. Count reserves separately.
-
-## Test your decision on the same requests
-
-```sh
-python3 -m examples.portfolio.pilot --export pilot.json
-```
-
-Inspect `lost_vs_fixed`, `gained_vs_fixed` and cost per accepted answer. A correct hold counts as a correct action and produces no delivered answer. The eight deliberately difficult cases demonstrate the method. The result is **Insufficient evidence** for deployment. [Design your own paired pilot](docs/PILOT.md).
-
-## Why compare against a simple baseline?
-
-[RouteLLM](https://arxiv.org/abs/2406.18665) reported gains on selected benchmarks. [LLMRouterBench](https://arxiv.org/abs/2601.07206) found that several routing approaches struggled to beat a simple baseline consistently. In this framework, inspect the individual cases that each approach misses. Then include human correction, repeat work and release costs before deciding. [See how the comparison works](docs/PILOT.md).
+The [visual guide](docs/VISUALS.md) and the videos use teaching data to illustrate the economics. They do not describe an installed preset. For the measured workflow use the [Studio guide](docs/WORKSPACE.md).
 
 ## Watch the decisions
 

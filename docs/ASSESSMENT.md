@@ -1,4 +1,4 @@
-# Would selective routing pay for itself?
+# Would optimized routing pay for itself?
 
 [Install](../README.md) · [Editable profile](../examples/config/assessment.json) · [Decision flow](ARCHITECTURE.md) · [Cost ledger](ECONOMICS.md) · [API](API.md)
 
@@ -8,15 +8,15 @@ If your evidence comes from a test harness, [reconcile local records](RECORDS.md
 
 ## Reproduce a decision
 
-From an installed package, use a fresh directory. The first command writes a **synthetic** worked example. It contains no provider quotes.
+For a new decision use [Studio](WORKSPACE.md). This checkout exercise shows the historical arithmetic only.
 
 ```sh
-routing-decider --example-profile > profile.json
+cp examples/config/assessment.json profile.json
 routing-decider --profile profile.json
 routing-decider --profile profile.json --json > report.json
 ```
 
-The sample handles 800 routine and 200 complex requests per month. Every design meets the same quality limits and accepts all 1,000 answers. The selective design changes the reader for routine work.
+The sample handles 800 routine and 200 complex requests per month. Every design meets the same quality limits and accepts all 1,000 answers. The optimized design changes the reader for routine work.
 
 | Design | Monthly model spend | Other monthly work | Setup and releases | 12-month outlay | Per accepted answer |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -38,7 +38,7 @@ pair = next(p for p in report["comparisons"]
 assert (pair["forecast_net_usd"], pair["payback_months"]) == (9.6, 10)
 
 profile["roles"]["engineer"] = 40
-assert assess(profile)["winner"] == "fixed"  # routing costs $0.40 more
+assert assess(profile)["winner"] is None  # marked teaching input
 
 del profile["roles"]["engineer"]
 partial = assess(profile)
@@ -53,7 +53,7 @@ assert partial["winner"] is None
 
 Start with `{"schema":"routing-decider/1"}` for a list of missing sections. An assessment never merges your file with the example. For your own data, generate `routing-decider --blank-profile > my-inputs.json` or use `from routing_decider import blank_profile` and call `blank_profile()`. Empty maps await your identifiers. The blank file carries no economic or service defaults.
 
-The example declares both `synthetic` and `example_origin`. Changing one number leaves a synthetic forecast. Removing the synthetic flag or setting it to false alone withholds the decision. If converting a generated example, review and replace or confirm **all** inherited inputs including zeroes, retain the origin, then explicitly set `"synthetic": false` and `"confirmed_example_inputs": true`. The package tracks declared origin, without guessing from numeric equality. It cannot verify the truth of a declaration or recover metadata stripped from a file. Use opaque local IDs. The JSON report includes the supplied inputs, so keep out prompts, customer details, secrets and raw logs.
+Marked teaching inputs remain diagnostic even after confirmation. Start a new profile for owner evidence. No software can authenticate a file whose provenance has been stripped.
 
 | Section | What to supply |
 | --- | --- |

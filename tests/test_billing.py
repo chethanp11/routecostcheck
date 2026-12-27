@@ -1,3 +1,4 @@
+from tests.profile_input import sample
 import json
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from tests.test_profile import cli
 
 class Billing(unittest.TestCase):
     def setUp(self):
-        self.profile = json.loads(Path("examples/config/assessment.json").read_text())
+        self.profile = sample()
         self.profile["roles"]["engineer"] = 40
         self.group = self.profile["designs"]["choice"]["groups"]["routine"]
         self.call = self.group["primary"]["read"]

@@ -35,7 +35,7 @@ class GuideTests(unittest.TestCase):
     def test_quick_start_and_recovery_chart(self):
         with tempfile.TemporaryDirectory() as directory:
             sample = Path(directory) / "sample.json"
-            raw = subprocess.check_output([sys.executable, "-m", "routing_decider", "--example-profile"], cwd=ROOT)
+            raw = Path("examples/config/assessment.json").read_bytes()
             sample.write_bytes(raw)
             for guide in ("README.md", "docs/VISUALS.md"):
                 text = (ROOT / guide).read_text(encoding="utf8")

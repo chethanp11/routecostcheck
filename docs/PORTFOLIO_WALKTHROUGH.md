@@ -1,5 +1,7 @@
 # Trace one portfolio request
 
+> The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
+
 [Run the example](../README.md) · [Inspect the interactive trace](https://chethan-space.vercel.app/projects/model-routing-toolkit#runtime) · [Watch the missed detail at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s)
 
 The [synthetic extract](../examples/portfolio/data.json) contains two quarter-end arrears rates and two quarters of losses. A falling arrears rate and rising loss amount describe different measures. Neither establishes a cause.
@@ -43,7 +45,7 @@ The planner receives the required evidence type and an optional deliberately mis
 
 ```python
 import json
-from routing_decider.policy import CONFIG as config
+from teaching.policy import CONFIG as config
 from routing_decider import select_trial, trace_trial
 
 p = json.loads(config.joinpath("assessment.json").read_text())

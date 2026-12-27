@@ -1,5 +1,7 @@
 # Would you keep the route?
 
+> The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
+
 [Main article](https://chethan-space.vercel.app/insights/when-is-a-second-model-worth-it#simulator) · [Implementation](../evaluation.py) · [Measurement guide](EVALUATION.md)
 
 Start with the best eligible fixed assignment. In the example this is B. Compare C on the same cases. Set the critical checks, minimum agreement, acceptable latency, evaluation period and financial threshold before looking at the results.
@@ -26,7 +28,7 @@ For each case, mark whether B or C delivered a verified answer. Their union is a
 | `hindsight_deliveries` | At least one compared policy answered correctly |
 | `misses` | IDs a policy missed that another policy answered |
 | `lost_vs_fixed` | Investigate regressions before counting the saving |
-| `gained_vs_fixed` | Inspect where selective routing added coverage |
+| `gained_vs_fixed` | Inspect where optimized routing added coverage |
 
 **Try a counterexample.** Copy the dataset and add `"down":{"draft":["Small"]}` to S3 in place of its current outage list. Both policies can now use Medium. The observed coverage gain disappears. Use `--dataset DIRECTORY` for the copied `data.json`, `evaluation_cases.json` and `expected_evidence.json`. Keep the same IDs in both case and evidence files.
 
@@ -47,11 +49,12 @@ The eight-case checkout exercise is illustrative. For the installed API, freeze 
 
 ```python
 import json
-from routing_decider.policy import CONFIG as config
+from teaching.policy import CONFIG as config
 from routing_decider import freeze_pilot, evaluate_pilot
 
 plan = json.loads(config.joinpath("pilot_plan.json").read_text())
-profile = json.loads(config.joinpath("assessment.json").read_text())
+from tests.profile_input import sample  # checkout regression only
+profile = sample()
 frozen = freeze_pilot(profile, plan)
 grades = [dict(case=c, arm=a, grade="pass", critical=False, corrections=0,
                score=89 if a == "Z" else 90, elapsed_ms=100)

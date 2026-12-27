@@ -5,7 +5,7 @@ import unittest
 from routing_decider import (evidence_pin, prepare_handoff, receive_candidate, export_ledger,
                             freeze_pilot, assess)
 from tests.test_paired import case_plan
-from tests.test_finance import sample
+from tests.profile_input import sample
 
 
 def exchange():
@@ -90,7 +90,7 @@ class Exchange(unittest.TestCase):
 
     @unittest.skipUnless(find_spec("routing_optimizer"),"Optional companion")
     def test_real_companion(self):
-        from examples.assessment_cycle import run
+        from tests.legacy_cycle import run
         cycle = run()
         self.assertEqual(cycle["best_fixed"], "fixed")
         self.assertEqual(cycle["mapping"], {"routine": ["ash", "ash"], "complex": ["oak", "ash"]})

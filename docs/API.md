@@ -6,13 +6,15 @@ Use [the integration guide](INTEGRATION.md) for complete examples and [the archi
 
 ## Decision APIs
 
+For `routing-nomination/1` use `from routing_decider import readiness, assess_plan`. Call `readiness(packet, inputs)` for the checklist and `assess_plan(packet, inputs)` for the decision. Omit inputs on the latter to inspect gaps. The [Studio guide](WORKSPACE.md) lists all units and results. The APIs below support legacy profiles.
+
 Import from `routing_decider`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.
 
 | Call | Result |
 | --- | --- |
 | `hurdle(months=..., monthly_requests=..., transition_usd=..., monthly_upkeep_usd=..., release_usd=..., required_gain_usd=...)` | Minimum savings per eligible request, or add `improvement_usd` for required demand |
 | `sensitivity(profile, baseline, candidate, scenarios)` | Monthly flows and single or combined scenarios for a named eligible pair |
-| `decision_report(profile, options=..., expected_pin=...)` | Pinned decision. Both optional keywords may be omitted. For the article use `decision_report(scenario="default")`. |
+| `decision_report(profile, options=..., expected_pin=...)` | Pinned decision. Both optional keywords may be omitted. |
 | `render_decision(report)` | Human-readable summary of the same record |
 | `prepare_handoff`, `receive_candidate`, `export_ledger` and `evidence_pin` | [Optional interoperability](HANDOFF.md) without importing the companion |
 
@@ -24,13 +26,7 @@ The equivalent command is `routing-decider --profile FILE --json`. A minimal
 `assess({"schema":"routing-decider/1"})` returns the required input list. This path never
 loads the demo catalogue, router defaults or scenario files. Unsupported fields fail validation.
 
-For the article use `routing-decider --scenario default` or `compare_strategies(demo=True)`.
-Without an assessment, `compare_strategies()` returns an incomplete record. The bare CLI exits 2 with usage, or with an incomplete record on stdout for `--json`. No example is read. Use `--scenario default --json` to opt into the article.
-Routing Optimizer's current pinned rehearsal uses an older wheel. Before updating its pin, change the smoke check to `run("routing-decider", "--scenario", "default")`. The pricing bridge works independently of the command.
-Migrate flat overrides to `compare_strategies(overrides, demo=True)` for the example only.
-An alternative article directory also requires `demo=True` in Python. The CLI's
-`--config` requires `--scenario`, selects a demo directory and cannot be combined with `--profile`.
-The checkout-only `economics` shim is for the portfolio examples.
+Without inputs the CLI exits 2 with guidance. Start with `routing-decider studio` or `--blank-profile`. Presets, example generators, model selection and adapter dispatch have been removed. Use your existing application for execution and import its measured records. Previously generated profiles with teaching markers remain diagnostic.
 
 ## Recorded test runs
 
@@ -49,9 +45,11 @@ All functions below are exported by `routing_decider`. They use local dictionari
 
 ## Legacy reference interfaces
 
+Everything through the limitations section describes checkout-only teaching code.
+
 Only the assessment and recorded evidence interfaces consume user workflows. The reference router below illustrates policy defaults for headroom, uncertainty and complexity. These defaults have no influence on assessment eligibility. Use the profile's own calls, latency, limits and outcomes. The standalone price helpers accept total input including cache. Positive cached quantities now require an explicit rate, even if that rate equals the ordinary one. Four-argument pricing describes entirely uncached input.
 
-Bundled `routing_decider.economics.settings` and named `routing_decider.policy.load_policy` calls require `demo=True`. Unqualified imports from the checkout in the examples below are teaching shims.
+Checkout-only `teaching.economics.settings` and named `teaching.policy.load_policy` calls require `demo=True`. Unqualified imports from the checkout in the examples below are teaching shims.
 
 ## Portfolio API
 
@@ -92,6 +90,8 @@ Supply the current and previous fallback maps to count reserve pairs in componen
 The first two functions live in `routing_plan.py`. The validator and runtime API live in `router.py`. [Planning examples and assumptions](../SELECTIVE_ROUTING.md#integration).
 
 ## Public API Overview
+
+The router below is historical checkout material. It is excluded from both distributions.
 
 | Symbol | Purpose |
 | --- | --- |
@@ -163,7 +163,7 @@ Complexity is **always explicit and caller-supplied** unless you pass a `classif
 
 The entire complexity map is validated before request processing, including unused tiers. Keys must be nonempty strings (not whitespace-only), and each tier must be a dict containing only `min_quality` and/or `required_capabilities`. Unknown keys (including typos) are rejected. Non-`None` `min_quality` values must be finite numbers in `[0, 1]` (not booleans); non-`None` `required_capabilities` must be lists/tuples of nonempty, non-whitespace strings. Both fields may be omitted or `None`; empty capability sequences are valid. Malformed configuration returns `no_match` with `input_errors`, without invoking an adapter or mutating caller inputs.
 
-## Selective routing diagnostics
+## Optimized Routing diagnostics
 
 The `decision_summary(decision)` helper accepts a `route_request` result and returns the selected ID, eligible candidates, per-model exclusion codes, reason, fallback flag and standby ID. It omits the model catalogue. A held request returns a null model.
 
@@ -262,9 +262,9 @@ primary sequences by group are `selective`. A reserve does not itself add routin
 
 Inspect `incumbent` and `best_fixed` separately. The second identifies the cheapest
 eligible, comparable single or fixed option among the supplied designs. No
-combinatorial search runs. You may omit selective designs. Ties prefer fewer
+combinatorial search runs. You may omit optimized designs. Ties prefer fewer
 paths, fewer models, the incumbent and finally the stable design key. When
-only selective designs qualify, `coverage_only` withholds a financial winner.
+only optimized designs qualify, `coverage_only` withholds a financial winner.
 
 ---
 

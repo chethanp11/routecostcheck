@@ -1,3 +1,4 @@
+from tests.profile_input import sample
 import json
 import unittest
 from copy import deepcopy
@@ -63,7 +64,7 @@ class Impact(unittest.TestCase):
         self.assertEqual(compare(p,q)["retest"], [("check","M")])
 
     def test_replace_only_once_and_missing_rate(self):
-        p = json.loads(Path("examples/config/assessment.json").read_text())
+        p = sample()
         previous = policy(read=["oak"],write=["ash"])
         proposed = policy(read=["oak","ash"],write=["ash"])
         r = compare(previous,proposed)

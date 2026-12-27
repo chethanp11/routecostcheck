@@ -67,7 +67,7 @@ def load(profile):
     if "confirmed_example_inputs" in profile:
         if ("example_origin" not in profile or type(profile["confirmed_example_inputs"]) is not bool
                 or (profile["confirmed_example_inputs"] and profile.get("synthetic") is not False)):
-            raise ValueError("Confirm example inputs explicitly and set synthetic to false")
+            raise ValueError("Retire the example. Supply a new owner profile.")
     json.dumps(profile, allow_nan=False)
     return deepcopy(profile)
 

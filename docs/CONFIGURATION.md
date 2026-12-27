@@ -1,5 +1,7 @@
 # Configure a trial
 
+> The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
+
 [Integration](INTEGRATION.md) · [Examples](../examples/config) · [API](API.md)
 
 ## Installed assessments

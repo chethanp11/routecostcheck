@@ -8,7 +8,8 @@ import routing_optimizer as paths
 
 
 def nominate():
-    profile = json.loads((Path(__file__).parent / "config/assessment.json").read_text())
+    from tests.profile_input import sample
+    profile = sample()
     # Keep the worked candidate and its prices out of the initial comparison.
     candidate = profile["designs"].pop("choice")
     baseline = costs.assess(profile)

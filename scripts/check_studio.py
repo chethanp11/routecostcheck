@@ -1,0 +1,199 @@
+"""Exercise two installed packages with a fresh local application run and Chromium.
+Use the interpreter running Playwright plus a clean paired venv as argument.
+"""
+
+from pathlib import Path
+import os, sys, tempfile, subprocess, time, json, signal
+from playwright.sync_api import sync_playwright, expect
+
+env = Path(sys.argv[1]).resolve()
+companion = Path(sys.argv[2]).resolve()
+
+
+def command(args, work, extra=None):
+    return subprocess.Popen(
+        [str(env / "bin" / args[0]), *args[1:]],
+        cwd=work,
+        env={**os.environ, **(extra or {})},
+        stdout=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+
+
+with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
+    work = Path(name)
+    browser = pw.chromium.launch(
+        executable_path=os.getenv("CHROME"), args=["--disable-gpu"]
+    )
+    helper = work / "capture"
+    helper.write_text('#!/bin/sh\numask 077\nprintf "%s" "$1" > receiver\n')
+    helper.chmod(0o700)
+    for width in [360, 1280]:
+        capture = work / "receiver"
+        capture.unlink(missing_ok=True)
+        app = command(
+            [
+                "python",
+                "-c",
+                "from owner_app import run;import json;print(json.dumps(run()))",
+            ],
+            work,
+            {"PYTHONPATH": str(companion / "tests")},
+        )
+        recording = app.communicate(timeout=10)[0]
+        assert app.returncode == 0
+        root = str(work / str(width))
+        optimizer = command(
+            ["routing-optimizer", "studio", "--no-browser", "--workspace", root + "-o"],
+            work,
+            {"BROWSER": str(helper) + " %s", "ROUTING_DECIDER_HOME": root},
+        )
+        processes = [optimizer]
+        errors = []
+
+        def tab(url):
+            p = browser.new_page(
+                viewport={"width": width, "height": 850}, accept_downloads=True
+            )
+            p.set_default_timeout(5000)
+            p.on("pageerror", lambda e: errors.append(str(e)))
+            p.on("dialog", lambda d: d.accept())
+            p.goto(url)
+            return p
+
+        try:
+            page = tab(optimizer.stdout.readline().split()[-1])
+            page.fill("#title", "observations")
+            page.set_input_files(
+                "#file",
+                dict(
+                    name="measurements.json",
+                    mimeType="application/json",
+                    buffer=recording.encode(),
+                ),
+            )
+            page.click("#import")
+            with page.expect_download() as event:
+                page.click("#export")
+            path = event.value.path()
+            packet = json.loads(path.read_bytes())
+            page.click("#send")
+            for i in range(100):
+                if capture.exists() and capture.stat().st_size:
+                    break
+                time.sleep(0.05)
+            assert capture.exists(), page.inner_text("#notice")
+            q = tab(capture.read_text())
+            expect(q.locator("h2").first).to_have_text("Review before saving")
+            q.click("#accept")
+            expect(page.locator("#receipt")).to_have_text("received")
+            expect(q.locator("#calculate")).to_be_disabled()
+            for k, v in dict(
+                source="finance-v1",
+                as_of="2026-12-27",
+                volume=100000,
+                months=24,
+                start=1,
+                hours=80,
+                integration=0,
+                migration=0,
+                qualification=0,
+                release=0,
+                evaluation=0,
+                reevaluation=0,
+                maintenance=0,
+                monitoring=0,
+                rework=0,
+                support=800,
+            ).items():
+                q.fill("#f-" + k, str(v))
+            q.check("#f-confirmed")
+            q.check("#f-current")
+            q.press("#again", "Enter")
+            expect(q.locator("#dash")).to_contain_text("gather evidence")
+            q.fill("#f-rate", "60")
+            expect(q.locator("#calculate")).to_be_enabled()
+            q.click("#pin")
+            expect(q.locator("#dash")).to_contain_text("$4,800")
+            q.fill("#f-rate", "150")
+            q.click("#again")
+            expect(q.locator("#dash")).to_contain_text("$-2,400")
+            q.click("#restore")
+            expect(q.locator("#f-rate")).to_have_value("60")
+            q.click("#report")
+            q.click("#close")
+            q.click("#report")
+            with q.expect_download() as event:
+                q.click("#json")
+            result = json.loads(event.value.path().read_bytes())["result"]
+            assert result["units"] == {
+                name: data["usd_per_accepted"]
+                for name, data in packet["result"]["validation"].items()
+            }
+            assert result["experiment"] == packet["result"]["experiment"]
+            assert result["preferred"] == packet["result"]["candidate"]
+            assert (
+                result["plan_id"] == packet["id"]
+                and result["comparisons"]["current"]["net"] == 4800
+            )
+            with q.expect_download() as event:
+                q.click("#html")
+            saved = work / event.value.suggested_filename
+            event.value.save_as(saved)
+            offline = tab(saved.as_uri())
+            expect(offline.locator("h1")).to_contain_text("controlled pilot")
+            assert "holdout0" not in offline.content()
+            offline.close()
+            assert not q.evaluate("document.documentElement.scrollWidth>innerWidth")
+            q.close()
+            app = command(
+                ["routing-decider", "studio", "--no-browser", "--workspace", root], work
+            )
+            processes.append(app)
+            q = tab(app.stdout.readline().split()[-1])
+            q.set_input_files(
+                "#file",
+                dict(
+                    name="valid.json",
+                    mimeType="application/json",
+                    buffer=path.read_bytes(),
+                ),
+            )
+            q.click("#preview")
+            q.click("#cancel")
+            q.set_input_files(
+                "#file",
+                dict(
+                    name="valid.json",
+                    mimeType="application/json",
+                    buffer=path.read_bytes(),
+                ),
+            )
+            q.click("#preview")
+            q.click("#accept")
+            expect(q.locator("#f-rate")).to_have_value("60")
+            with q.expect_download() as saved_again:
+                q.click("#report")
+                q.click("#json")
+            after = json.loads(saved_again.value.path().read_bytes())
+            assert after["quality"] == packet["result"]["validation"]
+            assert after["result"] == result
+            q.click("#back")
+            expect(q.locator("button[id^=open]")).to_have_count(1)
+            q.click("#open0")
+            q.click("#proof summary")
+            q.click("#inspect")
+            expect(q.locator("#attempts")).to_contain_text("planner")
+            assert not errors, errors
+            print(
+                "Verified local transfer, file, restart, pin, report and ledger at",
+                width,
+            )
+            q.close()
+            page.close()
+        finally:
+            for app in processes:
+                os.killpg(app.pid, signal.SIGTERM)
+                app.wait(timeout=5)
+    browser.close()

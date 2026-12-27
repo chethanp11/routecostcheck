@@ -1,4 +1,5 @@
 from copy import deepcopy
+from tests.profile_input import sample
 import json
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from routing_decider import evaluate_pilot, freeze_pilot
 
 
 def case_plan():
-    p = json.loads(Path("examples/config/assessment.json").read_text())
+    p = sample()
     rules = dict(min_cases=2, uncertainty="census", score_limit=80, max_p95_ms=150,
                  min_acceptance=.5, min_coverage=.5, max_corrections_per_1000=100)
     plan = dict(scope="report-v1", split="holdout", selection=["training"],

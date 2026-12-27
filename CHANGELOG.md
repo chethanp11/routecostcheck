@@ -1,5 +1,9 @@
 # Change log
 
+## 0.2.0
+
+Start `routing-decider studio` or use `--nomination FILE`. See [the installation matrix](docs/HANDOFF.md). The wheel no longer contains scenario presets, example generators, policy dispatch or model selection. Replace `--scenario`, `--example-profile`, `--example-records` and `demo=True` with owner evidence or `--blank-profile`. Replace `routing_decider.router` and `routing_decider.policy` imports with the application's own execution layer. Use `assess_plan` for the economic decision only. Historical release notes below describe earlier versions.
+
 ## Unreleased · Package rename
 
 Install `routing-decider` from this repository in a fresh environment. Use `routing-decider` in the terminal and `routing_decider` for Python imports. Update saved schema identifiers and regenerate paired evidence before comparing results. The [Toolkit](https://chethan-space.vercel.app/projects/model-routing-toolkit) provides matching example inputs.

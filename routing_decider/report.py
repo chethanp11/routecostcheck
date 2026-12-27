@@ -1,7 +1,6 @@
 """One reproducible decision record and its text rendering."""
 from .assessment import assess
 from .trial import trace_trial
-from .economics import compare_strategies, SCENARIOS
 from .finance import sensitivity, hurdle
 from .pilot import evaluate_pilot, freeze_pilot, pin
 from .profile import fields, label
@@ -35,32 +34,14 @@ def _brief(r, pilot):
     return brief, evaluate_pilot(frozen,observed)
 
 
-def _demo(scenario):
-    if scenario not in SCENARIOS:
-        raise ValueError("Unknown article scenario")
-    r = compare_strategies(SCENARIOS[scenario], demo=True)
-    rows = {k:dict(kind=kind, eligible=row["eligible"], reasons=row["reasons"],
-                   investment_usd=row["setup"],operating_usd=row["first"]["monthly"],
-                   total_usd=row["total"],usd_per_accepted=row["perAccepted"])
-            for (k,row),kind in zip(r["rows"].items(),("single","fixed","selective"))}
-    return dict(synthetic=True, scenario=scenario, winner=r["winner"], reason=r["reason"],
-                comparator="B", candidate="C", best_fixed=r["best_fixed"],
-                status="article_demo", quality="illustrative", rows=rows, missing=[],
-                forecast_net_usd=r["net"], first_payback=r["payback"],
-                reversal="Eligible B/C operating threshold" if r["threshold"] is not None else None,
-                threshold=r["threshold"], recovery=r["comparison"]["recovery"],
-                scenario_inputs=r["settings"], experiment={}, pilot=None)
-
-
 def decision_report(profile=None, *, scenario=None, options=None, expected_pin=None):
     """Create a fresh report, optionally requiring an earlier input pin."""
     if scenario is not None:
-        if profile is not None or options is not None:
-            raise ValueError("Choose a profile or explicit article scenario")
-        result = _demo(scenario)
-        fingerprint = pin(result["scenario_inputs"])
+        raise ValueError("Article presets retired. Supply an assessment profile.")
     else:
         r = assess(profile)
+        if r["synthetic"]:
+            raise ValueError("Teaching evidence cannot support a decision. Start with an owner profile.")
         opts = {} if options is None else options
         fields(opts, optional=("candidate","scenarios","pilot","hurdle_inputs","trial"))
         fingerprint = pin(dict(profile=r["inputs"],options=opts))

@@ -1,0 +1,390 @@
+"""A frozen technical result and an incremental, time-bounded investment ledger."""
+
+from datetime import date
+from decimal import Decimal as D, ROUND_CEILING, ROUND_HALF_EVEN, localcontext
+from .nomination import validate, fields, number, require, key, digest
+
+ONCE = ("integration", "migration", "qualification", "release")
+MONTHLY = (
+    "evaluation",
+    "reevaluation",
+    "monitoring",
+    "maintenance",
+    "support",
+    "rework",
+)
+LABELS = {
+    "source": "Cost source ID",
+    "as_of": "Cost date",
+    "volume": "Accepted answers / month",
+    "months": "Remaining life (months)",
+    "start": "First month of benefit",
+    "hours": "Engineering hours",
+    "rate": "USD / engineering hour",
+    **{k: k.title() + " · USD once" for k in ONCE},
+    **{k: k.title() + " · USD / month" for k in MONTHLY},
+    "fixed_setup": "Fixed alternative · USD once",
+    "fixed_monthly": "Fixed alternative · USD / month",
+    "confirmed": "Only incremental costs, no overlap",
+    "current": "Evidence, prices, mix and requirements are current",
+}
+FLAGS = ("confirmed", "current")
+
+
+def needed(p):
+    r = p["result"]
+    extra = r["fixed"] not in (
+        None,
+        r["candidate"],
+        p["evidence"]["scope"]["incumbent"],
+    )
+    return {k: v for k, v in LABELS.items() if extra or not k.startswith("fixed_")}
+
+
+def readiness(packet, inputs):
+    p = validate(packet)
+    return check(p, inputs)
+
+
+def check(p, x):
+    labels = needed(p)
+    fields(x, [], labels)
+    r = p["result"]
+    status = r["status"]
+    rev = digest(x)
+    rows = [
+        dict(
+            field="nomination",
+            unit=r["unit"],
+            source=p["id"],
+            revision=r["scope"],
+            status="imported" if status == "qualified" else "failed",
+            reason=" · ".join(r["reasons"]),
+            action=(
+                "Review evidence"
+                if status == "qualified"
+                else "Return to Routing Optimizer"
+            ),
+        )
+    ]
+    scope = p["evidence"]["scope"]
+    for name, unit in (
+        ("assignments", "Deployment revisions"),
+        ("quality", "Matched final answers"),
+        ("execution", r["unit"]),
+    ):
+        issues = []
+        for plan, v in r["validation"].items():
+            if name == "execution" and v["usd_per_accepted"] is None:
+                issues.append(plan + " · missing cost or denominator")
+            if name == "quality":
+                issues.extend(
+                    plan + " · " + e for e in v["errors"] if "charge" not in e
+                )
+        if name == "quality":
+            issues.extend(e for e in r["reasons"] if "final quality" in e)
+        if name == "assignments" and (
+            not r["candidate"] or not r["fixed"] or not scope["no_routing"]
+        ):
+            issues.append("Missing comparator or candidate")
+        rows.append(
+            dict(
+                field=name,
+                unit=unit,
+                source=scope["source"],
+                revision=scope["evidence"],
+                status=(
+                    "failed"
+                    if issues
+                    else "imported" if name == "assignments" else "measured"
+                ),
+                reason=" · ".join(issues),
+                action="Return to Routing Optimizer" if issues else "Review evidence",
+            )
+        )
+    for k, label in LABELS.items():
+        if k not in labels:
+            rows.append(
+                dict(
+                    field=k,
+                    unit=label,
+                    status="inapplicable",
+                    reason="",
+                    source=p["id"],
+                    revision=r["scope"],
+                    action="Same assignment counted once",
+                )
+            )
+            continue
+        val = x.get(k)
+        reason = ""
+        state = "supplied"
+        if val is None or val == "":
+            state = "missing"
+            reason = "Confirm explicitly, including any zero"
+        elif k in FLAGS:
+            require(type(val) == bool, "Use a checkbox")
+            if not val:
+                state = "stale" if k == "current" else "missing"
+                reason = (
+                    "Refresh the benchmark" if k == "current" else "Reconcile costs"
+                )
+        elif k == "source":
+            key(val)
+        elif k == "as_of":
+            require(
+                isinstance(val, str)
+                and len(val) == 10
+                and date.fromisoformat(val).isoformat() == val,
+                "Use YYYY-MM-DD",
+            )
+        else:
+            number(val)
+            if k in ("months", "start", "volume"):
+                require(
+                    type(val) == int and 0 < val and (k == "volume" or val <= 1200),
+                    "Use whole positive counts, up to 1200 months",
+                )
+            if val == 0:
+                state = "explicit zero"
+        rows.append(
+            dict(
+                field=k,
+                unit=label,
+                status=state,
+                reason=reason,
+                source=x.get("source"),
+                revision=rev,
+                action=(
+                    "Return to Routing Optimizer"
+                    if state == "stale"
+                    else "Complete " + label if reason else "Review"
+                ),
+            )
+        )
+    if x.get("start") and x.get("months"):
+        require(
+            x["start"] <= x["months"], "First benefit must fall within remaining life"
+        )
+    return rows
+
+
+def _num(x):
+    if isinstance(x, dict):
+        return {k: _num(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_num(v) for v in x]
+    return float(x) if isinstance(x, D) else x
+
+
+def assess_plan(packet, inputs=None):
+    p = validate(packet)
+    return calculate(p, {} if inputs is None else inputs)
+
+
+def cents(x):
+    return x.quantize(D("0.01"), rounding=ROUND_HALF_EVEN)
+
+
+def unit_costs(p):
+    """Reprice validated holdout receipts from decimal inputs, never the binary summary."""
+    s = p["evidence"]["scope"]
+    denom = {}
+    charges = {}
+    for row in p["evidence"]["holdout"]:
+        name = row["plan"]
+        group = s["cases"]["holdout"][row["case"]]
+        n = p["result"]["validation"][name]["groups"][group]["n"]
+        weight = D(str(s["groups"][group])) / n
+        denom[name] = denom.get(name, D(0)) + weight * int(row["accepted"])
+        parts = charges.setdefault(name, {})
+        for a in row["attempts"]:
+            if "usd" in a:
+                cost = D(str(a["usd"]))
+            else:
+                cost = (
+                    sum(
+                        a[k + "_tokens"] * D(str(a[k + "_per_million"]))
+                        for k in ("input", "output")
+                    )
+                    / 1000000
+                )
+            kind = a["kind"]
+            parts[kind] = parts.get(kind, D(0)) + cost * weight
+    return {
+        name: {k: v / denom[name] for k, v in parts.items()}
+        for name, parts in charges.items()
+    }
+
+
+def calculate(p, x):
+    with localcontext() as ctx:
+        ctx.prec = 60
+        return _calculate(p, x)
+
+
+def _calculate(p, x):
+    s = p["evidence"]["scope"]
+    r = p["result"]
+    c = r["candidate"]
+    checks = check(p, x)
+    out = dict(
+        schema="routing-investment/1",
+        plan_id=p["id"],
+        revision=digest(x),
+        technical=r["status"],
+        candidate=c,
+        incumbent=s["incumbent"],
+        fixed=r["fixed"],
+        checks=checks,
+        assumptions=x.copy(),
+        experiment=r["experiment"],
+        comparisons={},
+        status="gather evidence",
+        next="Complete missing costs and confirm the basis.",
+        forecast=True,
+    )
+    if r["status"] != "qualified" or x.get("current") is False:
+        out.update(next="Return to Routing Optimizer for matched application evidence.")
+        if r["status"] == "no_gain":
+            out.update(next="Diagnostic only. No measured execution advantage.")
+        return out
+    if any(i["reason"] for i in checks):
+        return out
+    d = {k: D(str(v)) for k, v in x.items() if type(v) in (float, int)}
+    setup = dict(engineering=d["hours"] * d["rate"], **{k: d[k] for k in ONCE})
+    recurring = {k: d[k] for k in MONTHLY}
+    investment = sum(setup.values())
+    monthly = sum(recurring.values())
+    v = d["volume"]
+    life, start = x["months"], x["start"]
+    periods = life - start + 1
+    parts = unit_costs(p)
+    units = {k: sum(row.values()) for k, row in parts.items()}
+    inc = s["incumbent"]
+    options = list(dict.fromkeys([inc, r["fixed"], c]))
+    once = {inc: D(0), c: investment}
+    ongoing = {inc: D(0), c: monthly}
+    if len(options) == 3:
+        once[r["fixed"]] = d["fixed_setup"]
+        ongoing[r["fixed"]] = d["fixed_monthly"]
+
+    # All options continue the incumbent during the rollout delay.
+    def balance(k, t):
+        prior = min(t, start - 1)
+        return cents(
+            once[k] + units[inc] * v * prior + (units[k] * v + ongoing[k]) * (t - prior)
+        )
+
+    totals = {k: balance(k, life) for k in options}
+    ordered = sorted(options, key=totals.get)
+    winner, second = ordered[:2]
+    advantage = totals[second] - totals[winner]
+    out.update(
+        setup=setup,
+        recurring=recurring,
+        investment=investment,
+        monthly=monthly,
+        units=units,
+        execution=parts,
+        costs=totals,
+        preferred=winner,
+        runner_up=second,
+        advantage=advantage,
+        savings={k: value - totals[winner] for k, value in totals.items()},
+        prior_execution=cents(units[inc] * v * (start - 1)),
+        active_months=periods,
+        exclusions=[
+            "Benchmark and grading spend",
+            "Shared unchanged costs",
+            "Unapproved months",
+        ],
+        reason=(
+            "Lower total cost over the supplied life"
+            if advantage
+            else "Equal total cost. Prefer the simpler eligible option."
+        ),
+    )
+    for b in options:
+        if b == c:
+            continue
+        delta = investment - once[b]
+        gap = units[b] - units[c]
+        gross = gap * v
+        net = gross - monthly + ongoing[b]
+        curve = []
+        last_a = last_z = D(0)
+        for t in range(life + 1):
+            a, z = balance(b, t), balance(c, t)
+            curve.append(
+                dict(
+                    month=t, baseline=a - last_a, proposed=z - last_z, cumulative=a - z
+                )
+            )
+            last_a, last_z = a, z
+        first = next((i["month"] for i in curve if i["cumulative"] >= 0), None)
+        sustained = next(
+            (i["month"] + 1 for i in reversed(curve) if i["cumulative"] < 0), 0
+        )
+        if sustained > life:
+            sustained = None
+        recovery = (
+            "within life"
+            if sustained is not None
+            else (
+                "outside life at unchanged rates"
+                if net > 0
+                else "no sustained recovery"
+            )
+        )
+        threshold = (
+            max(
+                0,
+                int(
+                    (
+                        (delta + (monthly - ongoing[b]) * periods) / (gap * periods)
+                    ).to_integral_value(rounding=ROUND_CEILING)
+                ),
+            )
+            if gap > 0
+            else None
+        )
+        lines = {
+            "Execution difference": gross * periods,
+            "Avoided alternative setup": once[b],
+            "Avoided alternative upkeep": ongoing[b] * periods,
+            **{k: -a for k, a in setup.items()},
+            **{k: -a * periods for k, a in recurring.items()},
+        }
+        diff = a - z - sum(lines.values())
+        if diff:
+            lines["Aggregate rounding"] = diff
+        out["comparisons"][b] = dict(
+            baseline_setup=once[b],
+            baseline_monthly=ongoing[b],
+            gross=gross,
+            waterfall=lines,
+            monthly_net=net,
+            net=a - z,
+            first=first,
+            sustained=sustained,
+            recovery=recovery,
+            break_even_volume=threshold,
+            series=curve,
+        )
+    if winner == inc:
+        out.update(
+            status="retain current",
+            next="Keep the current application. Revisit if costs or workload change.",
+        )
+    elif winner == r["fixed"]:
+        out.update(
+            status="prefer fixed",
+            next="Review the fixed assignment with the application owner before any change.",
+        )
+    else:
+        out.update(
+            status="consider a controlled pilot",
+            next="Verify realised costs and quality in an owner-approved pilot. No deployment approval.",
+        )
+    return _num(out)

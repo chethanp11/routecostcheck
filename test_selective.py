@@ -5,7 +5,7 @@ from itertools import combinations, permutations
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from routing_decider import router
+from teaching import router
 from demo import build
 from demo.build import CATALOG, FIXED, IDS, request
 from routing_plan import evaluation_plan, recommend_route
@@ -21,7 +21,7 @@ class TestTaskRoutes(TestCase):
         fixed = router.route_request(CATALOG, medium, {"task_routes": FIXED})
         self.assertEqual(fixed["selected"]["model_id"], D)
         self.assertEqual(fixed["request_summary"]["route_mode"], "fixed")
-        with patch("routing_decider.router._evaluate_model", wraps=router._evaluate_model) as evaluate:
+        with patch("teaching.router._evaluate_model", wraps=router._evaluate_model) as evaluate:
             cheap = router.route_request(CATALOG, medium, OPTIONS)
             self.assertEqual(evaluate.call_count, 2)
         self.assertEqual(cheap["selected"]["model_id"], C)

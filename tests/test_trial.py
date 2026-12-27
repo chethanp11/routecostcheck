@@ -1,3 +1,4 @@
+from tests.profile_input import sample
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -8,7 +9,7 @@ from routing_decider import assess, select_trial, trace_trial
 
 class Trial(unittest.TestCase):
     def setUp(self):
-        self.p = json.loads(Path("examples/config/assessment.json").read_text())
+        self.p = sample()
         self.events = json.loads(Path("examples/config/traces.json").read_text())
         self.p["designs"]["choice"]["groups"]["complex"]["reserves"] = {"write":"oak"}
         self.direct, self.miss = self.events["cases"]

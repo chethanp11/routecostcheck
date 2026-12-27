@@ -106,10 +106,10 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
     if type(demo) is not bool:
         raise ValueError("Choose demo=True only for the article")
     if not demo and root == CONFIG and (overrides is None or overrides == {}):
-        from .assessment import assess
+        from routing_decider.assessment import assess
         return assess({"schema": "routing-decider/1"})
     if isinstance(overrides, dict) and "schema" in overrides and not demo and root == CONFIG:
-        from .assessment import assess
+        from routing_decider.assessment import assess
         return assess(overrides)
     if (overrides is not None or root != CONFIG) and demo is not True:
         raise ValueError("Use assess(profile) or select the article with demo=True")
@@ -161,7 +161,7 @@ def compare_strategies(overrides=None, root=CONFIG, *, demo=False):
     reasons = [f"{key} excluded" for key in "BC" if not rows[key]["eligible"]]
     if baseline == "A":
         reasons.append("A is the preferred non-routing alternative")
-    from .finance import crossings
+    from routing_decider.finance import crossings
     diagnostics["recovery"] = crossings([round(v, 8) for v in curve])
     comparison = dict(recovery=None if reasons else diagnostics["recovery"], baseline="B", alternative="C", scope="article_forecast_usd",
                       eligible=not reasons, status="diagnostic_only" if reasons else "forecast",

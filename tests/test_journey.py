@@ -28,7 +28,7 @@ class Journey(unittest.TestCase):
                                           attempts=attempts,start_ms=0,end_ms=85,
                                           monthly_requests=p["groups"][name]["requests"]))
         with (patch("socket.socket",side_effect=AssertionError),
-              patch("routing_decider.economics.settings",side_effect=AssertionError)):
+              patch("teaching.economics.settings",side_effect=AssertionError)):
             evidence = assess_records(records)
             for row in evidence["groups"]:
                 group = p["designs"]["choice"]["groups"][row["group"]]
@@ -89,6 +89,7 @@ class Journey(unittest.TestCase):
     def test_guide(self):
         with TemporaryDirectory() as d:
             path=Path(d,"profile.json")
-            path.write_text(run("--example-profile").stdout)
+            from tests.profile_input import sample
+            path.write_text(json.dumps(sample()))
             code=Path("docs/DECISION.md").read_text().split("```python\n")[1].split("```")[0]
             exec(compile(code.replace('"profile.json"',repr(str(path))),"DECISION.md","exec"),{"print":lambda *_:None})

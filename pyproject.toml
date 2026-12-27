@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "routing-decider"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compare the cost, eligibility and payback of model routing strategies offline"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -24,8 +24,7 @@ Homepage = "https://chethan-space.vercel.app/projects/model-routing-toolkit"
 routing-decider = "routing_decider.__main__:main"
 
 [tool.setuptools]
-packages = ["routing_decider", "routing_decider.config"]
-package-dir = { "routing_decider.config" = "examples/config" }
+packages = ["routing_decider", "routing_decider.web"]
 
 [tool.setuptools.package-data]
-"routing_decider.config" = ["*.json"]
+routing_decider = ["web/*"]

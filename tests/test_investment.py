@@ -1,6 +1,6 @@
 import unittest
 from routing_decider import assess
-from tests.test_finance import sample
+from tests.profile_input import sample
 
 
 class Investment(unittest.TestCase):

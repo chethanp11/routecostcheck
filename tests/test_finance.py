@@ -1,11 +1,11 @@
 import json
 from pathlib import Path
 import unittest
-from routing_decider import compare_strategies, hurdle, sensitivity
+from routing_decider import hurdle, sensitivity
+from teaching.economics import compare_strategies
 
 
-def sample():
-    return json.loads(Path("examples/config/assessment.json").read_text())
+from tests.profile_input import sample
 
 
 class Finance(unittest.TestCase):

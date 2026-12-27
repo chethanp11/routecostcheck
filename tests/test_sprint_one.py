@@ -1,4 +1,5 @@
 """Run the same decision through installed-style JSON and Python boundaries."""
+from tests.profile_input import sample
 import json
 import unittest
 import subprocess
@@ -52,10 +53,10 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(cli(p),r)
 
     def test_installed_example_and_reversal(self):
-        p = json.loads(Path("examples/config/assessment.json").read_text())
+        p = sample()
         report = cli(p)
         self.assertEqual(report, assess(p))
-        self.assertTrue(report["synthetic"])
+        self.assertFalse(report["synthetic"])
         self.assertEqual(report["best_fixed"],"fixed")
         self.assertEqual(report["winner"],"choice")
         comparison = next(c for c in report["comparisons"]
@@ -74,7 +75,7 @@ class EndToEnd(unittest.TestCase):
     def test_published_profile_walkthrough(self):
         guide = Path("docs/ASSESSMENT.md").read_text(encoding="utf8")
         snippet = guide.split("```python\n")[1].split("```")[0]
-        profile = subprocess.check_output([sys.executable, "-m", "routing_decider", "--example-profile"])
+        profile = Path("examples/config/assessment.json").read_bytes()
         with tempfile.TemporaryDirectory() as work:
             Path(work, "profile.json").write_bytes(profile)
             # The guide should also run from a checkout without an editable install.

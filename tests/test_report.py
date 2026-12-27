@@ -5,16 +5,16 @@ import unittest
 
 from routing_decider import decision_report, render_decision, evidence_pin
 from tests.test_entrypoints import run
-from tests.test_finance import sample
+from tests.profile_input import sample
 from tests.test_handoff import exchange
 
 
 class Reports(unittest.TestCase):
     def test_article_cli(self):
         for scenario, winner in [("default","C"),("analyst","A"),("medium-half-price","B")]:
-            result = decision_report(scenario=scenario)
-            self.assertEqual(result["winner"],winner)
-            self.assertEqual(json.loads(run("--decision","--scenario",scenario,"--json").stdout),result)
+            with self.assertRaises(ValueError):
+                decision_report(scenario=scenario)
+            self.assertEqual(run("--decision","--scenario",scenario,"--json").returncode,2)
 
     def test_pinned_cli_and_exclusive_file(self):
         p = sample()

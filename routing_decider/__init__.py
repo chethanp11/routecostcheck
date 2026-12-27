@@ -1,4 +1,5 @@
-"""Offline comparison of nominated strategies and the separate article illustration."""
+"""Offline comparison of nominated strategies with supplied costs."""
+
 from .assessment import assess
 from .report import decision_report, render_decision
 from .handoff import prepare_handoff, receive_candidate, export_ledger
@@ -9,6 +10,40 @@ from .records import assess_records
 from .release import release_impact, replace_allowance
 from .trial import select_trial, trace_trial
 from .pilot import freeze_pilot, evaluate_pilot
-from .economics import compare_strategies
 
-__all__ = ["decision_report","render_decision", "prepare_handoff","receive_candidate","export_ledger","evidence_pin", "hurdle", "sensitivity", "release_impact", "replace_allowance", "select_trial", "trace_trial", "freeze_pilot", "evaluate_pilot", "assess_records", "blank_profile", "assess", "compare_strategies"]
+
+def compare_strategies(overrides=None, *, demo=False):
+    if demo is not False or (
+        overrides and (not isinstance(overrides, dict) or "schema" not in overrides)
+    ):
+        raise ValueError("Use assess(profile). Article presets retired.")
+    return assess(
+        {"schema": "routing-decider/1"}
+        if overrides is None or overrides == {}
+        else overrides
+    )
+
+
+__all__ = [
+    "decision_report",
+    "render_decision",
+    "prepare_handoff",
+    "receive_candidate",
+    "export_ledger",
+    "evidence_pin",
+    "hurdle",
+    "sensitivity",
+    "release_impact",
+    "replace_allowance",
+    "select_trial",
+    "trace_trial",
+    "freeze_pilot",
+    "evaluate_pilot",
+    "assess_records",
+    "blank_profile",
+    "assess",
+    "compare_strategies",
+]
+from .investment import assess_plan, readiness
+
+__all__ += ["assess_plan", "readiness"]

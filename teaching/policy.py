@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 from .router import route_request, validate_task_routes, validate_task_fallbacks
 
-# The wheel includes the checkout's example JSON under this namespace.
+# Checkout-only inputs.
 CONFIG = Path(__file__).resolve().parent / "config"
 if not CONFIG.is_dir():
     CONFIG = CONFIG.parent.parent / "examples" / "config"

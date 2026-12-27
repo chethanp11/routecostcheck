@@ -17,7 +17,7 @@ class Records(unittest.TestCase):
         self.rates = self.data["models"]["elm"]["tariff"]["rates"]
 
     def test_installed_example(self):
-        self.assertEqual(json.loads(run("--example-records").stdout), self.data)
+        self.assertEqual(run("--example-records").returncode, 2)
         del self.data["synthetic"]
         self.assertTrue(assess_records(self.data)["synthetic"])
         cli = run("--records", str(self.path), "--json")

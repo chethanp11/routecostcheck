@@ -13,6 +13,8 @@ def _requests(r, key):
 def prepare_handoff(profile, scope, revision, hurdle_inputs, *, search=None):
     """Map an ordered model sequence to the companion's selection input."""
     report = assess(profile)
+    if report["synthetic"]:
+        raise ValueError("Teaching evidence cannot support a decision. Start with an owner profile.")
     p = report["inputs"]
     if not report["rows"] or not report["best_fixed"]:
         raise ValueError("Supply a complete baseline before search")
@@ -75,6 +77,8 @@ def receive_candidate(profile, packet, mapping, frozen, observations, *, evidenc
     """Return the nominated assessment and a separate blind comparison, never a saving."""
     spec = packet["spec"]
     report = assess(profile)
+    if report["synthetic"]:
+        raise ValueError("Teaching evidence cannot support a decision. Start with an owner profile.")
     plan = frozen["spec"]["plan"]
     candidate = plan["candidate"]
     p = report["inputs"]
@@ -105,6 +109,8 @@ def receive_candidate(profile, packet, mapping, frozen, observations, *, evidenc
 def export_ledger(profile, design, *, excluded):
     """Create the restricted three-role reconciliation accepted by bridge.reconcile."""
     r = assess(profile)
+    if r["synthetic"]:
+        raise ValueError("Teaching evidence cannot support a decision. Start with an owner profile.")
     p = r["inputs"]
     groups = p["groups"]
     if (p["stages"] != ["plan","draft","check"] or set(groups) != {"summary","breakdown"}

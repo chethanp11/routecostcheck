@@ -1,5 +1,7 @@
 # Evaluating the cost of routing
 
+> The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
+
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 ## Before approving a route
@@ -75,7 +77,7 @@ Single-call estimated cost is only a narrow routing signal. To evaluate whether 
 
 ## How should I test a fallback?
 
-The tables above exclude reserves. Adding E as a coding fallback takes the selective design to six pairs, three possible assignments and 600 initial runs. Pass the reserve map to `evaluation_plan`. Check that an eligible primary always wins, an eligible fallback receives exactly one call when needed, and a request that exhausts both paths reaches review without blocking the next job.
+The tables above exclude reserves. Adding E as a coding fallback takes the optimized design to six pairs, three possible assignments and 600 initial runs. Pass the reserve map to `evaluation_plan`. Check that an eligible primary always wins, an eligible fallback receives exactly one call when needed, and a request that exhausts both paths reaches review without blocking the next job.
 
 Track the share of requests that check a fallback, select it and reach review. Include its billed usage, latency, testing and review effort in the comparison. Record retries separately. Fallback selection happens before any provider call.
 
@@ -130,11 +132,12 @@ Compare cost per accepted answer and check payback in the [offline portfolio lab
 Use [versioned inputs](../examples/config/release_plan.json) with explicit check counts and fees. The synthetic example adds a second reader. The release costs $52.50 per event instead of the original $0.50 allowance, so the fixed design wins.
 
 ```python
-from routing_decider.policy import CONFIG as config
+from teaching.policy import CONFIG as config
 import json
 from routing_decider import release_impact, replace_allowance, assess
 
-profile = json.loads(config.joinpath("assessment.json").read_text())
+from tests.profile_input import sample  # checkout regression only
+profile = sample()
 change = json.loads(config.joinpath("release_plan.json").read_text())
 initial = release_impact(None, change["previous"], change["checks"])
 # This example declares that the old assignments were qualified.

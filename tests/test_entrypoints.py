@@ -14,7 +14,7 @@ def run(*args):
 
 class Entrypoints(unittest.TestCase):
     def test_no_implicit_example(self):
-        with patch("routing_decider.economics.settings", side_effect=AssertionError):
+        with patch("teaching.economics.settings", side_effect=AssertionError):
             for r in (compare_strategies(), compare_strategies(None, demo=False),
                       compare_strategies({})):
                 self.assertEqual(r["status"], "incomplete")
@@ -39,6 +39,6 @@ class Entrypoints(unittest.TestCase):
 
     def test_explicit_demo(self):
         article = run("--scenario", "default", "--json")
-        self.assertEqual(article.returncode, 0)
-        self.assertEqual(json.loads(article.stdout), compare_strategies(demo=True))
-        self.assertEqual(json.loads(article.stdout)["payback"], 12)
+        self.assertEqual(article.returncode, 2)
+        with self.assertRaises(ValueError):
+            compare_strategies(demo=True)
