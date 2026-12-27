@@ -43,10 +43,9 @@ The planner receives the required evidence type and an optional deliberately mis
 
 ```python
 import json
-from importlib.resources import files
+from routecostcheck.policy import CONFIG as config
 from routecostcheck import select_trial, trace_trial
 
-config = files("routecostcheck.config")
 p = json.loads(config.joinpath("assessment.json").read_text())
 runs = json.loads(config.joinpath("traces.json").read_text())
 trial = select_trial(p, "choice", evidence_revision="r3", max_repeats=1)

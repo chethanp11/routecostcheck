@@ -50,6 +50,20 @@ The assessment compares nominated designs at a flat monthly workload. It checks 
 
 Your test harness can supply [local attempt records](docs/RECORDS.md). A per-call bill is enough when token counts are unavailable. The package calculates elapsed time from case timestamps and keeps incomplete charges visible. Use `routecostcheck --records my-runs.json --json` or `assess_records("my-runs.json")` from `routecostcheck`. These results describe the work observed. A monthly projection requires explicit weights, and a routing decision also needs the workload, service criteria and cost ledger in the [assessment profile](docs/ASSESSMENT.md).
 
+## Verify a proposed change
+
+Use these installed Python interfaces independently. Each walkthrough includes a synthetic example and a failure case.
+
+| What needs checking? | Start here | What to look for |
+| --- | --- | --- |
+| Did one call serve many requests? | [Batch and conditional records](docs/RECORDS.md#batch-and-conditional-evidence) | Allocate the bill once. Keep the original case count. |
+| Did the final answer get worse? | [Paired pilot](docs/PILOT.md#installed-final-answer-gate) | Freeze the rubric and compare blind grades against both baselines. |
+| Where did the extra cost arise? | [Trial inspection](docs/PORTFOLIO_WALKTHROUGH.md#inspect-an-installed-trial) | Separate reserve substitution from a charged failure, a repeat or a replan. |
+| What must we retest? | [Release impact](docs/EVALUATION.md#installed-incremental-release-checks) | Replace the existing allowance with changed qualification and release effort. |
+| When would the change pay back? | [Payment timing](docs/ECONOMICS.md#payment-timing) | Check timing separately from the total cost and accounting allocation. |
+
+See the [decision and evidence diagrams](docs/ARCHITECTURE.md). The package inspects submitted evidence offline. A trial never changes the running policy.
+
 ## Reproduce the article example
 
 These commands use the teaching catalogue. With no inputs the CLI prints usage and exits with code 2. Use `demo=True` for Python overrides of the example.

@@ -91,3 +91,16 @@ The cheaper total loses on unit cost and service. See `ranking_conflicts`,
 the group metrics and comparison reasons. No forecast saving qualifies when
 acceptance, coverage, correctness, agreement or score declines in any group,
 or the critical error rate increases. Paired validation remains separate.
+
+## Payment timing
+
+Use `forecast.release_timing` set to `"upfront"` only if the business treats the full release commitment as due initially. Alternatively put `timing` on an individual per-release charge. An explicit line choice takes precedence over the global convention. Choose `"upfront"` or supply events with source `user` or `observed`.
+
+```json
+{"id":"checks","basis":"per_release","usd":0.5,"count":12,
+ "timing":{"source":"user","events":[{"month":12,"count":12}]}}
+```
+
+Aggregate same-month events before submitting. Months must be unique and fall between 1 and the supplied horizon. Positive integer counts must sum to the line count. Timing distributes the existing fee and never adds a second charge. Common charges declared in `shared` cancel. Equal amounts on separate lines alone do not establish equal payment dates.
+
+In the editable example, $30 of setup and $6 of release fees compete with $3.80 monthly savings. All fees in month 1 give month 10 recovery. Paying in month 12 gives month 8. The annual net is $9.60 either way. Remove both timing declarations and the comparison returns null payback with a missing timing reason. Changing `allocation` alone cannot set the dates. This is the first recovery under a flat forecast. Later reversals and sustained recovery are tracked in [#11](https://github.com/chethanp11/routecostcheck/issues/11).

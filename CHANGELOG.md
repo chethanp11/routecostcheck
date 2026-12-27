@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Reconcile recorded batches by explicit case shares and justify conditional stage skips.
+- Freeze a blind pilot and compare the candidate against the incumbent and best comparable fixed design. Inspect a pinned trial without deploying it.
+- Price affected release checks and replace existing allowances. For per-release charges, supply [payment dates or explicit upfront timing](docs/ECONOMICS.md#payment-timing) to retain timing-dependent payback. Missing timing leaves the horizon total intact.
+
 - Start with `--blank-profile` or `blank_profile()`. Generated examples retain their origin. See the [conversion requirements](docs/ASSESSMENT.md).
 - Reconcile [observed attempts](docs/RECORDS.md) with `assess_records` or `--records`. No provider access is required.
 - Positive calls with zero counters require billing evidence. Pricing helpers require an explicit cache rate for cache hits. [Reference settings](docs/API.md) and bundled policy loads require `demo=True` in the installed package.

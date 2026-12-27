@@ -130,11 +130,10 @@ Compare cost per accepted answer and check payback in the [offline portfolio lab
 Use [versioned inputs](../examples/config/release_plan.json) with explicit check counts and fees. The synthetic example adds a second reader. The release costs $52.50 per event instead of the original $0.50 allowance, so the fixed design wins.
 
 ```python
-from importlib.resources import files
+from routecostcheck.policy import CONFIG as config
 import json
 from routecostcheck import release_impact, replace_allowance, assess
 
-config = files("routecostcheck.config")
 profile = json.loads(config.joinpath("assessment.json").read_text())
 change = json.loads(config.joinpath("release_plan.json").read_text())
 initial = release_impact(None, change["previous"], change["checks"])

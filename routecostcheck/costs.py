@@ -5,8 +5,31 @@ CATEGORIES = ("development", "integration", "migration", "labelling", "evaluatio
               "review", "correction", "monitoring", "support", "qualification", "release", "routing")
 
 
-def _charge(item, path, evidence, roles, seen):
-    fields(item, ["id", "basis"], ["usd", "hours", "minutes", "role", "count"])
+def _payments(timing, count, amount, months):
+    if timing is None:
+        return None, None
+    if timing == "upfront":
+        return "upfront", [{"month": 0, "amount_usd": amount}]
+    fields(timing, ("source", "events"))
+    if timing["source"] not in ("user", "observed") or not isinstance(timing["events"], list):
+        raise ValueError("Supply user or observed payment events")
+    events, total = {}, 0
+    for event in timing["events"]:
+        fields(event, ("month", "count"))
+        month = int(number(event["month"], count=True))
+        n = int(number(event["count"], count=True))
+        if not n or month < 1 or (months is not None and month > months) or month in events:
+            raise ValueError("Supply distinct payment months in the forecast horizon")
+        events[month] = n
+        total += n
+    if count is not None and total != count:
+        raise ValueError("Payment counts must reconcile with the release count")
+    return timing["source"], [dict(month=m, count=n, amount_usd=None if amount is None
+                                   else amount*n/total) for m,n in sorted(events.items())]
+
+
+def _charge(item, path, evidence, roles, seen, months, convention):
+    fields(item, ["id", "basis"], ["usd", "hours", "minutes", "role", "count", "timing"])
     key, basis = label(item["id"]), item["basis"]
     if key in seen:
         raise ValueError("Duplicate cost ID within one strategy")
@@ -30,11 +53,16 @@ def _charge(item, path, evidence, roles, seen):
         amount = amount*count if None not in (amount, count) else None
     elif "count" in item:
         raise ValueError("An aggregate charge cannot also have a count")
-    return dict(id=key, basis=basis, period="once" if basis in ("once","per_release") else "monthly",
+    source, events = None, None
+    if basis == "per_release":
+        source, events = _payments(item.get("timing", convention), count, amount, months)
+    elif "timing" in item:
+        raise ValueError("Payment events require per_release")
+    return dict(id=key, basis=basis, timing_source=source, payments=events, period="once" if basis in ("once","per_release") else "monthly",
                 amount_usd=amount)
 
 
-def _lines(data, key, evidence):
+def _lines(data, key, evidence, months, convention):
     shared, own = data.get("shared", {}), data["designs"][key].get("costs", {})
     fields(shared, optional=CATEGORIES)
     fields(own, optional=CATEGORIES)
@@ -56,7 +84,7 @@ def _lines(data, key, evidence):
             if not items:
                 raise ValueError("Use zero for a confirmed absence of cost")
             for i, item in enumerate(items):
-                entry = _charge(item, f"{path}.{i}", evidence, data.get("roles", {}), seen)
+                entry = _charge(item, f"{path}.{i}", evidence, data.get("roles", {}), seen, months, convention)
                 if entry["amount_usd"] is None:
                     gaps.append(category)
                 lines.append(dict(entry, category=category, shared=category in shared))
@@ -65,7 +93,10 @@ def _lines(data, key, evidence):
 
 def price(data, report, evidence):
     forecast = data.get("forecast", {})
-    fields(forecast, optional=["months", "allocation", "basis"])
+    fields(forecast, optional=["months", "allocation", "basis", "release_timing"])
+    convention = forecast.get("release_timing")
+    if convention not in (None, "upfront"):
+        raise ValueError("Confirm upfront timing or supply individual schedules")
     months = evidence.read("forecast.months", forecast.get("months"), count=True, policy=True)
     if months == 0:
         raise ValueError("Positive horizon required")
@@ -88,7 +119,7 @@ def price(data, report, evidence):
         amount = experiment.get(field)
         report["experiment"][field] = None if amount is None else number(amount)
     for key, row in report["rows"].items():
-        lines, gaps = _lines(data, key, evidence)
+        lines, gaps = _lines(data, key, evidence, months, convention)
         def subtotal(period):
             return complete_sum(x["amount_usd"] for x in lines if x["period"] == period)
         initial, monthly = subtotal("once"), subtotal("monthly")

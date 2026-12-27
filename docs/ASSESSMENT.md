@@ -69,7 +69,7 @@ Each design group needs a `primary` entry for every stage, a `reserves` map and 
 - Supply `usd` per call if a bill is available. No token estimate is required.
 - Otherwise give mean per-call `usage` for uncached `input`, `output`, `cache_read` and `cache_write`. Enter zero for unused categories. Attach a `tariff` to the model with a matching `revision`, `version`, inclusive `from` and `until` dates covering `as_of`, `per` of 1, 1000 or 1000000 and separate USD `rates` for the used categories. Multiply each quantity by its rate, divide by the billing unit, sum and multiply by calls.
 
-Each extra also names its `stage` and `kind`. A `reserve` replaces a primary dispatch and must match the reserve map. A `repeat` adds a billed attempt on the primary. Neither increases demand. For each required stage, primary plus replacement calls must cover delivered answers and cannot exceed incoming requests. Batched calls and conditional stages need [additional evidence](https://github.com/chethanp11/routecostcheck/issues/16).
+Each extra also names its `stage` and `kind`. A `reserve` replaces a primary dispatch and must match the reserve map. A `repeat` adds a billed attempt on the primary. Neither increases demand. For each required stage, primary plus replacement calls must cover delivered answers and cannot exceed incoming requests. For batch and conditional evidence, use the [records importer](RECORDS.md). Keep the aggregate profile restricted to fully reconciled ordinary stages.
 
 ### Include the work people do
 
@@ -95,7 +95,7 @@ The `routecostcheck-report/1` JSON retains `inputs`, field `sources`, `missing` 
 
 Inspect `rows` for cost lines, group metrics and rejection reasons. Divide each design's horizon spend by **its own** total accepted answers. A zero or unknown denominator gives no unit price. Review `ranking_conflicts` when spend and unit cost point in different directions. A lower price cannot justify worse quality or reduced service in a group.
 
-Use `comparisons` for each named pair. Rejected pairs retain arithmetic under `diagnostics`. For an eligible pair, `forecast_net_usd` is baseline outlay less alternative outlay. Payback rounds the additional upfront and release commitment divided by monthly savings up to the next whole month, when both are positive and recovery fits the horizon. This flat forecast does not establish matched-case savings. `validated_savings_usd` remains null. [Plan a paired pilot](PILOT.md) before acting.
+Use `comparisons` for each named pair. Rejected pairs retain arithmetic under `diagnostics`. For an eligible pair, `forecast_net_usd` is baseline outlay less alternative outlay. Payback uses the first end-of-month recovery against the [supplied payment schedule](ECONOMICS.md). The example explicitly accepts upfront release costs. Unknown payment dates can leave the annual comparison intact while withholding payback. This flat forecast does not establish matched-case savings. `validated_savings_usd` remains null. [Plan a paired pilot](PILOT.md) before acting.
 
 ### Zero counters and free calls
 

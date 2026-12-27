@@ -14,12 +14,42 @@ def _classify(data, key):
     return dict(kind=kind, assignments=paths, paths=len(unique), models=len(models))
 
 
-def _comparison(rows, base, other):
+def _recovery(a, b, months):
+    """First end-of-month recovery on the supplied flat workload and payment dates."""
+    monthly = a["operating_usd"] - b["operating_usd"]
+    if monthly <= 0 or b["investment_usd"] <= a["investment_usd"]:
+        return None, "no_positive_investment_or_operating_gain"
+    due, missing = {0: 0}, []
+    for side, sign, row in (("baseline", -1, a), ("alternative", 1, b)):
+        for line in row["cost_lines"]:
+            if line["shared"] or line["period"] != "once" or not line["amount_usd"]:
+                continue
+            if line["basis"] == "once":
+                due[0] += sign * line["amount_usd"]
+            elif line["payments"] is None:
+                missing.append(side+"."+line["id"])
+            else:
+                for event in line["payments"]:
+                    m = event["month"]
+                    due[m] = due.get(m, 0) + sign * event["amount_usd"]
+    if missing:
+        return None, "missing_payment_timing " + ", ".join(missing)
+    # Search constant-spend intervals instead of iterating over an unbounded horizon.
+    spent = 0
+    dates = sorted(due) + [int(months)+1]
+    for m, following in zip(dates, dates[1:]):
+        spent += due[m]
+        first = max(1, m, ceil(spent/monthly))
+        if first < following:
+            return first, "first_recovery"
+    return None, "outside_horizon"
+
+
+def _comparison(rows, base, other, months):
     a, b = rows[base], rows[other]
     reasons = [key+" excluded" for key in (base, other) if not rows[key]["eligible"]]
     reasons.extend(regressions(a, b))
-    investment = b["investment_usd"]-a["investment_usd"]
-    monthly = a["operating_usd"]-b["operating_usd"]
+    payback, timing = (None, "ineligible") if reasons else _recovery(a, b, months)
     net = a["total_usd"]-b["total_usd"]
     units = [a["usd_per_accepted"], b["usd_per_accepted"]]
     conflict = None if None in units else (units[0]-units[1])*net < 0
@@ -27,8 +57,7 @@ def _comparison(rows, base, other):
                 eligible=not reasons, status="diagnostic_only" if reasons else "forecast",
                 reasons=reasons, diagnostics=dict(outlay_difference_usd=net),
                 forecast_net_usd=None if reasons else net, validated_savings_usd=None,
-                payback_months=ceil(investment/monthly) if not reasons and
-                investment > 0 and monthly > 0 and net >= 0 else None)
+                payback_months=payback, payback_reason=timing)
 
 
 def decide(data, report, evidence):
@@ -70,7 +99,7 @@ def decide(data, report, evidence):
     fixed = [k for k in eligible if rows[k]["kind"] != "selective"]
     best = min(fixed, key=rank, default=None)
     report["best_fixed"] = best
-    report["comparisons"] = [_comparison(rows, base, key)
+    report["comparisons"] = [_comparison(rows, base, key, report["months"])
                              for base in dict.fromkeys((incumbent, best)) if base is not None
                              for key in sorted(rows) if base != key]
     if not eligible:

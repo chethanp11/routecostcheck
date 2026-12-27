@@ -70,7 +70,8 @@ def main(argv=None):
                           "reasons", row["reasons"])
                 for pair in result["comparisons"]:
                     print(pair["alternative"], "vs", pair["baseline"], pair["status"],
-                          "net USD", pair["forecast_net_usd"], pair["reasons"])
+                          "net USD", pair["forecast_net_usd"], pair["reasons"],
+                          "payback months", pair["payback_months"], pair["payback_reason"])
                 print("Incumbent:", result["incumbent"], "Best non-routing:", result["best_fixed"])
                 print(result["reason"])
                 print("Missing:", ", ".join(result["missing"]) or "none")

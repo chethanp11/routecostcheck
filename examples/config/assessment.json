@@ -272,6 +272,7 @@
   "forecast": {
     "months": 12,
     "allocation": "straight_line",
+    "release_timing": "upfront",
     "basis": "flat"
   },
   "roles": {

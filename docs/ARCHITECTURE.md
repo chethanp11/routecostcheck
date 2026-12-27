@@ -45,6 +45,41 @@ flowchart TD
   J -->|No| L["Withhold monthly projection"]
 ```
 
+## Compare outcomes before using the forecast
+
+```mermaid
+flowchart TD
+  P["Freeze scope, cases and scoring rules"] --> M{"Same held-out cases?"}
+  M -->|No| U["Missing evidence"]
+  M -->|Yes| C["Compare each cohort with both references"]
+  C --> F{"Critical failure or regression?"}
+  F -->|Yes| B["Block the claim"]
+  F -->|No| S{"Sufficient support and precision?"}
+  S -->|No| I["Inconclusive"]
+  S -->|Yes| T{"Relies on a tolerance?"}
+  T -->|Yes| R["Report trade-off"]
+  T -->|No| N["No observed degradation"]
+```
+
+The [pilot](PILOT.md) reports a separate quality decision. No quality result automatically converts projected spend into validated savings.
+
+## How release payments affect the forecast
+
+```mermaid
+flowchart TD
+  A["Compare policy revisions"] --> B["Count checks and downstream replays"]
+  B --> C{"Effort and fees priced?"}
+  C -->|No| M["Keep counts and withhold all-in decision"]
+  C -->|Yes| D["Replace the original allowance"]
+  D --> E["Compute horizon spend once"]
+  D --> F{"Incremental payment dates known?"}
+  F -->|No| G["Withhold timing-dependent payback"]
+  F -->|Yes| H["Apply each charge in its payment month"]
+  H --> I["Check first recovery within horizon"]
+```
+
+Shared costs cancel in the comparison. Accounting allocation only changes how spend is presented. See [payment timing](ECONOMICS.md#payment-timing).
+
 ## What runs in the reference checkout
 
 ![Offline qualification and human review produce an approved map. The runtime uses it to constrain selection. The release planner compares versions of the same map.](diagrams/architecture.svg)

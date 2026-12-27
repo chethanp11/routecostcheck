@@ -24,6 +24,17 @@ The checkout-only `economics` shim is for the portfolio examples.
 
 `from routecostcheck import assess_records` accepts a dictionary or a local JSON path. `routecostcheck --records FILE --json` returns the same `routecostcheck-evidence/1` object. See [records and billing](RECORDS.md) for input units, aggregation and missing-data rules. Invalid records raise `ValueError` or CLI exit 2. Valid incomplete records return their gaps with exit 0.
 
+## Evidence and operating effort
+
+All functions below are exported by `routecostcheck`. They use local dictionaries and return reports without activating any policy.
+
+| Function | Result |
+| --- | --- |
+| `freeze_pilot(profile, plan)` and `evaluate_pilot(frozen, observations)` | [Pinned blind comparison](PILOT.md#installed-final-answer-gate) with matched support, per-cohort results, missing pairs and the overall gate |
+| `select_trial(profile, design, evidence_revision=..., max_repeats=...)` and `trace_trial(profile, trial, observations)` | [Trial ledger](PORTFOLIO_WALKTHROUGH.md#inspect-an-installed-trial) showing eligibility, holds and incremental USD relative to the reference case |
+| `release_impact(previous, proposed, checks, qualified_pin=...)` | [Qualification or change plan](EVALUATION.md#installed-incremental-release-checks) including retests, costs and missing fees. Pass `None` for the initial snapshot. |
+| `replace_allowance(profile, design, impact, line_id=...)` | A revised copy for `assess`. If the impact is unpriced the comparison remains incomplete. |
+
 ## Legacy reference interfaces
 
 Only the assessment and recorded evidence interfaces consume user workflows. The reference router below illustrates policy defaults for headroom, uncertainty and complexity. These defaults have no influence on assessment eligibility. Use the profile's own calls, latency, limits and outcomes. The standalone price helpers accept total input including cache. Positive cached quantities now require an explicit rate, even if that rate equals the ordinary one. Four-argument pricing describes entirely uncached input.
