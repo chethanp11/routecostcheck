@@ -141,5 +141,17 @@ def compare_strategies(overrides=None, root=CONFIG):
         running += fixed["monthly"]-routed["monthly"]
         curve.append(running)
     winner, why = recommend_strategy(rows)
-    return dict(winner=winner, reason=why, rows=rows, curve=curve, payback=calculate_payback(curve),
-                threshold=calculate_break_even(b["first"], c["first"]), net=curve[-1], settings=x)
+    diagnostics = dict(curve=curve, payback=calculate_payback(curve),
+                       threshold=calculate_break_even(b["first"], c["first"]), net=curve[-1])
+    fixed = [k for k in "AB" if rows[k]["eligible"]]
+    baseline = min(fixed, key=lambda k: round(rows[k]["total"], 6), default=None)
+    reasons = [f"{key} excluded" for key in "BC" if not rows[key]["eligible"]]
+    if baseline == "A":
+        reasons.append("A is the preferred non-routing alternative")
+    comparison = dict(baseline="B", alternative="C", scope="article_forecast_usd",
+                      eligible=not reasons, status="diagnostic_only" if reasons else "forecast",
+                      reasons=reasons, diagnostics=diagnostics, validated_savings_usd=None)
+    # The original aliases are only for the article's eligible B/C comparison.
+    projected = {k: None if reasons else value for k, value in diagnostics.items()}
+    return dict(winner=winner, reason=why, rows=rows, settings=x, mode="demo",
+                best_fixed=baseline, comparison=comparison, **projected)

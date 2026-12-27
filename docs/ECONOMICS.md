@@ -48,3 +48,13 @@ Run `python3 -m examples.portfolio.run --scenario NAME`.
 The $300 additional testing budget per release is editable. The [release planner](EVALUATION.md) estimates labour for a specified change. Estimate the difference between B and C on a representative release mix, then **replace** the allowance. Adding a full release estimate to the allowance counts work twice.
 
 Only the illustrated A/B/C assignments are priced. An incompatible assignment is excluded from the projection. For different architectures, use paired measurements or extend the ledger. The [single-task planner](../routing_plan.py) can also identify two complementary models when neither covers the full workload. Record this as a coverage gain without inventing a saving.
+
+## Reading the article forecast
+
+Run `routecostcheck --scenario quality-failure --json`. C fails the agreement requirement.
+The old B/C arithmetic is still available under `comparison.diagnostics` for explaining
+the hypothetical case. The top-level `threshold`, `payback`, `net` and `curve` now return
+null if B or C fails or A is the preferred eligible non-routing strategy.
+Check `comparison.status`, `comparison.reasons` and `best_fixed` before consuming these
+fields. A valid article forecast still gives a 12-month payback, with no measured
+savings claim. The independent JavaScript teaching calculator retains its raw numbers.

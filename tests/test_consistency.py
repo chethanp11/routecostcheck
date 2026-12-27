@@ -31,9 +31,12 @@ console.log(JSON.stringify(inputs.map(x=>simulate(x))))"""
         actual = json.loads(subprocess.check_output(["node","-e",program],cwd=ROOT,text=True,input=json.dumps(cases)))
         for x,result in zip(cases,actual):
             ref = compare_strategies(x)
-            for key in ("winner","threshold","payback"):
-                self.assertEqual(result[key],ref[key],(key,x))
-            for left, right in zip(result["curve"],ref["curve"]):
+            self.assertEqual(result["winner"],ref["winner"])
+            # The JS teaching lab exposes the raw B/C scenario even when ineligible.
+            raw = ref["comparison"]["diagnostics"]
+            for key in ("threshold","payback"):
+                self.assertEqual(result[key],raw[key],(key,x))
+            for left, right in zip(result["curve"],raw["curve"]):
                 self.assertAlmostEqual(left,right,places=6)
             for row in result["rows"]:
                 self.assertAlmostEqual(row["total"],ref["rows"][row["id"]]["total"],places=6)

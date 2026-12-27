@@ -25,9 +25,11 @@ def main(argv=None):
         status = "eligible" if row["eligible"] else ", ".join(row["reasons"])
         print(f"{key}  {labels[key]:<18} ${row['first']['monthly']:,.2f}  {status}")
     print(f"Recommendation: {result['winner']} ({result['reason']})")
-    if result["rows"]["B"]["eligible"] and result["rows"]["C"]["eligible"]:
+    if not result["comparison"]["eligible"]:
+        print("C vs B diagnostic only:", ", ".join(result["comparison"]["reasons"]))
+    else:
         months = result["payback"]
-        print("C vs B payback:", f"{months} months" if months else "outside the comparison period")
+        print("C vs B forecast payback:", f"{months} months" if months else "outside the comparison period")
 
 
 if __name__ == "__main__":

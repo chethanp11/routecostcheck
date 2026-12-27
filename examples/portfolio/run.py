@@ -41,8 +41,11 @@ def main():
     print("Synthetic portfolio · USD · no live calls")
     for name, row in calc["rows"].items():
         print(name, f"${row['first']['monthly']:,.2f}/month", ", ".join(row["reasons"]) or "eligible")
-    print("C vs B · operating break-even", calc["threshold"], "· payback month", calc["payback"],
-          f"· horizon saving ${calc['net']:,.2f}")
+    if calc["comparison"]["eligible"]:
+        print("C vs B · operating break-even", calc["threshold"], "· payback month", calc["payback"],
+              f"· horizon saving ${calc['net']:,.2f}")
+    else:
+        print("C vs B diagnostics only", calc["comparison"]["reasons"])
     print("Recommendation", calc["winner"], "·", calc["reason"])
     print("Trial", result["active"]["id"], "·", "applied" if args.apply else "unchanged")
     for step, action, cost in request["events"]:
