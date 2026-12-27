@@ -56,4 +56,12 @@ Each strategy and group gets its own case count, outcomes, attempts, costs and s
 - `monthly_requests` on a case means how many monthly requests it represents. Specify this weight on every case in a group for a projection. Multiply each case cost by its weight and add. A deliberately oversampled failure must have an explicit weight, including zero if it represents no monthly traffic.
 - `projected_monthly_usd` covers only recorded work. It excludes unrecorded setup, support and release activity. The importer makes no decision about the winning strategy.
 
-For a [strategy assessment](ASSESSMENT.md), review each cohort, translate the supplied weights into monthly call counts and use the corresponding weighted unit charges. Put tool and reviewer work into the relevant cost lines once. Use separate final-answer evidence to assess quality. There is no automatic conversion of test traffic into production demand. Shared batches and conditional skips require [additional mapping](https://github.com/chethanp11/routecostcheck/issues/16).
+For a [strategy assessment](ASSESSMENT.md), review each cohort, translate the supplied weights into monthly call counts and use the corresponding weighted unit charges. Put tool and reviewer work into the relevant cost lines once. Use separate final-answer evidence to assess quality. There is no automatic conversion of test traffic into production demand. Shared and skipped work require the mappings below.
+
+## Batch and conditional evidence
+
+Supply a top-level `batches` list. Each item contains `strategy`, one physical `attempt` with an ID unique for the strategy, and positive `shares` by case ID summing to one. For example, `{"a":0.3,"b":0.7}` allocates 30% of that bill to case a. Use a common clock. Each linked case must span the attempt. Do not also record the attempt inside a case. A batch repeat needs a distinct ID and earlier failed work. Use `attempts: []` for a case served entirely by linked work. Declare `accepted` on each case if you want an accepted count.
+
+Declare allowed conditional skips per stage, for example `"conditional":{"write":["no-draft"]}`, and justify each omitted stage with `"skips":{"write":"no-draft"}` on the case. Otherwise the usual required-stage check applies.
+
+[The batch test](../tests/test_batches.py) covers 80 cases in eight calls and a repeat. Sum allocated costs across cohorts. A batch crossing two cohorts appears once in each cohort's count. Count physical batches from `batches` once, never add the physical bill to its allocations. Token usage stays with the physical call. The aggregate forecast and companion handoff cannot represent this mapping yet. Do not flatten it into one call per request.
