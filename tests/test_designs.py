@@ -8,7 +8,8 @@ from tests.test_profile import cli
 
 def portfolio():
     p = priced()
-    p["groups"] = {g: dict(requests=n, limits=dict(max_ms=150, min_score=.9))
+    p["groups"] = {g: dict(requests=n, limits=dict(max_ms=150, min_score=.9, min_agreement=.9,
+                          min_correctness=.5, min_coverage=.5, min_acceptance=.5, max_critical=0))
                    for g,n in (("routine",80), ("complex",20))}
     p["designs"] = {}
     for key in ("current", "fixed", "alternate", "choice"):
@@ -22,7 +23,9 @@ def portfolio():
             if cheap:
                 primary["read"] = dict(model="ash", calls=n, usd=.004)
             groups[g] = dict(primary=primary, reserves={}, extras=[], latency_ms=100,
-                             outcomes=dict(score=.80 if key=="alternate" and g=="complex" else .95))
+                             outcomes=dict(score=.80 if key=="alternate" and g=="complex" else .95,
+                                           delivered=n, accepted=n, correct=n, failed=0,
+                                           holds=0, critical=0, agreement=1))
         p["designs"][key] = dict(version="v1", groups=groups,
                                   costs=dict(review=0, release=0, development=0))
     p["incumbent"] = "current"

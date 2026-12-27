@@ -24,7 +24,12 @@ def main(argv=None):
             else:
                 print("RouteCostCheck | assessment |", result["status"])
                 for key, row in result["rows"].items():
-                    print(key, "monthly model USD", row["model_usd"])
+                    print(key, row["kind"], "monthly model USD", row["model_usd"],
+                          "total USD", row["total_usd"], "USD/accepted", row["usd_per_accepted"],
+                          "reasons", row["reasons"])
+                for pair in result["comparisons"]:
+                    print(pair["alternative"], "vs", pair["baseline"], pair["status"],
+                          "forecast net USD", pair["forecast_net_usd"], pair["reasons"])
                 print("Incumbent:", result["incumbent"], "Best non-routing:", result["best_fixed"])
                 print(result["reason"])
                 print("Missing:", ", ".join(result["missing"]) or "none")

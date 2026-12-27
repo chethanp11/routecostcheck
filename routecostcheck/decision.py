@@ -1,6 +1,7 @@
 """Compare only supplied strategies under the same workload and service constraints."""
 from math import ceil
-from .profile import fields, label
+from .profile import label
+from .outcomes import check, regressions
 
 
 def _classify(data, key):
@@ -13,40 +14,16 @@ def _classify(data, key):
     return dict(kind=kind, assignments=paths, paths=len(unique), models=len(models))
 
 
-def _check(data, key, row, evidence):
-    reasons = []
-    for group, results in row["groups"].items():
-        limits = data["groups"][group].get("limits", {})
-        outcomes = data["designs"][key]["groups"][group].get("outcomes", {})
-        fields(limits, optional=["max_ms", "min_score"])
-        fields(outcomes, optional=["score"])
-        base = "groups."+group+".limits."
-        cap = evidence.read(base+"max_ms", limits.get("max_ms"), policy=True)
-        floor = evidence.read(base+"min_score", limits.get("min_score"), policy=True)
-        score = evidence.read(f"designs.{key}.groups.{group}.outcomes.score", outcomes.get("score"))
-        if any(x is not None and x > 1 for x in (score, floor)):
-            raise ValueError("Expected fractional scores")
-        results["score"] = score
-        if None not in (cap, results["latency_ms"]) and results["latency_ms"] > cap:
-            reasons.append(group+".latency")
-        if None not in (score, floor) and score < floor:
-            reasons.append(group+".score")
-    return reasons
-
-
-def _regressions(base, candidate):
-    return [g+".score" for g, item in candidate["groups"].items()
-            if item["score"] < base["groups"][g]["score"]]
-
-
 def _comparison(rows, base, other):
     a, b = rows[base], rows[other]
     reasons = [key+" excluded" for key in (base, other) if not rows[key]["eligible"]]
-    reasons.extend(_regressions(a, b))
+    reasons.extend(regressions(a, b))
     investment = b["investment_usd"]-a["investment_usd"]
     monthly = a["operating_usd"]-b["operating_usd"]
     net = a["total_usd"]-b["total_usd"]
-    return dict(baseline=base, alternative=other, scope="all_in_usd",
+    units = [a["usd_per_accepted"], b["usd_per_accepted"]]
+    conflict = None if None in units else (units[0]-units[1])*net < 0
+    return dict(ranking_conflict=conflict, baseline=base, alternative=other, scope="all_in_usd",
                 eligible=not reasons, status="diagnostic_only" if reasons else "forecast",
                 reasons=reasons, diagnostics=dict(outlay_difference_usd=net),
                 forecast_net_usd=None if reasons else net, validated_savings_usd=None,
@@ -63,7 +40,7 @@ def decide(data, report, evidence):
     elif label(incumbent) not in data.get("designs", {}):
         raise ValueError("Unknown incumbent")
     for key, row in rows.items():
-        reasons = _check(data, key, row, evidence)
+        reasons = check(data, key, row, evidence, report["months"])
         row.update(**_classify(data, key), reasons=reasons, eligible=None)
     if evidence.missing or not rows:
         return
@@ -73,12 +50,21 @@ def decide(data, report, evidence):
     for row in rows.values():
         row["eligible"] = not row["reasons"]
 
+    report["ranking_conflicts"] = []
+    for ka in sorted(rows):
+        for kb in sorted(rows):
+            if ka < kb:
+                a, b = rows[ka], rows[kb]
+                u, v = a["usd_per_accepted"], b["usd_per_accepted"]
+                if None not in (u, v) and (u-v)*(a["total_usd"]-b["total_usd"]) < 0:
+                    report["ranking_conflicts"].append([ka, kb])
+
     def rank(key):
         row = rows[key]
         return (row["total_usd"], row["paths"], row["models"], key != incumbent, key)
 
     def comparable(base, other):
-        return not rows[base]["eligible"] or not _regressions(rows[base], rows[other])
+        return not rows[base]["eligible"] or not regressions(rows[base], rows[other])
 
     eligible = [k for k in rows if rows[k]["eligible"] and comparable(incumbent, k)]
     fixed = [k for k in eligible if rows[k]["kind"] != "selective"]
@@ -95,6 +81,10 @@ def decide(data, report, evidence):
         return
     options = [k for k in eligible if comparable(best, k)]
     winner = min(options, key=rank)
+    if (rows[incumbent]["eligible"] and
+            rows[winner]["total_usd"] > rows[incumbent]["total_usd"]):
+        report.update(status="review", reason="Improved service requires additional spending")
+        return
     if winner == incumbent:
         action = "keep"
     elif rows[winner]["kind"] == "selective":

@@ -77,3 +77,17 @@ Enter automated work at its residual cost. Count shared qualification once and
 leave model attempts out of labour and correction lines. Report historical
 experiment spend and limits separately. Include an evaluation fee in the
 business case only when it is additional future work.
+
+## Compare delivered outcomes
+
+For each design, compute total USD over the common horizon and divide by that
+design's total accepted answers. Sum counts first. A mean of group unit costs
+would overweight small groups. Correct holds do not deliver an answer. Repeated
+attempts add to charges without increasing requests.
+
+In the [unequal-volume test](../tests/test_outcomes.py), two months cost $5.04 for
+140 accepted answers versus $6 for 200. That is $0.036 versus $0.030 each.
+The cheaper total loses on unit cost and service. See `ranking_conflicts`,
+the group metrics and comparison reasons. No forecast saving qualifies when
+acceptance, coverage, correctness, agreement or score declines in any group,
+or the critical error rate increases. Paired validation remains separate.
