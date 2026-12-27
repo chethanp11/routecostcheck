@@ -1,0 +1,84 @@
+{
+  "previous": {
+    "version": "v0",
+    "downstream": {
+      "read": [],
+      "write": []
+    },
+    "tasks": {
+      "read": {
+        "primary": {
+          "oak": "r2"
+        },
+        "reserve": {},
+        "prompt": "p1",
+        "dependency": "d1",
+        "boundary": "b1",
+        "price": "t1"
+      },
+      "write": {
+        "primary": {
+          "ash": "r2"
+        },
+        "reserve": {},
+        "prompt": "p1",
+        "dependency": "d1",
+        "boundary": "b1",
+        "price": "t1"
+      }
+    }
+  },
+  "proposed": {
+    "version": "v1",
+    "downstream": {
+      "read": [],
+      "write": []
+    },
+    "tasks": {
+      "read": {
+        "primary": {
+          "oak": "r2",
+          "ash": "r2"
+        },
+        "reserve": {},
+        "prompt": "p1",
+        "dependency": "d1",
+        "boundary": "b1",
+        "price": "t1"
+      },
+      "write": {
+        "primary": {
+          "ash": "r2"
+        },
+        "reserve": {},
+        "prompt": "p1",
+        "dependency": "d1",
+        "boundary": "b1",
+        "price": "t1"
+      }
+    }
+  },
+  "checks": {
+    "component": {
+      "cases": 100,
+      "automated_fraction": 0,
+      "minutes": 0.5,
+      "hourly_usd": 60,
+      "fee_usd": 0
+    },
+    "routing": {
+      "cases": 3,
+      "automated_fraction": 0,
+      "minutes": 0.5,
+      "hourly_usd": 60,
+      "fee_usd": 0
+    },
+    "workflow": {
+      "cases": 2,
+      "automated_fraction": 0,
+      "minutes": 0.5,
+      "hourly_usd": 60,
+      "fee_usd": 0
+    }
+  }
+}
