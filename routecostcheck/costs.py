@@ -58,7 +58,8 @@ def _charge(item, path, evidence, roles, seen, months, convention):
         source, events = _payments(item.get("timing", convention), count, amount, months)
     elif "timing" in item:
         raise ValueError("Payment events require per_release")
-    return dict(id=key, basis=basis, timing_source=source, payments=events, period="once" if basis in ("once","per_release") else "monthly",
+    return dict(id=key, basis=basis, timing_source=source, payments=events,
+                release_count=count if basis == "per_release" else None, period="once" if basis in ("once","per_release") else "monthly",
                 amount_usd=amount)
 
 
