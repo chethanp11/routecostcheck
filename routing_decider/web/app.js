@@ -233,7 +233,7 @@ function evidence(p) {
     "</h2>" +
     tiles({
       Current: s.incumbent,
-      "No routing": s.no_routing,
+      [r.entry ? "Single model" : "Legacy baseline"]: s.no_routing || r.single_status,
       "Best fixed": r.fixed,
       Proposed: r.candidate,
       "Test spend · excluded": money(r.experiment.total_usd),
@@ -249,7 +249,17 @@ function evidence(p) {
     esc(s.evidence) +
     " · " +
     esc(p.id) +
-    "</p><h3>Existing workflow · model assignments</h3>" +
+    "</p>" +
+    (r.entry ? "<h3>One class per request</h3><p>" +
+      esc(r.entry.source) + " / " + esc(r.entry.revision) + " · " + esc(r.entry.mode) +
+      " · default " + esc(r.entry.default ?? "none") +
+      ". Verified against the owner record. Single model · " + esc(r.single_status) + ".</p>" +
+      table(["Role", "Assignment"], entries(r.entry.roles)) +
+      table(["Plan", "Class", "Defaulted", "Retries", "Fallbacks", "Critical failures"],
+        entries(r.validation).flatMap(([name,v]) => entries(v.groups).map(([g,m]) =>
+          [name,g,m.defaulted,m.retries,m.fallbacks,m.critical])))
+      : "<p>Historical group evidence does not verify an entry classification. Variable plans are diagnostic only.</p>") +
+    "<h3>Existing workflow · model assignments</h3>" +
     assignmentMap(s, r) +
     (p.paths.length ? "<h3>Observed paths</h3><p>Skipped stages have no attempts. Repeated calls each retain their own charge.</p>" +
       table(["Phase", "Case", "Plan", "Stage", "Status", "Evidence"], p.paths) : "") +
@@ -427,7 +437,7 @@ function roleEditor(obj) {
   changed();
   bind("addRole", () => { add({}); refresh(); });
   $("roles").oninput = () => $("fields").oninput();
-  const options = Object.keys(obj.plan.labels).filter(k => / · USD /.test(obj.plan.labels[k]) && !k.startsWith("fixed_"));
+  const options = Object.keys(obj.plan.labels).filter(k => / · USD /.test(obj.plan.labels[k]) && !/^(fixed|single|optimized)_/.test(k));
   $("exclude").innerHTML = options.map(k => '<label>' + esc(k) +
     ' · exclusion reason ID<input data-exclude="' + k + '" value="' +
     esc(obj.inputs.exclusions?.[k] || "") + '"></label>').join("");
@@ -472,6 +482,7 @@ function inputs() {
     else if (f.value !== "")
       x[k] = f.type === "number" ? f.valueAsNumber : f.value;
   }
+  if ($("mix")?.value) x.mix = $("mix").value;
   const roles = values("roles");
   if (roles.length) x.roles = roles;
   const exclusions = Object.fromEntries([...$("exclude").querySelectorAll("input")].filter(f => f.value)
@@ -480,7 +491,12 @@ function inputs() {
   return x;
 }
 function fields(obj) {
-  return entries(obj.plan.labels)
+  const selector = obj.plan.mixes?.length ?
+    '<label>Validated workload mix<select id="mix"><option value="">Measured mix</option>' +
+    obj.plan.mixes.map(k => '<option value="' + esc(k) + '"' +
+      (obj.inputs.mix === k ? " selected" : "") + '>' + esc(k) + '</option>').join("") +
+    '</select></label>' : "";
+  return selector + entries(obj.plan.labels)
     .map(([k, v]) => {
       let flag = ["confirmed", "current"].includes(k),
         value = obj.inputs[k];
@@ -643,6 +659,16 @@ function dashboard(obj) {
     "</h2><p>" +
     esc(r.next) +
     "</p>";
+  if (r.incremental) {
+    const i = r.incremental;
+    s += "<h3>Proposed plan · net benefit over the supplied horizon</h3>" +
+      tiles({"Against current": money(i.versus_current),
+        "Against global fixed": i.versus_fixed == null ? "Same plan" : money(i.versus_fixed),
+        "Lowest-cost fixed alternative": i.simpler_plan ?? "None"}) +
+      "<p>" + esc(i.classification) + " Compare each difference separately.</p>" +
+      table(["Plan", "Separate entry USD / accepted"], entries(r.execution).map(([k,v]) =>
+        [k, v.classification == null ? "Included in bill" : money(v.classification)]));
+  }
   if (r.costs)
     s +=
       tiles({

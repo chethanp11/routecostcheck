@@ -31,6 +31,8 @@ def price_case(fixed=None, tariff=False):
             copy["case"] = row["case"].replace("selection", "holdout")
             for a in copy["attempts"]:
                 a["id"] = "other-" + a["id"]
+            copy["choice"]["event"] = "obs." + copy["case"]
+            copy["choice"]["included_in"] = copy["attempts"][0]["id"]
             d["holdout"].append(copy)
         else:
             last["usd"] = 0.097 if row["plan"] == "current" else 0.049
@@ -155,6 +157,7 @@ class Costs(unittest.TestCase):
             if fault == "missing":
                 target["attempts"][0]["usd"] = None
             if fault == "no_routing":
+                d["scope"]["stages"]["planner"]["eligible"] = ["rules@1", "bigram@1"]
                 d["scope"]["no_routing"] = None
             d["frozen"] = digest(rank(d["scope"], d["selection"]))
             if fault == "support":

@@ -1,5 +1,7 @@
 # Routing Decider Studio
 
+[Check the application’s entry classification, model assignments and shared costs](ENTRY.md) before forecasting.
+
 [Install](../README.md#install-routing-decider) · [Compatibility](HANDOFF.md) · [API](API.md)
 
 ## Import and resume

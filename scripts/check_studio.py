@@ -3,7 +3,7 @@ Use the interpreter running Playwright plus a clean paired venv as argument.
 """
 
 from pathlib import Path
-import os, sys, tempfile, subprocess, time, json, signal
+import math, os, sys, tempfile, subprocess, time, json, signal
 from playwright.sync_api import sync_playwright, expect
 
 env = Path(sys.argv[1]).resolve()
@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             [
                 "python",
                 "-c",
-                "from owner_app import run;import json;print(json.dumps(run(paths=True)))",
+                "from entry_app import capture;import json;print(json.dumps(capture()))",
             ],
             work,
             {"PYTHONPATH": str(companion / "tests")},
@@ -101,7 +101,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator(".assignments")).to_contain_text("Changed vs fixed")
             expect(q.locator(".slots").first).to_contain_text("Locked")
             expect(q.locator(".assignments")).to_contain_text("sql")
-            expect(q.locator("#home")).to_contain_text("routing-nomination/2")
+            expect(q.locator("#home")).to_contain_text("routing-nomination/3")
             expect(q.locator("#home")).to_contain_text("total-only")
             expect(q.locator("#home")).to_contain_text("2 attempts")
             diagram = q.locator(".assignments").text_content()
@@ -144,6 +144,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator("#calculate")).to_be_enabled()
             q.click("#pin")
             expect(q.locator("#dash")).to_contain_text("$4,800")
+            expect(q.locator("#dash")).to_contain_text("Shared entry work")
             q.fill("#f-rate", "150")
             q.click("#again")
             expect(q.locator("#dash")).to_contain_text("$-2,400")
@@ -156,10 +157,11 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             with q.expect_download() as event:
                 q.click("#json")
             result = json.loads(event.value.path().read_bytes())["result"]
-            assert result["units"] == {
-                name: data["usd_per_accepted"]
-                for name, data in packet["result"]["validation"].items()
-            }
+            assert set(result["units"]) == set(packet["result"]["validation"])
+            for key, unit in result["units"].items():
+                assert math.isclose(unit, packet["result"]["validation"][key]["usd_per_accepted"],
+                                    rel_tol=1e-12)
+            assert result["policy"]["policy_id"] == packet["result"]["entry"]["policy_id"]
             assert result["experiment"] == packet["result"]["experiment"]
             assert result["preferred"] == packet["result"]["candidate"]
             assert (

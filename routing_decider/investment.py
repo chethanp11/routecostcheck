@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal as D, ROUND_CEILING, ROUND_HALF_EVEN, localcontext
+from ._contract import needs_entry, entry_cost, fixed
 from .nomination import validate, fields, number, require, key, digest
 
 ONCE = ("integration", "migration", "qualification", "release")
@@ -31,14 +32,24 @@ LABELS = {
 FLAGS = ("confirmed", "current")
 
 
-def needed(p):
+def additional_plans(p):
+    """Only distinct qualified alternatives incur separate setup and upkeep."""
     r = p["result"]
-    extra = r["fixed"] not in (
-        None,
-        r["candidate"],
-        p["evidence"]["scope"]["incumbent"],
-    )
-    return {k: v for k, v in LABELS.items() if extra or not k.startswith("fixed_")}
+    seen = {p["evidence"]["scope"]["incumbent"], r["candidate"]}
+    roles = r.get("entry", {}).get("roles", {"fixed": r["fixed"]})
+    for role in ("fixed", "single", "optimized"):
+        k = roles.get(role)
+        if k and k not in seen and not r["validation"][k]["errors"]:
+            yield role, k
+            seen.add(k)
+
+
+def needed(p):
+    labels = {k: v for k, v in LABELS.items() if not k.startswith("fixed_")}
+    for role, name in additional_plans(p):
+        labels[role + "_setup"] = f"{role.title()} alternative ({name}) · USD once"
+        labels[role + "_monthly"] = f"{role.title()} alternative ({name}) · USD / month"
+    return labels
 
 
 def readiness(packet, inputs):
@@ -48,7 +59,10 @@ def readiness(packet, inputs):
 
 def check(p, x):
     labels = needed(p)
-    fields(x, [], [*labels, "roles", "exclusions"])
+    fields(x, [], [*labels, "roles", "exclusions", "mix"])
+    if "mix" in x:
+        require(key(x["mix"]) in p["evidence"]["scope"].get("entry", {}).get("mixes", {}),
+                "Unsupported workload mix. Obtain new evidence from Routing Optimizer.")
     r = p["result"]
     status = r["status"]
     rev = digest(x)
@@ -74,7 +88,13 @@ def check(p, x):
         ("execution", r["unit"]),
     ):
         issues = []
+        if name == "assignments" and needs_entry(p):
+            issues.append("Historical group-only plan. Record application entry classes in Routing Optimizer.")
         for plan, v in r["validation"].items():
+            if "entry" in r and plan not in r["entry"]["eligible"] and plan not in (
+                scope["incumbent"], r["fixed"], r["candidate"], scope["no_routing"]
+            ):
+                continue
             if name == "execution" and v["usd_per_accepted"] is None:
                 issues.append(plan + " · missing cost or denominator")
             if name == "quality":
@@ -90,7 +110,7 @@ def check(p, x):
                 if node["kind"] not in {"model", "tool", "skill", "fixed", "agent"}
             )
         if name == "assignments" and (
-            not r["candidate"] or not r["fixed"] or not scope["no_routing"]
+            not r["candidate"] or not r["fixed"] or (not scope["no_routing"] and r.get("single_status") != "infeasible")
         ):
             issues.append("Missing comparator or candidate")
         rows.append(
@@ -128,7 +148,7 @@ def check(p, x):
             rows.append(dict(field=f"role-{i}-{item}", unit=name + (" · hours" if item == "hours" else " · USD / hour"),
                              status="missing" if reason else "explicit zero" if value == 0 else "supplied",
                              reason=reason, source=role["source"], revision=rev, action="Review role"))
-    for k, label in LABELS.items():
+    for k, label in {**LABELS, **labels}.items():
         if k in exclusions or (roles and k in ("hours", "rate")):
             require(x.get(k) is None, "Remove overlapping economic inputs")
             reason = key(exclusions[k]) if k in exclusions else "Replaced by role table"
@@ -226,18 +246,26 @@ def cents(x):
     return x.quantize(D("0.01"), rounding=ROUND_HALF_EVEN)
 
 
-def unit_costs(p):
+def unit_costs(p, mix=None):
     """Reprice validated holdout receipts from decimal inputs, never the binary summary."""
     s = p["evidence"]["scope"]
+    weights = s["entry"]["mixes"][mix] if mix is not None else s["groups"]
     denom = {}
     charges = {}
     for row in p["evidence"]["holdout"]:
         name = row["plan"]
+        if "entry" in s and name not in p["result"]["entry"]["eligible"]:
+            continue
         group = s["cases"]["holdout"][row["case"]]
         n = p["result"]["validation"][name]["groups"][group]["n"]
-        weight = D(str(s["groups"][group])) / n
+        weight = D(str(weights[group])) / n
         denom[name] = denom.get(name, D(0)) + weight * int(row["accepted"])
         parts = charges.setdefault(name, {})
+        if "entry" in s:
+            event = s["entry"]["events"][row["case"]]
+            if event["basis"] == "separate":
+                amount = D(str(entry_cost(event)))
+                parts["classification"] = parts.get("classification", D(0)) + weight * amount
         for a in row["attempts"]:
             if "usd" in a:
                 cost = D(str(a["usd"]))
@@ -293,6 +321,13 @@ def _calculate(p, x, evidence):
         next="Complete missing costs and confirm the basis.",
         forecast=True,
     )
+    if "entry" in r:
+        policy = r["entry"]
+        out["policy"] = {k: policy[k] for k in (
+            "policy_id", "source", "revision", "mode", "roles", "single_status", "default", "eligible"
+        )}
+        out["policy"]["weights"] = (s["entry"]["mixes"][x["mix"]] if "mix" in x else s["groups"])
+        out["policy"]["charge_basis"] = sorted({e["basis"] for e in s["entry"]["events"].values()})
     if (r["status"] != "qualified" or x.get("current") is False
             or any(i["status"] == "failed" for i in checks)):
         out.update(next="Return to Routing Optimizer for matched application evidence.")
@@ -313,15 +348,17 @@ def _calculate(p, x, evidence):
     v = d["volume"]
     life, start = x["months"], x["start"]
     periods = life - start + 1
-    parts = unit_costs(p)
+    parts = unit_costs(p, x.get("mix"))
     units = {k: sum(row.values()) for k, row in parts.items()}
     inc = s["incumbent"]
-    options = list(dict.fromkeys([inc, r["fixed"], c]))
+    options = [inc]
     once = {inc: D(0), c: investment}
     ongoing = {inc: D(0), c: monthly}
-    if len(options) == 3:
-        once[r["fixed"]] = d["fixed_setup"]
-        ongoing[r["fixed"]] = d["fixed_monthly"]
+    for role, name in additional_plans(p):
+        once[name] = d[role + "_setup"]
+        ongoing[name] = d[role + "_monthly"]
+        options.append(name)
+    options.append(c)
 
     # All options continue the incumbent during the rollout delay.
     def balance(k, t):
@@ -331,7 +368,8 @@ def _calculate(p, x, evidence):
         )
 
     totals = {k: balance(k, life) for k in options}
-    ordered = sorted(options, key=totals.get)
+    ordered = sorted(options, key=lambda k: (totals[k], k != inc,
+                                             not fixed(s["plans"][k]), k != s["no_routing"]))
     winner, second = ordered[:2]
     advantage = totals[second] - totals[winner]
     out.update(
@@ -350,7 +388,7 @@ def _calculate(p, x, evidence):
         active_months=periods,
         exclusions=[
             "Benchmark and grading spend",
-            "Shared unchanged costs",
+            "Shared overhead already counted in execution",
             "Unapproved months",
         ],
         reason=(
@@ -426,11 +464,29 @@ def _calculate(p, x, evidence):
             break_even_volume=threshold,
             series=curve,
         )
+    if "entry" in r:
+        simpler = [k for k in ordered if k != c and fixed(s["plans"][k])]
+        best = next(iter(simpler), None)
+        out["incremental"] = dict(
+            versus_current=totals[inc] - totals[c], simpler_plan=best,
+            versus_simpler=totals[best] - totals[c] if best else None,
+            versus_fixed=totals[r["fixed"]] - totals[c] if r["fixed"] != c else None,
+            classification="Shared entry work is counted in execution once per request. "
+                           "It cancels at equal acceptance and unchanged cost. Included bills stay intact.",
+        )
+        if winner != c:
+            out["reason"] = ("Equal total cost. Prefer the incumbent or simpler assignment."
+                             if not advantage else
+                             "The proposed execution savings do not cover the additional cost "
+                             "against the lowest total-cost alternative over this horizon.")
     if winner == inc:
         out.update(
             status="retain current",
             next="Keep the current application. Revisit if costs or workload change.",
         )
+    elif "entry" in r and winner == s["no_routing"]:
+        out.update(status="prefer single model",
+                   next="Review the measured single-model alternative with the application owner.")
     elif winner == r["fixed"]:
         out.update(
             status="prefer fixed",

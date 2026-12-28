@@ -11,7 +11,7 @@ from routing_decider.investment import needed
 from routing_decider.studio import Workspace, printable, report
 from routing_decider.local import server, encode
 
-packet = Path(__file__).parent / "fixtures" / "nomination.json"
+packet = Path(__file__).parent / "fixtures" / "entry.json"
 
 
 def sample():
@@ -81,6 +81,8 @@ class Ledger(unittest.TestCase):
                 copy["case"] = copy["case"].replace("selection", "holdout")
                 for a in copy["attempts"]:
                     a["id"] = "other-" + a["id"]
+                copy["choice"]["event"] = "obs." + copy["case"]
+                copy["choice"]["included_in"] = copy["attempts"][0]["id"]
                 d["holdout"].append(copy)
         d["frozen"] = digest(rank(d["scope"], d["selection"]))
         self.p = nominate(d)

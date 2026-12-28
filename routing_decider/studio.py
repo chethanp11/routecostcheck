@@ -8,7 +8,7 @@ from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fi
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
 from .baseline import inspect_baseline
-from ._contract import nominate, PATH_SCHEMA
+from ._contract import nominate, PATH_SCHEMA, ENTRY_SCHEMA, needs_entry
 
 
 def path_changes(p):
@@ -44,7 +44,7 @@ def summary(p):
             )
         },
         result=p["result"],
-        labels=needed(p),
+        labels=needed(p), mixes=list(s.get("entry", {}).get("mixes", {})),
         groups=totals(p),
     )
 
@@ -163,8 +163,8 @@ class Workspace:
             require(expense.get("schema") == SNAPSHOT, "Expected an expense snapshot")
             review(p, expense)
         require(
-            not self.ack or p["result"]["status"] == "qualified",
-            "Direct receipt requires qualified evidence. Open the file in Studio for diagnostics.",
+            not self.ack or (p["result"]["status"] == "qualified" and not needs_entry(p)),
+            "Direct receipt requires qualified evidence with verified entry classes for variable plans. Open the file in Studio for diagnostics.",
         )
         self.mapping = mapping or {}
         self.source_expense = expense
@@ -399,8 +399,8 @@ def receive(args):
 
 
 def command(argv):
-    if argv == ["receive", "--capabilities", PATH_SCHEMA]:
-        print(PATH_SCHEMA)
+    if argv in (["receive", "--capabilities", v] for v in (PATH_SCHEMA, ENTRY_SCHEMA)):
+        print(argv[2])
         return True
     if argv == ["receive", "--capabilities"]:
         print(SCHEMA)

@@ -1,5 +1,7 @@
 # Routing Decider visual guide
 
+[From handoff to a decision](ENTRY.md#from-handoff-to-a-decision)
+
 [Review skipped stages and repeated attempts](HANDOFF.md#review-observed-paths)
 
 [All guides](../README.md#guide-index) · [Reproduce the sample](../README.md#quick-start) · [Report fields](DECISION.md)

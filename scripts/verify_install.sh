@@ -49,10 +49,10 @@ standalone/bin/routing-decider --blank-profile > profile.json
 standalone/bin/routing-decider --profile profile.json --json > decision.json
 if standalone/bin/routing-decider --scenario default 2>/dev/null; then exit 1; fi
 standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.find_spec("routing_optimizer"); assert not json.load(open("decision.json"))["winner"]'
-standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths
+standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry
 if [[ -n "${1:-}" ]]; then
   tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = b204774e35c358056a4c9730b68b6fc9928f5666 || { echo 'Wrong companion tree'; exit 1; }
+  test "$tree" = ab912def56b71380e5159fffa69a899e20a96574 || { echo 'Wrong companion tree'; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/_contract.py companion/src/routing_optimizer/nomination.py
@@ -66,6 +66,9 @@ if [[ -n "${1:-}" ]]; then
   PYTHONPATH="$work/companion/tests" paired/bin/python -c 'from owner_app import run;import json;print(json.dumps(run(paths=True)))' > paths.json
   paired/bin/routing-optimizer nominate --config paths.json --output dynamic.json
   standalone/bin/routing-decider --nomination dynamic.json --json > dynamic-result.json
+  PYTHONPATH="$work/companion/tests" paired/bin/python -c 'from entry_app import capture;import json;print(json.dumps(capture()))' > entry.json
+  paired/bin/routing-optimizer nominate --config entry.json --output entry-packet.json
+  standalone/bin/routing-decider --nomination entry-packet.json --json > entry-review.json
   paired/bin/python -m pip install routing_decider-*.whl
   paired/bin/python -m pip check
   paired/bin/python -m unittest -v tests.test_handoff.Exchange.test_real_companion tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import
@@ -75,7 +78,10 @@ from routing_decider import assess_plan
 import json
 packet=json.load(open("nomination.json"))
 assert json.load(open("assessment.json")) == assess_plan(packet)
-assert assess_plan(packet,assumptions(packet))["comparisons"]["current"]["net"] == 4800
+assert assess_plan(packet,assumptions(packet))["status"] == "gather evidence"
+entry=json.load(open("entry-packet.json"))
+assert entry["schema"] == "routing-nomination/3"
+assert assess_plan(entry,assumptions(entry))["comparisons"]["current"]["net"] == 4800
 PY
   standalone/bin/python - <<'CHECK'
 import json
@@ -86,7 +92,13 @@ p = json.load(open("dynamic.json"))
 assert p["schema"] == "routing-nomination/2"
 assert json.load(open("dynamic-result.json")) == assess_plan(p)
 assert len(list(attempts(p))) == 78
-assert assess_plan(p, assumptions(p))["comparisons"]["current"]["net"] == 4800
+assert assess_plan(p, assumptions(p))["status"] == "gather evidence"
+p=json.load(open("entry-packet.json"))
+assert json.load(open("entry-review.json")) == assess_plan(p)
+r=assess_plan(p, assumptions(p))
+assert r["policy"]["policy_id"] == p["result"]["entry"]["policy_id"]
+assert r["incremental"]["versus_fixed"] == 4800
+assert r["experiment"]["holdout"]["entry_count"] == 4
 CHECK
   echo "Pinned independent and joint installations passed"
 fi

@@ -9,7 +9,11 @@ from routing_decider._contract import OWNER_CONTRACT, digest, nominate, rank
 from routing_decider.ledger import attempts
 from routing_decider.nomination import validate
 from routing_decider.studio import Workspace
-from tests.test_workspace import assumptions, sample
+from tests.test_workspace import assumptions, packet
+
+
+def sample():
+    return json.loads(packet.with_name("nomination.json").read_text())
 
 
 def variable_recording():
@@ -57,8 +61,8 @@ class OwnerPaths(unittest.TestCase):
         self.assertFalse(any(a["group"] == "summary" and a["stage"] == "planner"
                              for a in calls))
         x = assumptions(p)
-        self.assertEqual(assess_plan(p, x)["comparisons"]["current"]["net"], 4800)
-        self.assertEqual(assess_plan(p, dict(x, rate=150))["status"], "retain current")
+        self.assertEqual(assess_plan(p, x)["status"], "gather evidence")
+        self.assertNotIn("preferred", assess_plan(p, dict(x, rate=150)))
         data = variable_recording()
         data["holdout"][1]["attempts"][0]["usd"] = None
         blocked = nominate(data)

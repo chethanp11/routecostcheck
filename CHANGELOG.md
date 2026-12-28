@@ -1,5 +1,9 @@
 # Change log
 
+## 0.6.0
+
+Added independent [version 3 intake and incremental comparisons](docs/ENTRY.md), shared classification accounting and validated workload mixes. Historical variable plans are now diagnostic only.
+
 ## 0.5.0
 
 Added independent verification of [versioned nominations](docs/HANDOFF.md#review-observed-paths), including repeated attempts, skipped branches and changed model coverage. Existing version 1 files remain readable. Studio displays path evidence separately from billing.

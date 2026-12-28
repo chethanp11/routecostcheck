@@ -1,0 +1,1732 @@
+{
+  "schema": "routing-nomination/3",
+  "evidence": {
+    "scope": {
+      "application": "portfolio",
+      "revision": "uat-1",
+      "source": "local-sql",
+      "currency": "USD",
+      "as_of": "2026-12-28T05:04:26.276296+00:00",
+      "evidence": "round-1",
+      "stages": {
+        "orchestrator": {
+          "kind": "fixed"
+        },
+        "planner": {
+          "kind": "model",
+          "binding": "planner",
+          "current": "rules@1"
+        },
+        "executor": {
+          "kind": "fixed"
+        },
+        "sql": {
+          "kind": "tool"
+        },
+        "validator": {
+          "kind": "fixed"
+        },
+        "draft": {
+          "kind": "model",
+          "binding": "draft",
+          "current": "bigram@1",
+          "eligible": [
+            "bigram@1",
+            "unigram@1"
+          ],
+          "signal": "request_group"
+        }
+      },
+      "groups": {
+        "summary": 0.8,
+        "breakdown": 0.2
+      },
+      "protocol": {
+        "rubric": "exact@1",
+        "scorer": "independent@1",
+        "blind": true,
+        "checks": [
+          "reconciles"
+        ],
+        "rules": {
+          "summary": {
+            "min_cases": 2,
+            "min_score": 1,
+            "min_acceptance": 1,
+            "max_ms": 5000,
+            "max_corrections": 0
+          },
+          "breakdown": {
+            "min_cases": 2,
+            "min_score": 1,
+            "min_acceptance": 1,
+            "max_ms": 5000,
+            "max_corrections": 0
+          }
+        }
+      },
+      "cases": {
+        "selection": {
+          "selection0": "summary",
+          "selection1": "breakdown",
+          "selection2": "summary",
+          "selection3": "breakdown"
+        },
+        "holdout": {
+          "holdout0": "summary",
+          "holdout1": "breakdown",
+          "holdout2": "summary",
+          "holdout3": "breakdown"
+        }
+      },
+      "plans": {
+        "current": {
+          "summary": {
+            "planner": "rules@1",
+            "draft": "bigram@1"
+          },
+          "breakdown": {
+            "planner": "rules@1",
+            "draft": "bigram@1"
+          }
+        },
+        "small": {
+          "summary": {
+            "planner": "rules@1",
+            "draft": "unigram@1"
+          },
+          "breakdown": {
+            "planner": "rules@1",
+            "draft": "unigram@1"
+          }
+        },
+        "mixed": {
+          "summary": {
+            "planner": "rules@1",
+            "draft": "unigram@1"
+          },
+          "breakdown": {
+            "planner": "rules@1",
+            "draft": "bigram@1"
+          }
+        }
+      },
+      "incumbent": "current",
+      "no_routing": null,
+      "limits": {
+        "requests": 24,
+        "seconds": 60,
+        "usd": 3,
+        "per_request_usd": 0.1
+      },
+      "contract": "routing-owner/1",
+      "entry": {
+        "source": "local-sql",
+        "revision": "intent-1",
+        "mode": "recording",
+        "default": null,
+        "events": {
+          "selection0": {
+            "id": "obs.selection0",
+            "label": "summary",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276387+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "selection1": {
+            "id": "obs.selection1",
+            "label": "breakdown",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276401+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "selection2": {
+            "id": "obs.selection2",
+            "label": "summary",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276411+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "selection3": {
+            "id": "obs.selection3",
+            "label": "breakdown",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276421+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "holdout0": {
+            "id": "obs.holdout0",
+            "label": "summary",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276446+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "holdout1": {
+            "id": "obs.holdout1",
+            "label": "breakdown",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276455+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "holdout2": {
+            "id": "obs.holdout2",
+            "label": "summary",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276466+00:00",
+            "basis": "included",
+            "usd": null
+          },
+          "holdout3": {
+            "id": "obs.holdout3",
+            "label": "breakdown",
+            "reason": null,
+            "at": "2026-12-28T05:04:26.276474+00:00",
+            "basis": "included",
+            "usd": null
+          }
+        },
+        "fallbacks": {}
+      }
+    },
+    "selection": [
+      {
+        "case": "selection0",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.278134+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.8388360001845285,
+        "attempts": [
+          {
+            "id": "selection0.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.01944900031958241,
+            "usd": 0.002
+          },
+          {
+            "id": "selection0.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.020740999389090575,
+            "ms": 0.7971529994392768,
+            "usd": 0.001
+          },
+          {
+            "id": "selection0.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.8195569989766227,
+            "ms": 0.01795699972717557,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection0",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.277281+00:00",
+          "included_in": "selection0.current.planner"
+        }
+      },
+      {
+        "case": "selection0",
+        "plan": "small",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.278518+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.16674100152158644,
+        "attempts": [
+          {
+            "id": "selection0.small.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.03247900167480111,
+            "usd": 0.002
+          },
+          {
+            "id": "selection0.small.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.03346000085002743,
+            "ms": 0.11813799937954172,
+            "usd": 0.001
+          },
+          {
+            "id": "selection0.small.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.15258000166795682,
+            "ms": 0.013439999747788534,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection0",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.278344+00:00",
+          "included_in": "selection0.small.planner"
+        }
+      },
+      {
+        "case": "selection0",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.278752+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.11746699965442531,
+        "attempts": [
+          {
+            "id": "selection0.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.012188000255264342,
+            "usd": 0.002
+          },
+          {
+            "id": "selection0.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.01300000076298602,
+            "ms": 0.09082699943974148,
+            "usd": 0.001
+          },
+          {
+            "id": "selection0.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.10463800026627723,
+            "ms": 0.012308999430388212,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection0",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.278630+00:00",
+          "included_in": "selection0.mixed.planner"
+        }
+      },
+      {
+        "case": "selection1",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.279354+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.2993809994222829,
+        "attempts": [
+          {
+            "id": "selection1.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.02951399983430747,
+            "usd": 0.002
+          },
+          {
+            "id": "selection1.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.03036499947484117,
+            "ms": 0.2518310011510039,
+            "usd": 0.001
+          },
+          {
+            "id": "selection1.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.28333699992799666,
+            "ms": 0.015363000784418546,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection1",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.279046+00:00",
+          "included_in": "selection1.current.planner"
+        }
+      },
+      {
+        "case": "selection1",
+        "plan": "small",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.279631+00:00",
+        "score": 0,
+        "checks": {
+          "reconciles": false
+        },
+        "accepted": false,
+        "corrected": false,
+        "ms": 0.13070699969830457,
+        "attempts": [
+          {
+            "id": "selection1.small.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.013210001270635985,
+            "usd": 0.002
+          },
+          {
+            "id": "selection1.small.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.01385100040351972,
+            "ms": 0.1032960008160444,
+            "usd": 0.001
+          },
+          {
+            "id": "selection1.small.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.11799800086009782,
+            "ms": 0.012168000466772355,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection1",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.279496+00:00",
+          "included_in": "selection1.small.planner"
+        }
+      },
+      {
+        "case": "selection1",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.279890+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.12463799976103473,
+        "attempts": [
+          {
+            "id": "selection1.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.012499000149546191,
+            "usd": 0.002
+          },
+          {
+            "id": "selection1.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.013090000720694661,
+            "ms": 0.09756699910212774,
+            "usd": 0.001
+          },
+          {
+            "id": "selection1.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.11161800102854613,
+            "ms": 0.012518999938038178,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection1",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.279760+00:00",
+          "included_in": "selection1.mixed.planner"
+        }
+      },
+      {
+        "case": "selection2",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.280180+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.14594099957321305,
+        "attempts": [
+          {
+            "id": "selection2.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.03444200046942569,
+            "usd": 0.002
+          },
+          {
+            "id": "selection2.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.03512399962346535,
+            "ms": 0.0962249996518949,
+            "usd": 0.001
+          },
+          {
+            "id": "selection2.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.13206999938120134,
+            "ms": 0.013410000974545255,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection2",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.280029+00:00",
+          "included_in": "selection2.current.planner"
+        }
+      },
+      {
+        "case": "selection2",
+        "plan": "small",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.280747+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.13218999993114267,
+        "attempts": [
+          {
+            "id": "selection2.small.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.01507299930381123,
+            "usd": 0.002
+          },
+          {
+            "id": "selection2.small.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.01600399991730228,
+            "ms": 0.10223500066786073,
+            "usd": 0.001
+          },
+          {
+            "id": "selection2.small.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.11900000026798807,
+            "ms": 0.012688999049714766,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection2",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.280574+00:00",
+          "included_in": "selection2.small.planner"
+        }
+      },
+      {
+        "case": "selection2",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.281144+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.1274130008823704,
+        "attempts": [
+          {
+            "id": "selection2.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.014002000170876272,
+            "usd": 0.002
+          },
+          {
+            "id": "selection2.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.014802999430685304,
+            "ms": 0.09899900032905862,
+            "usd": 0.001
+          },
+          {
+            "id": "selection2.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.11456299944256898,
+            "ms": 0.01234900082636159,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection2",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.281010+00:00",
+          "included_in": "selection2.mixed.planner"
+        }
+      },
+      {
+        "case": "selection3",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.281580+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.33399399944755714,
+        "attempts": [
+          {
+            "id": "selection3.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.017906999346450903,
+            "usd": 0.002
+          },
+          {
+            "id": "selection3.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.01924900061567314,
+            "ms": 0.296326999887242,
+            "usd": 0.001
+          },
+          {
+            "id": "selection3.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.3169880001223646,
+            "ms": 0.01630500082683284,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection3",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.281241+00:00",
+          "included_in": "selection3.current.planner"
+        }
+      },
+      {
+        "case": "selection3",
+        "plan": "small",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.282186+00:00",
+        "score": 0,
+        "checks": {
+          "reconciles": false
+        },
+        "accepted": false,
+        "corrected": false,
+        "ms": 0.32102499972097576,
+        "attempts": [
+          {
+            "id": "selection3.small.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.015122999684535898,
+            "usd": 0.002
+          },
+          {
+            "id": "selection3.small.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.015853998775128275,
+            "ms": 0.28817500060540624,
+            "usd": 0.001
+          },
+          {
+            "id": "selection3.small.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.3053309992537834,
+            "ms": 0.015083000107551925,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection3",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.281858+00:00",
+          "included_in": "selection3.small.planner"
+        }
+      },
+      {
+        "case": "selection3",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.282462+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.15760799942654558,
+        "attempts": [
+          {
+            "id": "selection3.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.013589999070973136,
+            "usd": 0.002
+          },
+          {
+            "id": "selection3.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.014231000022846274,
+            "ms": 0.0973269998212345,
+            "usd": 0.001
+          },
+          {
+            "id": "selection3.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.11232900033064652,
+            "ms": 0.044667998736258596,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.selection3",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.282299+00:00",
+          "included_in": "selection3.mixed.planner"
+        }
+      }
+    ],
+    "holdout": [
+      {
+        "case": "holdout0",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.285612+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.36804500086873304,
+        "attempts": [
+          {
+            "id": "holdout0.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.020770999981323257,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout0.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.021813000785186887,
+            "ms": 0.32944700069492683,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout0.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.3526720010995632,
+            "ms": 0.014682000255561434,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout0",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.285227+00:00",
+          "included_in": "holdout0.current.planner"
+        }
+      },
+      {
+        "case": "holdout0",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.286161+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.26211499971395824,
+        "attempts": [
+          {
+            "id": "holdout0.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.07014500079094432,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout0.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.0712569999450352,
+            "ms": 0.17400300021108706,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout0.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.2464419994794298,
+            "ms": 0.014912000551703386,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout0",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.285889+00:00",
+          "included_in": "holdout0.mixed.planner"
+        }
+      },
+      {
+        "case": "holdout1",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.286636+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.20664200019382406,
+        "attempts": [
+          {
+            "id": "holdout1.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.018627999452291988,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout1.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.019889999748556875,
+            "ms": 0.17062700135284103,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout1.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.19166899983247276,
+            "ms": 0.014372000805451535,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout1",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.286422+00:00",
+          "included_in": "holdout1.current.planner"
+        }
+      },
+      {
+        "case": "holdout1",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.286913+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.16328700075973757,
+        "attempts": [
+          {
+            "id": "holdout1.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.0434260000474751,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout1.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.04416699994180817,
+            "ms": 0.10534900138736703,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout1.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.15046699991216883,
+            "ms": 0.012209000487928279,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout1",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.286744+00:00",
+          "included_in": "holdout1.mixed.planner"
+        }
+      },
+      {
+        "case": "holdout2",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.288035+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.6063250002625864,
+        "attempts": [
+          {
+            "id": "holdout2.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.015553001503576525,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout2.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.016515001334482804,
+            "ms": 0.568346998989,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout2.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.5864250015292782,
+            "ms": 0.01916899964271579,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout2",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.287418+00:00",
+          "included_in": "holdout2.current.planner"
+        }
+      },
+      {
+        "case": "holdout2",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.289024+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.43978400026389863,
+        "attempts": [
+          {
+            "id": "holdout2.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.07377200017799623,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout2.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.07485300011467189,
+            "ms": 0.34717400012596045,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout2.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "unigram@1",
+            "start_ms": 0.4233489999023732,
+            "ms": 0.015784000424901024,
+            "usd": 0.005
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout2",
+          "label": "summary",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.288573+00:00",
+          "included_in": "holdout2.mixed.planner"
+        }
+      },
+      {
+        "case": "holdout3",
+        "plan": "current",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.289308+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.1332809988525696,
+        "attempts": [
+          {
+            "id": "holdout3.current.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.014031000318937004,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout3.current.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.014721999832545407,
+            "ms": 0.10457799908181187,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout3.current.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.12013099876639899,
+            "ms": 0.012619000699487515,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout3",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.289169+00:00",
+          "included_in": "holdout3.current.planner"
+        }
+      },
+      {
+        "case": "holdout3",
+        "plan": "mixed",
+        "revision": "uat-1",
+        "effective": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "observed_at": "2026-12-28T05:04:26.289529+00:00",
+        "score": 1,
+        "checks": {
+          "reconciles": true
+        },
+        "accepted": true,
+        "corrected": false,
+        "ms": 0.11587500011955854,
+        "attempts": [
+          {
+            "id": "holdout3.mixed.planner",
+            "stage": "planner",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "rules@1",
+            "start_ms": 0,
+            "ms": 0.011587999324547127,
+            "usd": 0.002
+          },
+          {
+            "id": "holdout3.mixed.sql",
+            "stage": "sql",
+            "kind": "tool",
+            "status": "ok",
+            "deployment": null,
+            "start_ms": 0.012198999684187584,
+            "ms": 0.09036600022227503,
+            "usd": 0.001
+          },
+          {
+            "id": "holdout3.mixed.draft",
+            "stage": "draft",
+            "kind": "model",
+            "status": "ok",
+            "deployment": "bigram@1",
+            "start_ms": 0.10331600060453638,
+            "ms": 0.012087999493815005,
+            "usd": 0.02
+          }
+        ],
+        "evaluation_usd": 0.001,
+        "choice": {
+          "event": "obs.holdout3",
+          "label": "breakdown",
+          "revision": "intent-1",
+          "at": "2026-12-28T05:04:26.289408+00:00",
+          "included_in": "holdout3.mixed.planner"
+        }
+      }
+    ],
+    "frozen": "e98d8c1e4ac26e1879ff4de7b81d49c6921e797f2cbf20cccbf7069951f83c8d"
+  },
+  "result": {
+    "optimized": "mixed",
+    "single_status": "infeasible",
+    "ordered": [
+      "mixed",
+      "current"
+    ],
+    "selection": {
+      "current": {
+        "groups": {
+          "summary": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.8388360001845285,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          },
+          "breakdown": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.33399399944755714,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          }
+        },
+        "errors": [],
+        "usd_per_accepted": 0.023,
+        "execution": {
+          "classification": 0.0,
+          "model": 0.022,
+          "tool": 0.001
+        },
+        "overall": {
+          "n": 4,
+          "acceptance": 1.0,
+          "score": 1.0,
+          "p95_ms": 0.8388360001845285,
+          "critical": 0,
+          "retries": 0,
+          "fallbacks": 0,
+          "fallback_usd": 0.0,
+          "usd_per_accepted": 0.023,
+          "required": 4,
+          "defaulted": 0
+        },
+        "cohorts": {}
+      },
+      "small": {
+        "groups": {
+          "summary": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.16674100152158644,
+            "corrections": 0.0,
+            "usd": 0.016,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.008,
+            "defaulted": 0
+          },
+          "breakdown": {
+            "n": 2,
+            "required": 2,
+            "accepted": 0,
+            "acceptance": 0.0,
+            "score": 0.0,
+            "p95_ms": 0.32102499972097576,
+            "corrections": 0.0,
+            "usd": 0.016,
+            "critical": 2,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": null,
+            "defaulted": 0
+          }
+        },
+        "errors": [
+          "breakdown: critical failure",
+          "breakdown: quality"
+        ],
+        "usd_per_accepted": 0.01,
+        "execution": {
+          "classification": 0.0,
+          "model": 0.008749999999999999,
+          "tool": 0.00125
+        },
+        "overall": {
+          "n": 4,
+          "acceptance": 0.8,
+          "score": 0.8,
+          "p95_ms": 0.32102499972097576,
+          "critical": 2,
+          "retries": 0,
+          "fallbacks": 0,
+          "fallback_usd": 0.0,
+          "usd_per_accepted": 0.01,
+          "required": 4,
+          "defaulted": 0
+        },
+        "cohorts": {}
+      },
+      "mixed": {
+        "groups": {
+          "summary": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.1274130008823704,
+            "corrections": 0.0,
+            "usd": 0.016,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.008,
+            "defaulted": 0
+          },
+          "breakdown": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.15760799942654558,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          }
+        },
+        "errors": [],
+        "usd_per_accepted": 0.011,
+        "execution": {
+          "classification": 0.0,
+          "model": 0.01,
+          "tool": 0.001
+        },
+        "overall": {
+          "n": 4,
+          "acceptance": 1.0,
+          "score": 1.0,
+          "p95_ms": 0.15760799942654558,
+          "critical": 0,
+          "retries": 0,
+          "fallbacks": 0,
+          "fallback_usd": 0.0,
+          "usd_per_accepted": 0.011,
+          "required": 4,
+          "defaulted": 0
+        },
+        "cohorts": {}
+      }
+    },
+    "candidate": "mixed",
+    "fixed": "current",
+    "holdout": [
+      "current",
+      "mixed"
+    ],
+    "scope": "b37cd8e8b3a08e19fcbdb894670a0b2b1c950c56ca30638d859f404f24b00dfc",
+    "selection_pin": "ec5623898c4ea152cfd0152b74e3443d9805c08f4a97595f2d473f2c58665637",
+    "search": {
+      "possible": 4,
+      "measured": 3,
+      "complete": false
+    },
+    "entry": {
+      "source": "local-sql",
+      "revision": "intent-1",
+      "mode": "recording",
+      "policy_id": "25bea9b73f51ed52fa6caa31928f3cb923b010e2955baae48fa755068a6cbb6c",
+      "default": null,
+      "assignments": {
+        "f92f05cd9a851cbd4d5a81d29fe7fd5792f5a37764b79ec48c3c589f68bd0a49": {
+          "planner": "rules@1",
+          "draft": "bigram@1"
+        },
+        "c30f55cdce30160a10e9efd52c76297a1c3c26b91dd135b2813ae12215c34fbb": {
+          "planner": "rules@1",
+          "draft": "unigram@1"
+        }
+      },
+      "lookup": {
+        "current": {
+          "summary": "f92f05cd9a851cbd4d5a81d29fe7fd5792f5a37764b79ec48c3c589f68bd0a49",
+          "breakdown": "f92f05cd9a851cbd4d5a81d29fe7fd5792f5a37764b79ec48c3c589f68bd0a49"
+        },
+        "small": {
+          "summary": "c30f55cdce30160a10e9efd52c76297a1c3c26b91dd135b2813ae12215c34fbb",
+          "breakdown": "c30f55cdce30160a10e9efd52c76297a1c3c26b91dd135b2813ae12215c34fbb"
+        },
+        "mixed": {
+          "summary": "c30f55cdce30160a10e9efd52c76297a1c3c26b91dd135b2813ae12215c34fbb",
+          "breakdown": "f92f05cd9a851cbd4d5a81d29fe7fd5792f5a37764b79ec48c3c589f68bd0a49"
+        }
+      },
+      "references": 0,
+      "disagreements": 0,
+      "roles": {
+        "current": "current",
+        "single": null,
+        "fixed": "current",
+        "optimized": "mixed"
+      },
+      "single_status": "infeasible",
+      "eligible": [
+        "current",
+        "mixed"
+      ],
+      "savings_per_accepted": {
+        "single_to_fixed": null,
+        "fixed_to_optimized": 0.012,
+        "current_to_candidate": 0.012
+      }
+    },
+    "status": "qualified",
+    "reasons": [],
+    "validation": {
+      "current": {
+        "groups": {
+          "summary": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.6063250002625864,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          },
+          "breakdown": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.20664200019382406,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          }
+        },
+        "errors": [],
+        "usd_per_accepted": 0.023,
+        "execution": {
+          "classification": 0.0,
+          "model": 0.022,
+          "tool": 0.001
+        },
+        "overall": {
+          "n": 4,
+          "acceptance": 1.0,
+          "score": 1.0,
+          "p95_ms": 0.6063250002625864,
+          "critical": 0,
+          "retries": 0,
+          "fallbacks": 0,
+          "fallback_usd": 0.0,
+          "usd_per_accepted": 0.023,
+          "required": 4,
+          "defaulted": 0
+        },
+        "cohorts": {}
+      },
+      "mixed": {
+        "groups": {
+          "summary": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.43978400026389863,
+            "corrections": 0.0,
+            "usd": 0.016,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.008,
+            "defaulted": 0
+          },
+          "breakdown": {
+            "n": 2,
+            "required": 2,
+            "accepted": 2,
+            "acceptance": 1.0,
+            "score": 1.0,
+            "p95_ms": 0.16328700075973757,
+            "corrections": 0.0,
+            "usd": 0.046,
+            "critical": 0,
+            "retries": 0,
+            "fallbacks": 0,
+            "fallback_usd": 0.0,
+            "usd_per_accepted": 0.023,
+            "defaulted": 0
+          }
+        },
+        "errors": [],
+        "usd_per_accepted": 0.011,
+        "execution": {
+          "classification": 0.0,
+          "model": 0.01,
+          "tool": 0.001
+        },
+        "overall": {
+          "n": 4,
+          "acceptance": 1.0,
+          "score": 1.0,
+          "p95_ms": 0.43978400026389863,
+          "critical": 0,
+          "retries": 0,
+          "fallbacks": 0,
+          "fallback_usd": 0.0,
+          "usd_per_accepted": 0.011,
+          "required": 4,
+          "defaulted": 0
+        },
+        "cohorts": {}
+      }
+    },
+    "experiment": {
+      "selection": {
+        "execution_usd": 0.186,
+        "evaluation_usd": 0.012,
+        "completed": 12,
+        "entry_usd": 0.0,
+        "entry_count": 4
+      },
+      "holdout": {
+        "execution_usd": 0.154,
+        "evaluation_usd": 0.008,
+        "completed": 8,
+        "entry_usd": 0.0,
+        "entry_count": 4
+      },
+      "total_usd": 0.36
+    },
+    "unit": "USD/accepted final answer",
+    "excludes": [
+      "implementation",
+      "future evaluation",
+      "support",
+      "maintenance"
+    ]
+  },
+  "id": "11192055014c8467670958c7b2b8e62fbafcaed133aa56ee1c431b012fbf279f"
+}

@@ -12,6 +12,8 @@
 
 [Quick start](#quick-start) · [Studio guide](docs/WORKSPACE.md) · [Compatibility](docs/HANDOFF.md) · [All guides](#guide-index) · [Routing Decision Engine](https://chethan-space.vercel.app/frameworks/routing-decision-engine)
 
+**Does class-based routing beat the best global fixed plan?** Check the original entry decision, then compare the extra savings with the cost of maintaining the assignments. [Review the evidence and read the verdict](docs/ENTRY.md).
+
 ## Install Routing Decider
 
 Use Python 3.10 or newer and Git in a fresh virtual environment.

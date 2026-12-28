@@ -215,6 +215,7 @@ def settlement(p, snapshot, prior=None):
     lines = snapshot["lines"]
     require(type(lines) is list, "Supply all supplemental costs")
     saved = {a["attempt"] for a in attempts(p)}
+    saved.update(event["id"] for event in scope.get("entry", {}).get("events", {}).values())
     extra, reserved, unresolved = {}, [], 0
     for line in lines:
         fields(line, ["id", "kind", "usd", "reserved_usd"])
@@ -252,6 +253,10 @@ def review(p, ledger, mapping=None, rates=None, prior=None):
         return settlement(p, ledger, prior)
     else:
         result = match_records(p, ledger)
+    if "entry" in p["result"]:
+        # Supplemental attempt reconciliation is separate from the immutable entry ledger.
+        result["entry_usd"] = p["result"]["experiment"]["holdout"]["entry_usd"]
+        result["entry_count"] = p["result"]["experiment"]["holdout"]["entry_count"]
     result["blocked"] = bool(result["missing"] or result["rejected"])
     return result
 
