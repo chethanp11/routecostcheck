@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             p.set_default_timeout(5000)
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.on("dialog", lambda d: d.accept())
+            p.add_init_script("window.showSaveFilePicker = undefined")
             p.goto(url)
             return p
 
@@ -146,15 +147,41 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q.click("#pin")
             expect(q.locator("#dash")).to_contain_text("$4,800")
             expect(q.locator("#dash")).to_contain_text("Shared entry work")
+            expect(q.get_by_role("main",name="Routing Decider investment assessment")).to_be_visible()
             q.fill("#f-rate", "150")
+            expect(q.locator("#draftState")).to_contain_text("Unsaved")
             q.click("#again")
             expect(q.locator("#dash")).to_contain_text("$-2,400")
             assert q.locator(".assignments").text_content() == diagram
+            q.select_option("#hist", index=1)
+            q.click("#compare")
+            expect(q.locator("#comparison")).to_contain_text("$4,800")
+            expect(q.locator("#comparison")).to_contain_text("$-2,400")
+            q.fill("#name", "branch")
+            q.click("#fork")
+            expect(q.locator("#hist")).to_contain_text("branch")
+            q.click("#undo")
+            expect(q.locator("#hist")).to_contain_text("undo-")
             q.click("#restore")
             expect(q.locator("#f-rate")).to_have_value("60")
+            q.fill("#unitProjection", "0.02")
+            q.click("#again")
+            expect(q.locator("#dash")).to_contain_text("Projection only")
+            q.click("#restore")
+            expect(q.locator("#unitProjection")).to_have_value("")
             q.click("#report")
             q.click("#close")
             q.click("#report")
+            q.evaluate("() => {window.showSaveFilePicker = async () => {throw new DOMException('stop','AbortError')};}")
+            q.click("#csv")
+            expect(q.locator("#saveStatus")).to_contain_text("Cancelled")
+            q.evaluate("() => {window.showSaveFilePicker = async () => ({createWritable:async()=>{throw Error('write')}});}")
+            q.click("#csv")
+            expect(q.locator("#saveStatus")).to_contain_text("Could not save")
+            q.evaluate("window.showSaveFilePicker = undefined")
+            with q.expect_download() as csv_file:
+                q.press("#csv", "Enter")
+            assert "USD over horizon,4800" in csv_file.value.path().read_text()
             with q.expect_download() as event:
                 q.click("#json")
             saved_doc = json.loads(event.value.path().read_bytes())
@@ -178,6 +205,8 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             offline = tab(saved.as_uri())
             expect(offline.locator("h1")).to_contain_text("controlled pilot")
             assert "holdout0" not in offline.content()
+            offline.emulate_media(media="print")
+            assert len(offline.pdf(format="A4")) > 10000
             offline.close()
             assert not q.evaluate("document.documentElement.scrollWidth>innerWidth")
             q.close()
@@ -290,6 +319,14 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator("#missing")).to_contain_text("Upstream blockers")
             expect(q.locator("#proof")).to_contain_text("critical failure")
             expect(q.locator("#economics")).to_be_hidden()
+            q.click("#report")
+            with q.expect_download() as held:
+                q.click("#html")
+            held_path = work / "held.html"
+            held.value.save_as(held_path)
+            held_page = tab(held_path.as_uri())
+            expect(held_page.locator("h1")).to_contain_text("gather evidence")
+            held_page.close()
             assert not errors, errors
             print(
                 "Verified local transfer, file, restart, pin, report and ledger at",

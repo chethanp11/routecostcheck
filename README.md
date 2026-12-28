@@ -16,6 +16,10 @@
 
 [Confirm the pricing revision and saved receipt](docs/HANDOFF.md#check-a-saved-receipt) when moving a plan between installations.
 
+Both [Routing Optimizer](https://github.com/chethanp11/routing-optimizer) and Routing Decider are Engineering Tools. The framework explains the decision. Neither tool changes the running application. A compatible owner recording works independently.
+
+[Compare saved scenarios and export a decision](docs/WORKSPACE.md#compare-and-share-a-scenario) · [Integration checks and limits](docs/INTEGRATIONS.md)
+
 ## Install Routing Decider
 
 Use Python 3.10 or newer and Git in a fresh virtual environment.

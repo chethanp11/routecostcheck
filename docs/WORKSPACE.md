@@ -27,15 +27,7 @@ Open **Preview file** with a read-only summary downloaded from Routing Optimizer
 
 **A summary cannot become a plan.** A blocked nomination is different. You can open it for diagnosis, inspect the failed checks and return to Routing Optimizer for fresh evidence. Entering cheaper labour or higher volume cannot fix failed quality.
 
-### Local verification
-
-We passed six summaries through both Studios at 360 and 1280 pixels. The tests used local model inference and historical files. No paid model or search API was called.
-
-- **Langflow** supplied two four-request summaries from a fixed LFX graph. We separately imported a frozen diagnostic recording. One of the two fresh incumbent answers failed the exact-answer check and costs were unknown. Routing Decider returned **gather evidence**, with no investment comparison.
-- **Open Deep Research** reached its report node on two local runs with search disabled. Each made three recorded calls. The second changed the report model and reported one truncated call. Neither run supplied a final grade.
-- **Princeton HAL** supplied two historical SciCode runs with 288 and 284 distinct model calls. The second had 65 graded tasks and only 64 with traces and timings. The preview preserved both denominators and left cost unknown.
-
-These checks establish the read-only and blocked paths. A positive investment recommendation still requires matched quality, a qualified nomination, reconciled execution and evaluation charges, and owner-supplied business inputs. [Run details and archive conversion](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#inspect-external-evidence).
+Read the [integration notes](INTEGRATIONS.md) for coverage and tested application versions.
 
 ### Read the assignment map
 
@@ -100,7 +92,7 @@ Rebuild charges from billed USD or measured tokens and USD per million using 60-
 
 ## Verify a checkout
 
-Record `git rev-parse HEAD` for each checkout. Use the [pinned Optimizer](HANDOFF.md) and a clean Decider 0.2.0 revision. From the Decider checkout with Python 3.10+, setuptools 77.0.3+ and wheel, run
+Record `git rev-parse HEAD` for each checkout. Use the [pinned Optimizer](HANDOFF.md) and a clean Decider 0.7.0 checkout. From the Decider checkout with Python 3.10+, setuptools 77.0.3+ and wheel, run
 
 ```sh
 python -m unittest discover
@@ -114,3 +106,38 @@ python scripts/check_studio.py /tmp/routing-pair ../routing-optimizer
 ```
 
 The Linux browser check drives clean installations at two viewport widths. The local application runs SQL and text classification on test inputs. The tests exercise handoff and financial reversals. Owner-specific production quality, billing and external integrations require independent validation.
+
+## Compare and share a scenario
+
+1. **Pin current scenario** before changing financial assumptions. Give it an opaque name. The pin retains the result, evidence ID, calculation version, timestamp and assumptions at save time.
+2. Edit effort, upkeep or monthly accepted volume. **Recompute** updates the forecast locally. **Duplicate scenario** and **Save as** create named revisions in the same assessment. **Compare version** shows an earlier forecast without changing your inputs.
+3. **Undo last save**, **Restore pinned** or **Restore version** creates a new revision using the selected assumptions and the latest reconciled charges. Previous revisions stay available. Pre-0.7.0 history can restore inputs but has no archived calculation. Recompute and pin again to keep the full result.
+4. A proposal for a different execution price belongs in **Optional projection**. Enter the proposed USD per accepted answer. This estimates the change against the incumbent over the supplied active months and withholds implementation advice. Request a new ranking and matched grades from Routing Optimizer. Do the same after a deployment, classifier, quality rule or unsupported workload change.
+5. **Preview report** shows the saved revision and pin. Export offline HTML, JSON or financial CSV. Cancel to keep working. If a browser delegates downloads, check its download list. A stale tab must reopen the latest version. A failed write can be retried.
+
+```mermaid
+flowchart TD
+ A[Verified nomination] --> B[Pin baseline economics]
+ B --> C{What changed?}
+ C -->|Effort or volume| D[Recompute locally]
+ C -->|Execution price| E[Projection only]
+ C -->|Model or quality rule| F[Request new evidence]
+ E --> F
+ D --> G[Compare saved revisions]
+ G --> H{Keep the change?}
+ H -->|Yes| I[Preview and export]
+ H -->|No| J[Restore as new revision]
+ J --> G
+```
+
+Keep opaque identifiers and reviewed business inputs only. The report excludes individual case records, attempts, raw provider content and source-column mappings. Check all aliases and financial amounts before sharing. The CSV labels unknown values, preserves negative numbers and quotes formula-like text. HTML includes measured quality, source date, investment, monthly flows and payback. A missing or stale input keeps the recommendation on hold.
+
+For offline automation use original evidence and your own assumption files.
+
+```sh
+routing-decider --nomination plan.json --inputs revised.json --pinned original.json --output decision.html
+routing-decider --nomination plan.json --inputs revised.json --pinned original.json --csv --output costs.csv
+routing-decider --nomination plan.json --inputs revised.json --pinned original.json --json --output decision.json
+```
+
+The CLI writes new files only. Without a pin or output file, `--json` preserves the local API result for automation, including reconciliation metadata. Use a report file for sharing.

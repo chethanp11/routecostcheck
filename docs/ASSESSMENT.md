@@ -22,7 +22,7 @@ The sample handles 800 routine and 200 complex requests per month. Every design 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Current single model | $40 | $0 | $0 | $480 | $0.0400 |
 | Fixed specialists | $30 | $0 | $0 | $360 | $0.0300 |
-| Selective | $25.20 | $1 | $36 | $350.40 | $0.0292 |
+| Optimized Routing | $25.20 | $1 | $36 | $350.40 | $0.0292 |
 
 Switching from the incumbent appears to save $129.60. Fixed specialists already account for $120 of that. **Routing adds just $9.60** over the year. Its $3.80 monthly advantage recovers $30 of engineering and $6 of release checks in month 10.
 
@@ -60,7 +60,7 @@ Marked teaching inputs remain diagnostic even after confirmation. Start a new pr
 | `window` and `as_of` | Observation start and end as two ISO dates, then the assessment date on or after the window. Use a consistent monthly basis across designs. No automatic scaling from a test sample. |
 | `stages` and `models` | Ordered stage IDs. Give each model a unique provider, deployment and revision combination, plus its `eligible` stages. Optional `limits` for `context_tokens` and `output_tokens` require corresponding per-attempt `peaks`. |
 | `groups` | Monthly `requests` and common service limits for each cohort. Keep the same mix for every design. |
-| `incumbent` and `designs` | Identify the current design. Give each design a version, all groups and a cost ledger. A comparison can omit a selective proposal entirely. |
+| `incumbent` and `designs` | Identify the current design. Give each design a version, all groups and a cost ledger. A comparison can omit an Optimized Routing proposal entirely. |
 | `forecast` | Positive integer `months`, `basis` of `flat` and `allocation` of `upfront` or `straight_line`. Allocation changes the monthly presentation. Total spend stays the same. Run a separate profile for a changed scenario. |
 | `experiment` | Optional `observed_usd`, `simulated_usd` and `limit_usd` describe the test separately from the forecast. |
 

@@ -1,4 +1,4 @@
-"""Command-line assessment using the same inputs as the Python API."""
+"""Routing Decider · Model Routing Toolkit · Step 2. Assess whether Optimized Routing covers implementation and recurring costs."""
 
 import sqlite3
 import argparse
@@ -45,7 +45,7 @@ def main(argv=None):
         parser.error(
             "Examples retired. Use studio, --nomination FILE or --blank-profile."
         )
-    parser.epilog = "Start routing-decider studio or use --nomination FILE [--inputs FILE] [--json]."
+    parser.epilog = "Start routing-decider studio or use --nomination FILE [--inputs FILE] [--pinned FILE] [--json | --csv]."
     args = None
     try:
         if command(argv):
@@ -86,7 +86,7 @@ def main(argv=None):
             else:
                 print(
                     "Routing Decider | recorded attempts only |",
-                    result["status"],
+                    "Pilot Optimized Routing" if result["status"] == "pilot_selective" else result["status"],
                     "| synthetic" if result["synthetic"] else "",
                 )
                 for group in result["groups"]:
@@ -132,12 +132,12 @@ def main(argv=None):
                     "Routing Decider |",
                     "synthetic" if result["synthetic"] else "user",
                     "assessment |",
-                    result["status"],
+                    "Pilot Optimized Routing" if result["status"] == "pilot_selective" else result["status"],
                 )
                 for key, row in result["rows"].items():
                     print(
                         key,
-                        row["kind"],
+                        "Optimized Routing" if row["kind"] == "selective" else row["kind"],
                         "monthly model USD",
                         row["model_usd"],
                         "total USD",

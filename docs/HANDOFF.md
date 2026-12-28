@@ -1,6 +1,6 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/e5244cac09e9c39fbd8d7adab3ddf7782ce3dc66)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002)
 
 Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
@@ -57,6 +57,7 @@ See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/m
 
 | Installed pair | Behaviour |
 | --- | --- |
+| Routing Optimizer 0.7.0 and Routing Decider 0.7.0 | Same evidence formats through version 4. New saved scenarios include versioned results. |
 | Routing Optimizer 0.6.1 and Routing Decider 0.6.1 | Reads `routing-nomination/4` with [pricing and receipt checks](#check-a-saved-receipt). Supports the previous formats. |
 | Routing Optimizer 0.6.0 and Routing Decider 0.6.0 | [Version 3 entry evidence](ENTRY.md). Earlier fixed plans remain supported. Earlier variable plans are diagnostic only. |
 | Routing Optimizer 0.5.0 and Routing Decider 0.5.0 | Reads fixed `routing-nomination/1` and owner-contract `routing-nomination/2` files. Version 2 requires a compatible receiver. |
@@ -69,7 +70,7 @@ See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/m
 Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@e5244cac09e9c39fbd8d7adab3ddf7782ce3dc66
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002
 python -m pip install git+https://github.com/chethanp11/routing-decider.git
 routing-optimizer studio
 ```
@@ -127,3 +128,7 @@ sequenceDiagram
 **If the confirmation window closes**, retry from the same Optimizer plan in the same local environment. The receiver checks the saved evidence before acknowledging it. The check reads only the configured workspace and never creates an assessment. A missing or removed assessment needs fresh confirmation. Damaged evidence cannot receive a successful acknowledgement. For separate installations, save the original file, preview it and confirm it in Decider. Never strip fields to force a version downgrade.
 
 The installed checks cover transfer, cancellation, repeat confirmation, missing acknowledgements and file reimport. The application used in automation supplies test charges. For acceptance against actual expenditure, match the evidence to an authorised billing record and final grades from the same application run. Keep the billing record private.
+
+## Upgrade without rewriting evidence
+
+Use `routing-decider studio` with a supported original nomination. For an unsupported version, upgrade the reader or export again from the source recording. Never relabel a file or change its evidence ID. Optimized Routing is the approach. Older machine-readable profile values `selective` and `pilot_selective` remain stable for consumers of that legacy format. New human-facing labels use Optimized Routing. The historical video examples explain the method. Follow the current commands above for the installed tools.

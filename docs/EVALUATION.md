@@ -60,7 +60,7 @@ The table assumes four tasks that each run once, with 100 cases per approved tas
 | Design | Supported pairs | Possible assignments | Initial runs | Rewrite coding prompt | Rewrite summary prompt |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Fixed per task | 4 | 1 | 400 | 100 | 100 |
-| **Selective for coding** | **5** | **2** | **500** | **200** | **100** |
+| **Optimized Routing for coding** | **5** | **2** | **500** | **200** | **100** |
 | Any of four models per task | 16 | 256 | 1,600 | 400 | 400 |
 
 The path count is an upper bound. Choose workflow tests based on risk and which paths can occur. [Plan component tests for a release](../SELECTIVE_ROUTING.md#3-plan-release-tests) and measure human review and elapsed time separately.

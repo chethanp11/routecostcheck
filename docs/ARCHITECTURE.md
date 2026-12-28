@@ -108,7 +108,7 @@ Start with the in-process library for one application. A shared service becomes 
 
 ## Why limit the primary models?
 
-For one task and *M* candidate models, the planner compares at most *M* single models and *M(M−1)/2* pairs. It uses existing evidence to score these choices. It makes no live model calls. Without a reserve, a fixed task offers one assignment, a selective task offers two. If *K* tasks each have two alternatives and every task runs once, there are at most 2ᴷ assignments across the workflow.
+For one task and *M* candidate models, the planner compares at most *M* single models and *M(M−1)/2* pairs. It uses existing evidence to score these choices. It makes no live model calls. Without a reserve, a fixed task offers one assignment, a task using Optimized Routing offers two. If *K* tasks each have two alternatives and every task runs once, there are at most 2ᴷ assignments across the workflow.
 
 A reserve adds one possible model assignment for its task. The release planner counts it when you supply `task_fallbacks`. Review is an application action and adds no model pair.
 

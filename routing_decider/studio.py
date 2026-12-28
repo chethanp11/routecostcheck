@@ -8,6 +8,7 @@ from .local import Source, Store, encode, launch, parse, server
 from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
+from . import scenarios
 from .baseline import inspect_baseline
 from ._contract import nominate, PATH_SCHEMA, ENTRY_SCHEMA, PRICED_SCHEMA, needs_entry
 
@@ -55,10 +56,16 @@ def report(p, x, pin=None):
     return _report(validate(p), x, pin)
 
 
-def _report(p, x, pin, evidence=None):
+def _report(p, x, pin, evidence=None, saved_pin=None):
     s = p["evidence"]["scope"]
-    return dict(
-        schema="routing-review/1",
+    result = calculate(p, x, evidence)
+    prior = saved_pin or (calculate(p, pin, evidence) if pin is not None else None)
+    return scenarios.safe_document(dict(
+        schema="routing-review/1", product="Routing Decider", approach="Optimized Routing",
+        engine=scenarios.ENGINE, basis="USD per accepted final answer. Forecast only.",
+        uncertainty="Measured holdout only. Future volume, rates and upkeep are supplied projections.",
+        gaps=[c["field"] for c in result["checks"] if c["reason"]],
+        changes=scenarios.differences(pin, x) if pin is not None else [],
         application=s["application"],
         source=s["source"],
         date=s["as_of"],
@@ -66,56 +73,82 @@ def _report(p, x, pin, evidence=None):
         evidence=s["evidence"],
         quality=p["result"]["validation"],
         **({"handoff": p["result"]["handoff"]} if "handoff" in p["result"] else {}),
-        result=calculate(p, x, evidence),
-        pinned=calculate(p, pin, evidence) if pin is not None else None,
-    )
+        result=result, pinned=prior,
+    ))
 
 
 def printable(doc):
-    def show(obj):
-        if isinstance(obj, dict):
-            return (
-                "<table>"
-                + "".join(
-                    "<tr><th>"
-                    + html.escape(str(k))
-                    + "</th><td>"
-                    + show(v)
-                    + "</td></tr>"
-                    for k, v in obj.items()
-                )
-                + "</table>"
-            )
-        if isinstance(obj, list):
-            if obj and isinstance(obj[0], dict):
-                return (
-                    "<table><tr>"
-                    + "".join("<th>" + html.escape(k) + "</th>" for k in obj[0])
-                    + "</tr>"
-                    + "".join(
-                        "<tr>"
-                        + "".join("<td>" + show(row[k]) + "</td>" for k in obj[0])
-                        + "</tr>"
-                        for row in obj
-                    )
-                    + "</table>"
-                )
-            return html.escape(", ".join(map(str, obj)))
-        return html.escape(str(obj if obj is not None else "—"))
+    """Offline report with flat, printable tables and the same revision as CSV/JSON."""
+    def esc(v):
+        return html.escape("Unknown" if v is None else str(v))
 
-    result = doc["result"]
-    return (
-        '<!doctype html><html lang="en"><meta charset="utf-8"><title>Routing Decider</title>'
-        "<style>body{font:15px system-ui;color:#143659;margin:4%}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd6e3;text-align:left;padding:.3em;overflow-wrap:anywhere;vertical-align:top}th{background:#edf5fc}tr{break-inside:avoid}@media print{body{font-size:9pt}}</style>"
-        "<h1>Routing Decider · "
-        + html.escape(result["status"])
-        + "</h1><p>"
-        + html.escape(result["next"])
-        + "</p>"
-        "<p>Forecast only · USD per accepted answer and USD by month. Month 0 is setup. Benchmark spend excluded. Shared unchanged costs cancel. Missing costs or unresolved quality withhold investment advice. No raw requests or attempt records.</p>"
-        + show(doc)
-        + "</html>"
-    )
+    def table(labels, rows):
+        head = "".join("<th scope=col>" + esc(x) + "</th>" for x in labels)
+        body = "".join("<tr>" + "".join("<td>" + esc(v) + "</td>" for v in row) + "</tr>"
+                       for row in rows)
+        return "<table><thead><tr>" + head + "</tr></thead><tbody>" + body + "</tbody></table>"
+
+    def details(data, prefix=""):
+        for k, v in data.items():
+            if k == "series":
+                continue
+            name = (prefix + " / " if prefix else "") + str(k).replace("_", " ")
+            if isinstance(v, dict):
+                yield from details(v, name)
+            elif isinstance(v, list):
+                for i, item in enumerate(v):
+                    if isinstance(item, dict):
+                        yield from details(item, name + " " + str(i + 1))
+                    else:
+                        yield name, item
+            else:
+                yield name, v
+
+    r = doc["result"]
+    parts = ["""<!doctype html><html lang="en"><meta charset="utf-8"><title>Routing Decider</title>
+<style>
+body{font:15px/1.45 system-ui;color:#153454;margin:4% auto;max-width:64rem;padding:0 1rem;overflow-wrap:anywhere}
+h1{font-size:1.65rem}h2,h3{break-after:avoid;color:#076751}table{width:100%;table-layout:fixed;border-collapse:collapse}
+td,th{padding:.5rem;border-bottom:1px solid #cfdae2;text-align:left;vertical-align:top}
+th{background:#e7eff5}tr{break-inside:avoid}thead{display:table-header-group}
+header{border-top:6px solid #0d7769;padding:1rem 0}small{color:#076751;font-weight:bold}
+@media print{body{font-size:9pt;margin:0}td,th{padding:.25rem}h2{break-before:auto}}
+</style><header><small>Model Routing Toolkit · Step 2 · Optimized Routing</small>""",
+             "<h1>Routing Decider · " + esc(r["status"]) + "</h1><p>" + esc(r["next"]) + "</p>",
+             "<p>Forecast only · " + esc(doc["uncertainty"]) + "</p></header>",
+             table(["Source", "Measurement date", "Workflow revision", "Saved revision"],
+                   [[doc["source"],doc["date"],doc["revision"],doc.get("workspace_revision")]]),
+             "<p>Evidence ID · " + esc(r["plan_id"]) + "</p>"]
+    for label, scenario in (("Current forecast", r), ("Pinned forecast", doc["pinned"])):
+        if not scenario:
+            continue
+        parts.extend(["<h2>" + label + "</h2><p>" + esc(scenario["status"]) + " · " +
+                      esc(scenario["next"]) + "</p>"])
+        if scenario["comparisons"]:
+            parts.append(table(["Against", "Monthly net USD", "First recovery month", "Sustained month",
+                                "Net USD over horizon"],
+                               ((k, c["monthly_net"], c["first"], c["sustained"] if c["sustained"] is not None
+                                 else c["recovery"], c["net"]) for k,c in scenario["comparisons"].items())))
+        parts.append(table(["Item", "USD"], [("Setup", scenario.get("investment")),
+                                           ("Recurring per active month", scenario.get("monthly"))]))
+        parts.append(table(["Check", "Evidence", "Action"],
+                    ((x["unit"], x["status"], x["reason"] or x["action"]) for x in scenario["checks"])))
+    if doc["changes"]:
+        parts.extend(["<h2>Changed inputs</h2>", table(["Input","Pinned","Current"],
+                      ((v["field"],v["before"],v["after"]) for v in doc["changes"]))])
+    parts.extend(["<h2>Measured quality</h2>", table(["Plan","Group","Cases","Accepted","Score","P95 ms"],
+                  ((k,g,x["n"],x["accepted"],x["score"],x["p95_ms"]) for k, plan in doc["quality"].items()
+                   for g,x in plan["groups"].items()))])
+    for label, data in (("Current",r), ("Pinned",doc["pinned"])):
+        if not data:
+            continue
+        for k,c in data["comparisons"].items():
+            parts.extend(["<h2>" + label + " · " + esc(k) + "</h2><p>Month 0 is setup. Benchmark spend is separate.</p>",
+                          table(["Month","Baseline USD","Proposed USD","Cumulative benefit USD"],
+                                ((x["month"], x["baseline"], x["proposed"], x["cumulative"]) for x in c["series"]))])
+    parts.extend(["<h2>Evidence and assumptions</h2><p>USD per accepted answer. Missing values remain unknown.</p>",
+                  table(["Field","Value"], details(doc)), "</html>"])
+    return "".join(parts)
 
 
 def map_envelope(packet, mapping):
@@ -289,33 +322,42 @@ class Workspace:
                 return self.view(obj)
             evidence = self.evidence(data)
             if op == "report":
-                doc = _report(p, data["draft"], data["pin"], evidence)
-                doc.update(workspace_revision=obj["rev"])
-                return dict(html=printable(doc), json=encode(doc))
-            if op in ("save", "pin", "recompute", "check"):
+                doc = _report(p, data["draft"], data["pin"], evidence, scenarios.pinned(data))
+                doc.update(workspace_revision=obj["rev"], pinned_id=data.get("pinned_id"))
+                if data["history"]:
+                    last = scenarios.verify(data["history"][-1], p["id"])
+                    doc["scenario"] = {k:last[k] for k in ("id","created","version") if k in last}
+                return dict(html=printable(doc), json=encode(doc), csv=scenarios.financial_csv(doc))
+            if op == "compare":
+                item = q["index"]
+                require(type(item) == int and 0 <= item < len(data["history"]), "Select a saved version")
+                prior = scenarios.verify(data["history"][item], p["id"])
+                require("result" in prior, "Historical inputs only. Restore and recompute a new version.")
+                return dict(saved=prior["result"], created=prior["created"], engine=prior["engine"],
+                            changes=scenarios.differences(prior["inputs"], data["draft"]))
+            if op in ("save", "fork", "pin", "recompute", "check"):
                 require(not any(i["status"] == "failed" for i in calculate(p, {})["checks"]),
                         "Inspection only. Return to Routing Optimizer for corrected evidence.")
                 x = q["inputs"]
                 result = calculate(p, x, evidence)
                 if op == "check":
                     return result["checks"]
-                data["draft"] = x
-                if op == "pin":
-                    data["pin"] = x
-                name = key(q.get("name") or "revision-" + str(obj["rev"] + 1))
-                data["history"].append(
-                    dict(name=name, inputs=x, revision=result["revision"])
-                )
-            elif op == "restore":
-                item = q["index"]
-                require(
-                    item == "pin"
-                    or (type(item) == int and 0 <= item < len(data["history"])),
-                    "Select a saved version",
-                )
-                x = data["pin"] if item == "pin" else data["history"][item]["inputs"]
+                name = q.get("name") or "revision-" + str(obj["rev"] + 1)
+                prior = data["history"][-1].get("id") if data["history"] else None
+                scenarios.append(data, name, result, obj["rev"] + 1, op, prior)
+            elif op in ("restore", "undo"):
+                item = q.get("index") if op == "restore" else len(data["history"]) - 2
+                require(item == "pin" or (type(item) == int and 0 <= item < len(data["history"])),
+                        "Select a saved version")
+                if item == "pin":
+                    scenarios.pinned(data)
+                    x, parent = data["pin"], data.get("pinned_id")
+                else:
+                    prior = scenarios.verify(data["history"][item], p["id"])
+                    x, parent = prior["inputs"], prior.get("id")
                 require(x is not None, "Pin a scenario first")
-                data["draft"] = x
+                scenarios.append(data, op + "-" + str(obj["rev"] + 1), calculate(p, x, evidence),
+                                 obj["rev"] + 1, op, parent)
             else:
                 raise ValueError("Unknown operation")
             return self.view(self.db.save(obj["title"], data, obj["id"], obj["rev"]))
@@ -353,7 +395,8 @@ class Workspace:
             inputs=d["draft"],
             history=[i["name"] for i in d["history"]],
             result=calculate(p, d["draft"], evidence),
-            pinned=calculate(p, d["pin"], evidence) if d["pin"] is not None else None,
+            pinned=scenarios.pinned(d) or (calculate(p, d["pin"], evidence) if d["pin"] is not None else None),
+            changes=scenarios.differences(d["pin"], d["draft"]) if d["pin"] is not None else [],
         )
 
 
@@ -456,7 +499,10 @@ def command(argv):
     cli.add_argument("--rates", type=Path)
     cli.add_argument("--expense", type=Path)
     cli.add_argument("--output", type=Path)
-    cli.add_argument("--json", action="store_true")
+    formats = cli.add_mutually_exclusive_group()
+    formats.add_argument("--json", action="store_true")
+    formats.add_argument("--csv", action="store_true", help="Export decision costs and gaps")
+    cli.add_argument("--pinned", type=Path, help="Prior assumptions on the same evidence")
     a = cli.parse_args(argv)
     payload = parse(a.nomination.read_bytes())
     packet = nominate(payload) if "frozen" in payload else validate(payload)
@@ -471,14 +517,23 @@ def command(argv):
         snap = parse(a.expense.read_bytes())
         require(snap["schema"] == SNAPSHOT, "Supply an expense snapshot")
         expense = review(packet, snap)
-    doc = _report(packet, parse(a.inputs.read_bytes()) if a.inputs else {}, None,
+    inputs = parse(a.inputs.read_bytes()) if a.inputs else {}
+    if a.json and not a.output and not a.pinned:
+        # Local API-compatible result. Export files use the redacted review contract.
+        print(encode(calculate(packet, inputs, combine(ledger, expense))))
+        return True
+    doc = _report(packet, inputs,
+                  parse(a.pinned.read_bytes()) if a.pinned else None,
                   combine(ledger, expense))
     result = doc["result"]
     if a.output:
-        with a.output.open("x", encoding="utf8") as f:
-            f.write(encode(doc) if a.json else printable(doc))
+        body = scenarios.financial_csv(doc) if a.csv else encode(doc) if a.json else printable(doc)
+        with a.output.open("x", encoding="utf8", newline="") as f:
+            f.write(body)
+    elif a.csv:
+        print(scenarios.financial_csv(doc), end="")
     elif a.json:
-        print(encode(result))
+        print(encode(doc))
     else:
         print(result["technical"], "·", result["status"], "·", result["next"])
         if "preferred" in result:

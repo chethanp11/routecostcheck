@@ -492,6 +492,11 @@ function inputs() {
     else if (f.value !== "")
       x[k] = f.type === "number" ? f.valueAsNumber : f.value;
   }
+  const projected = $("unitProjection");
+  if (projected.value !== "") {
+    if (!projected.validity.valid) throw Error("Enter a nonnegative projected cost.");
+    x.projected_unit_usd = projected.valueAsNumber;
+  }
   if ($("mix")?.value) x.mix = $("mix").value;
   const roles = values("roles");
   if (roles.length) x.roles = roles;
@@ -506,7 +511,9 @@ function fields(obj) {
     obj.plan.mixes.map(k => '<option value="' + esc(k) + '"' +
       (obj.inputs.mix === k ? " selected" : "") + '>' + esc(k) + '</option>').join("") +
     '</select></label>' : "";
-  return selector + entries(obj.plan.labels)
+  return selector + '<label>Optional projection · proposed USD per accepted answer<input id="unitProjection" type="number" step="any" min="0" max="1000000000000" value="' +
+    esc(obj.inputs.projected_unit_usd ?? "") + '"><small>Withholds advice until Optimizer rechecks ranking.</small></label>' +
+    entries(obj.plan.labels)
     .map(([k, v]) => {
       let flag = ["confirmed", "current"].includes(k),
         value = obj.inputs[k];
@@ -660,6 +667,20 @@ function series(v) {
     "</details>"
   );
 }
+function compareScenarios(prior, now, changes, label = "Pinned") {
+  const rows = [[label, prior], ["Current", now]];
+  return (changes.length ? table(["Input", label, "Now"],
+    changes.map(x => [current.plan.labels[x.field] || x.field, x.before, x.after])) :
+    "<p>Same financial inputs.</p>") +
+    table(["Scenario", "Decision", "Quality", "Setup USD", "Upkeep / month", "Gaps"],
+      rows.map(([name, r]) => [name, r.status, r.technical, money(r.investment), money(r.monthly),
+        r.checks.filter(c => c.reason).map(c => c.field).join(", ") || "None"])) +
+    table(["Scenario", "Compared with", "Proposed USD / accepted", "Monthly net", "Sustained payback", "Lifetime net"],
+      rows.flatMap(([name,r]) => entries(r.comparisons).map(([k,c]) =>
+        [name, k, money(r.units[r.candidate]), money(c.monthly_net), c.sustained ?? c.recovery, money(c.net)]))) +
+    "<p>Same validation cases. Future demand, costs and coverage may change. Check the measured sample under final grades.</p>";
+}
+
 function dashboard(obj) {
   const r = obj.result,
     p = obj.pinned;
@@ -669,6 +690,8 @@ function dashboard(obj) {
     "</h2><p>" +
     esc(r.next) +
     "</p>";
+  if (r.projection) s += tiles({"Projected net vs incumbent": money(r.projection.projected_net),
+    "Net at measured prices": money(r.projection.measured_basis_net)}) + "<p>" + up + "</p>";
   if (r.incremental) {
     const i = r.incremental;
     s += "<h3>Proposed plan · net benefit over the supplied horizon</h3>" +
@@ -703,22 +726,7 @@ function dashboard(obj) {
           money(r.savings[k]),
         ]),
       );
-  if (p)
-    s +=
-      "<h3>Changes since pin</h3>" +
-      table(
-        ["Input", "Pinned", "Now"],
-        entries(obj.plan.labels)
-          .filter(([k]) => p.assumptions[k] !== obj.inputs[k])
-          .map(([k, v]) => [v, p.assumptions[k], obj.inputs[k]]),
-      ) +
-      table(
-        ["Scenario", "Decision", "Setup", "Upkeep / month"],
-        [
-          ["Pinned", p.status, money(p.investment), money(p.monthly)],
-          ["Current", r.status, money(r.investment), money(r.monthly)],
-        ],
-      );
+  if (p) s += "<h3>Changes since pin</h3>" + compareScenarios(p, r, obj.changes);
   return (
     s +
     entries(r.comparisons)
@@ -809,6 +817,8 @@ function show(obj) {
     '<label>Scenario ID (optional)<input id="name"></label>' +
     row(
       btn("save", "Save as"),
+      btn("fork", "Duplicate scenario"),
+      obj.history.length > 1 ? btn("undo", "Undo last save") : "",
       '<select aria-label="Saved versions" id="hist">' +
         obj.history
           .map(
@@ -823,9 +833,10 @@ function show(obj) {
           )
           .join("") +
         "</select>",
-      obj.history.length ? btn("restoreHistory", "Restore version") : "",
+      obj.history.length ? btn("restoreHistory", "Restore version") + btn("compare", "Compare version") : "",
     ) +
-    "<p>Changed model, tariff, quality rule or workload mix? Clear the evidence checkbox and save. " +
+    '<div id="comparison"></div><p id="draftState" role="status">Saved · revision ' + obj.rev + '</p>' +
+    "<p>Volume and labour rate edits are local forecasts. Changed model, tariff, quality rule or workload beyond the approved mix? Clear the evidence checkbox and save. " +
     up +
     '</p></div></section><section id="reports"><h2>Share a decision</h2>' +
     btn("report", "Preview report") +
@@ -841,6 +852,9 @@ function show(obj) {
     start.setCustomValidity(start.valueAsNumber > months.valueAsNumber ?
       "First benefit must fall within remaining life" : "");
     dirty = true;
+    $("draftState").textContent = "Unsaved changes";
+    $("comparison").innerHTML = "";
+    if ($("compare")) $("compare").disabled = true;
     const order = ++seq;
     clearTimeout(timer);
     $("dash").innerHTML =
@@ -869,6 +883,7 @@ function show(obj) {
   });
   for (let [id, op] of entries({
     save: "save",
+    fork: "fork",
     pin: "pin",
     calculate: "recompute",
     again: "recompute",
@@ -885,15 +900,26 @@ function show(obj) {
       if (op === "recompute" && $("nextGap")) $("nextGap").click();
       else $("dash").scrollIntoView();
     });
+  bind("compare", async () => {
+    const old = seq, index = Number($("hist").value);
+    const v = await call("compare", {index});
+    if (old !== seq || index !== Number($("hist").value)) return;
+    $("comparison").innerHTML = "<h3>Saved forecast · " + esc(v.created) + "</h3>" +
+      compareScenarios(v.saved, obj.result, v.changes, obj.history[index]);
+  });
+  $("hist").onchange = () => { $("comparison").innerHTML = ""; };
   for (let [id, index] of [
+    ["undo", null],
     ["restore", "pin"],
     ["restoreHistory", null],
   ])
     bind(id, async () => {
-      if (leave())
-        show(
-          await call("restore", { index: index ?? Number($("hist").value) }),
-        );
+      if (!leave()) return;
+      const old = seq;
+      const response = await call(id === "undo" ? "undo" : "restore", {
+        index: index ?? Number($("hist").value)
+      });
+      if (old === seq) show(response);
     });
   bind("report", async () => {
     let old = seq,
@@ -907,25 +933,48 @@ function show(obj) {
       " · Current " +
       (obj.pinned ? "and pinned" : "") +
       " · Opaque IDs and financial inputs included. No raw application records. Review before sharing.</p>" +
+      '<p>Forecast only · ' + esc(JSON.parse(d.json).uncertainty) + '</p>' +
       dashboard(obj) +
       row(
         btn("html", "Export decision report"),
         btn("json", "Save JSON"),
+        btn("csv", "Save financial CSV"),
         btn("close", "Cancel"),
       );
     bind("close", () => {
       $("out").innerHTML = "";
     });
-    bind("html", () =>
-      download(d.html, "decision-v" + obj.rev + ".html", "text/html"),
-    );
-    bind("json", () =>
-      download(
-        d.json,
-        "decision-v" + obj.rev + ".json",
-        "application/json;charset=utf-8",
-      ),
-    );
+    $("out").insertAdjacentHTML("beforeend", '<p id="saveStatus" role="status"></p>');
+    const files = {html: "text/html", json: "application/json;charset=utf-8", csv: "text/csv"};
+    for (const [format, type] of entries(files)) bind(format, async () => {
+      const msg = $("saveStatus");
+      msg.textContent = "";
+      if (old !== seq || dirty) throw Error("Preview this revision again.");
+      const name = "decision-v" + obj.rev + "." + format;
+      try {
+        const handle = window.showSaveFilePicker && navigator.userActivation?.isActive
+          ? await window.showSaveFilePicker({suggestedName: name}) : null;
+        const check = await call("report");
+        if (old !== seq || dirty || !$("saveStatus") || msg !== $("saveStatus") || check[format] !== d[format])
+          throw Error("Reopen the current revision before export.");
+        if (handle) {
+          const stream = await handle.createWritable();
+          try {
+            await stream.write(d[format]);
+            await stream.close();
+          } catch (e) {
+            await stream.abort().catch(() => {});
+            throw e;
+          }
+          msg.textContent = "Saved revision " + obj.rev;
+        } else {
+          download(d[format], name, type);
+          msg.textContent = "Download requested. Check your browser for completion.";
+        }
+      } catch (e) {
+        msg.textContent = e.name === "AbortError" ? "Cancelled" : "Could not save. Reopen or retry.";
+      }
+    });
   });
   window.scrollTo(0, 0);
 }

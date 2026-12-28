@@ -59,7 +59,9 @@ def readiness(packet, inputs):
 
 def check(p, x):
     labels = needed(p)
-    fields(x, [], [*labels, "roles", "exclusions", "mix"])
+    fields(x, [], [*labels, "roles", "exclusions", "mix", "projected_unit_usd"])
+    if "projected_unit_usd" in x:
+        number(x["projected_unit_usd"])
     if "mix" in x:
         require(key(x["mix"]) in p["evidence"]["scope"].get("entry", {}).get("mixes", {}),
                 "Unsupported workload mix. Obtain new evidence from Routing Optimizer.")
@@ -479,6 +481,19 @@ def _calculate(p, x, evidence):
                              if not advantage else
                              "The proposed execution savings do not cover the additional cost "
                              "against the lowest total-cost alternative over this horizon.")
+    if "projected_unit_usd" in x:
+        # A different execution price could change technical ranking. Never endorse this case.
+        change = (D(str(x["projected_unit_usd"])) - units[c]) * v * periods
+        baseline = totals[inc] - totals[c]
+        projection = dict(usd_per_accepted=x["projected_unit_usd"],
+                          measured_basis_net=baseline, projected_net=cents(baseline-change),
+                          comparator=inc, active_months=periods)
+        for field in ("preferred","runner_up","advantage","reason","savings","comparisons",
+                      "incremental","costs"):
+            out.pop(field, None)
+        out.update(status="gather evidence", comparisons={}, projection=projection,
+                   next="Projection only. Refresh prices and ranking in Routing Optimizer before deciding.")
+        return _num(out)
     if winner == inc:
         out.update(
             status="retain current",

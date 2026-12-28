@@ -41,3 +41,18 @@ class GuideTests(unittest.TestCase):
                 text = (ROOT / guide).read_text(encoding="utf8")
                 code = text.split("```python\n", 1)[1].split("```", 1)[0]
                 exec(compile(code.replace('"sample.json"', repr(str(sample))), guide, "exec"), {})
+
+    def test_local_documentation_and_names(self):
+        from urllib.parse import urlsplit
+        for path in [ROOT / "README.md", *ROOT.glob("docs/*.md")]:
+            for link in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", path.read_text()):
+                parsed = urlsplit(link)
+                if parsed.scheme or not parsed.path:
+                    continue
+                self.assertTrue((path.parent / parsed.path).exists(), (path,link))
+        for path in (ROOT / "README.md", ROOT / "pyproject.toml",
+                     ROOT / "routing_decider/web/index.html", ROOT / "docs/HANDOFF.md"):
+            self.assertIn("Optimized Routing",path.read_text())
+            self.assertIn("Routing Decider",path.read_text())
+        for path in (ROOT / "README.md",ROOT / "docs/WORKSPACE.md"):
+            self.assertNotRegex(path.read_text(),r"Langflow|Open Deep Research|Princeton HAL")

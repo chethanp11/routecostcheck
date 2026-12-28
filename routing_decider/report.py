@@ -131,7 +131,8 @@ def render_decision(report):
     def show(value):
         return "withheld" if value is None else str(value)
     tag = "synthetic" if report["synthetic"] else "user inputs"
-    lines = [f"Routing Decider | {tag} | {report['status']} | {report['quality']}",
+    status = "Pilot Optimized Routing" if report["status"] == "pilot_selective" else report["status"]
+    lines = [f"Routing Decider | {tag} | {status} | {report['quality']}",
              f"Recommendation: {show(report['winner'])} | {report['reason']}",
              f"Candidate: {show(report['candidate'])} | Comparator: {show(report['comparator'])}",
              f"Forecast net USD: {show(report['forecast_net_usd'])} | First payback month: {show(report['first_payback'])}"]

@@ -49,10 +49,10 @@ standalone/bin/routing-decider --blank-profile > profile.json
 standalone/bin/routing-decider --profile profile.json --json > decision.json
 if standalone/bin/routing-decider --scenario default 2>/dev/null; then exit 1; fi
 standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.find_spec("routing_optimizer"); assert not json.load(open("decision.json"))["winner"]'
-standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry tests.test_receipt_audit
+standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry tests.test_receipt_audit tests.test_scenarios
 if [[ -n "${1:-}" ]]; then
   tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = dfad91f05580e39ef7e2654109ee4eb802bd2350 || { echo 'Wrong companion tree'; exit 1; }
+  test "$tree" = 503e3b4a5f4a931669199d807f73eda012e57492 || { echo 'Wrong companion tree'; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/_contract.py companion/src/routing_optimizer/nomination.py
@@ -60,6 +60,7 @@ if [[ -n "${1:-}" ]]; then
   python3 -m venv paired
   paired/bin/python -m pip install routing_optimizer-*.whl
   paired/bin/python -c 'from importlib.util import find_spec; assert find_spec("routing_decider") is None'
+  python3 companion/scripts/independence.py paired/bin/python standalone/bin/python
   PYTHONPATH="$work/companion/tests" paired/bin/python -c 'from owner_app import run;import json;print(json.dumps(run()))' > recorded.json
   paired/bin/routing-optimizer nominate --config recorded.json --output nomination.json
   standalone/bin/routing-decider --nomination nomination.json --json > assessment.json

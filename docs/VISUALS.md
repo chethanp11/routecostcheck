@@ -1,5 +1,7 @@
 # Routing Decider visual guide
 
+[Compare and share a saved scenario](WORKSPACE.md#compare-and-share-a-scenario)
+
 [Check a saved receipt](HANDOFF.md#check-a-saved-receipt)
 
 [From handoff to a decision](ENTRY.md#from-handoff-to-a-decision)

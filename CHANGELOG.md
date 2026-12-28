@@ -1,5 +1,9 @@
 # Change log
 
+## 0.7.0
+
+Added [versioned scenarios, projections and offline reports](docs/WORKSPACE.md#compare-and-share-a-scenario), clearer Optimized Routing labels and [independent installation checks](docs/INTEGRATIONS.md). Existing nominations retain their original identity.
+
 ## 0.6.1
 
 Read version 4 pricing evidence, verify saved receipts after an interrupted transfer and include the same comparator, grade and ledger fingerprints in the report. [Handoff guide](docs/HANDOFF.md#check-a-saved-receipt).
@@ -56,7 +60,7 @@ Install `routing-decider` from this repository in a fresh environment. Use `rout
 
 Install from source to use `compare_strategies` and the `routing-decider` command outside the checkout. The release number refers to the installable package. Existing portfolio, lab and router commands remain available in the checkout.
 
-The repository now centres on comparing strategies and deciding whether to run a pilot. Selective routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routing-decider.git` after confirming that `origin` points to this project.
+The repository now centres on comparing strategies and deciding whether to run a pilot. Optimized Routing is one candidate. The Python APIs, configuration names, commands and prior examples remain available. Update an existing checkout with `git remote set-url origin https://github.com/chethanp11/routing-decider.git` after confirming that `origin` points to this project.
 
 ## 2.0 · Connected portfolio example
 
