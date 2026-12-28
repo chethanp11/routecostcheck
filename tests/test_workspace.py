@@ -6,7 +6,7 @@ from unittest.mock import patch
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from routing_decider import assess_plan, readiness
-from routing_decider.nomination import nominate, validate, digest, rank
+from routing_decider._contract import nominate, validate, digest, rank
 from routing_decider.investment import needed
 from routing_decider.studio import Workspace, printable, report
 from routing_decider.local import server, encode

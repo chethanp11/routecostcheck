@@ -2,7 +2,7 @@
 
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
-Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for selection and dispatch logic.
+Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for historical context. The installed Decider neither searches for plans nor dispatches requests.
 
 ## Decision APIs
 
@@ -16,7 +16,7 @@ Import from `routing_decider`. [Decision JSON](DECISION.md) describes the option
 | `sensitivity(profile, baseline, candidate, scenarios)` | Monthly flows and single or combined scenarios for a named eligible pair |
 | `decision_report(profile, options=..., expected_pin=...)` | Pinned decision. Both optional keywords may be omitted. |
 | `render_decision(report)` | Human-readable summary of the same record |
-| `prepare_handoff`, `receive_candidate`, `export_ledger` and `evidence_pin` | [Optional interoperability](HANDOFF.md) without importing the companion |
+| `receive_candidate`, `export_ledger` and `evidence_pin` | [Optional interoperability](HANDOFF.md) without importing the companion |
 
 ## Installed Python package
 

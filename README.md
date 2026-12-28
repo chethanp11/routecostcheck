@@ -25,8 +25,8 @@ Studio runs on this machine. Follow the private link printed in the terminal if 
 
 ## Quick start
 
-1. **Import a measured plan.** Open a nomination from Routing Optimizer or an equivalent owner recording in the same format. Check the revisions, assignments, spend, coverage and grades before saving.
-2. **Fill the gaps.** Enter volume, remaining life, timing and incremental costs. Save a partial assessment and resume later. A blank cost stays unknown. Enter zero only when confirmed.
+1. **Import a measured plan.** Open a nomination from Routing Optimizer or an equivalent owner recording in the same format. Check the highlighted model changes against current and fixed assignments in each group. Confirm the source, revision, spend and grades before saving.
+2. **Fill the gaps.** Follow the first missing item directly to its field. Enter volume, remaining life, timing and incremental costs. Technical blockers require fresh upstream evidence. Save a partial assessment and resume later. A blank cost stays unknown. Enter zero only when confirmed.
 3. **Calculate investment benefit.** Read the preferred option and its advantage over the next best. Inspect the monthly ledger, pin the result and change a cost to see whether the decision holds.
 4. **Review before sharing.** Check the plan ID and assumptions in the report preview. Export locally as HTML or JSON. A pilot recommendation carries no deployment approval.
 

@@ -3,7 +3,7 @@
 import argparse, html, importlib.util, os, secrets, sqlite3, sys, threading, time, webbrowser
 from pathlib import Path
 from .local import Source, Store, encode, launch, parse, server
-from .nomination import SCHEMA, validate, require, key, attempt_cost
+from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
 
 
@@ -34,7 +34,10 @@ def summary(p):
 
 def report(p, x, pin=None):
     """Only summaries, opaque identifiers and reviewed assumptions leave the workspace."""
-    p = validate(p)
+    return _report(validate(p), x, pin)
+
+
+def _report(p, x, pin):
     s = p["evidence"]["scope"]
     return dict(
         schema="routing-review/1",
@@ -96,9 +99,22 @@ def printable(doc):
     )
 
 
+def map_envelope(packet, mapping):
+    """Local aliases only. Never edit, recalculate or sign the supplied contents."""
+    names = ("schema", "id", "evidence", "result")
+    fields(mapping, [], names)
+    aliases = {name: key(mapping.get(name, name)) for name in names}
+    require(len(set(aliases.values())) == len(names), "Choose distinct source fields")
+    require(all(a == k or a not in names for k, a in aliases.items()),
+            "Cannot remap a standard field")
+    fields(packet, aliases.values())
+    return {k: packet[a] for k, a in aliases.items()}
+
+
 class Workspace:
     def __init__(self, path, source=None, packet=None, ack=None):
         self.db = Store(path)
+        self._verified_digest = None
         self.source = Source(source) if source else None
         self.lock = threading.RLock()
         self.ack = ack
@@ -106,8 +122,17 @@ class Workspace:
         if packet is not None:
             self.preview(packet)
 
-    def preview(self, p):
-        p = validate(p)
+    def _verified(self, packet):
+        # Compare all content on every read. Never trust a supplied ID alone.
+        fingerprint = digest(packet)
+        if fingerprint != self._verified_digest:
+            validate(packet)
+            self._verified_digest = fingerprint
+        return packet
+
+    def preview(self, p, mapping=None):
+        p = self._verified(p)
+        self.mapping = mapping or {}
         require(
             not self.ack or p["result"]["status"] == "qualified",
             "Direct receipt requires qualified evidence. Open the file in Studio for diagnostics.",
@@ -118,7 +143,7 @@ class Workspace:
     def review(self):
         p, t, token = self.pending
         require(time.monotonic() < t, "Preview expired. Import the plan again.")
-        return dict(token=token, preview=summary(p), direct=bool(self.ack))
+        return dict(token=token, preview=summary(p), direct=bool(self.ack), mapping=self.mapping)
 
     def finish(self, receipt):
         self.pending = None
@@ -147,7 +172,8 @@ class Workspace:
                 )
             if op == "preview":
                 require(not self.ack, "Accept or cancel the incoming plan first")
-                return self.preview(parse(q["text"]))
+                mapping = q.get("mapping", {})
+                return self.preview(map_envelope(parse(q["text"]), mapping), mapping)
             if op in ("accept", "cancel"):
                 require(
                     self.pending and self.pending[2] == q["token"],
@@ -162,20 +188,20 @@ class Workspace:
                 try:
                     self.db.save(
                         p["evidence"]["scope"]["application"],
-                        dict(packet=p, draft={}, history=[], pin=None),
+                        dict(packet=p, draft={}, history=[], pin=None, mapping=self.mapping),
                         i,
                     )
                 except sqlite3.IntegrityError:
                     pass
                 obj = self.db.get(i)
                 require(
-                    validate(obj["data"]["packet"]) == p, "Existing assessment mismatch"
+                    self._verified(obj["data"]["packet"]) == p, "Existing assessment mismatch"
                 )
                 self.finish(i)
                 return self.view(obj)
             obj = self.db.get(q["id"])
             data = obj["data"]
-            p = validate(data["packet"])
+            p = self._verified(data["packet"])
             require(obj["id"] == p["id"], "Wrong evidence reference")
             if op == "open":
                 return self.view(obj)
@@ -207,10 +233,12 @@ class Workspace:
                     for a in r["attempts"]
                 ]
             if op == "report":
-                doc = report(p, data["draft"], data["pin"])
+                doc = _report(p, data["draft"], data["pin"])
                 doc.update(workspace_revision=obj["rev"])
                 return dict(html=printable(doc), json=encode(doc))
             if op in ("save", "pin", "recompute", "check"):
+                require(not any(i["status"] == "failed" for i in calculate(p, {})["checks"]),
+                        "Inspection only. Return to Routing Optimizer for corrected evidence.")
                 x = q["inputs"]
                 result = calculate(p, x)
                 if op == "check":
@@ -238,10 +266,11 @@ class Workspace:
 
     def view(self, obj):
         d = obj.pop("data")
-        p = validate(d["packet"])
+        p = self._verified(d["packet"])
         return dict(
             **obj,
             plan=summary(p),
+            mapping=d.get("mapping", {}),
             inputs=d["draft"],
             history=[i["name"] for i in d["history"]],
             result=calculate(p, d["draft"]),

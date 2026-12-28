@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from tests.legacy_producer import prepare_handoff
 import routing_decider as costs
 import routing_optimizer as paths
 
@@ -27,7 +28,7 @@ def nominate():
         search["cohorts"][group] = dict(allowed=allowed, default=dict(
             acceptance=1, coverage=1, critical_error=0, rework=0, extra_ms=0))
 
-    packet = costs.prepare_handoff(profile, "report-v1", "search1", hurdle, search=search)
+    packet = prepare_handoff(profile, "report-v1", "search1", hurdle, search=search)
     if packet["spec"]["missing"]:
         raise ValueError(packet["spec"]["missing"])
     selection = paths.assess(packet["spec"]["selection"])

@@ -1,8 +1,9 @@
+from tests.legacy_producer import prepare_handoff
 from copy import deepcopy
 from importlib.util import find_spec
 import unittest
 
-from routing_decider import (evidence_pin, prepare_handoff, receive_candidate, export_ledger,
+from routing_decider import (evidence_pin, receive_candidate, export_ledger,
                             freeze_pilot, assess)
 from tests.test_paired import case_plan
 from tests.profile_input import sample

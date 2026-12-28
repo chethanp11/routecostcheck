@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from routing_decider import assess_plan, readiness
 from routing_decider.local import encode, parse
-from routing_decider.nomination import digest, rank, nominate
+from routing_decider._contract import digest, rank, nominate
 from routing_decider.studio import Workspace, report, printable
 from tests.test_workspace import assumptions, sample
 

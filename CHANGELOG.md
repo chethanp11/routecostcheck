@@ -1,5 +1,9 @@
 # Change log
 
+## 0.3.0
+
+Studio compares read-only assignments by group, verifies local field aliases and guides users to missing costs. Blocked files are diagnostic only. Retired the assessment-first producer and retained legacy readers. See [migration](docs/HANDOFF.md#run-the-exchange).
+
 ## 0.2.0
 
 Start `routing-decider studio` or use `--nomination FILE`. See [the installation matrix](docs/HANDOFF.md). The wheel no longer contains scenario presets, example generators, policy dispatch or model selection. Replace `--scenario`, `--example-profile`, `--example-records` and `demo=True` with owner evidence or `--blank-profile`. Replace `routing_decider.router` and `routing_decider.policy` imports with the application's own execution layer. Use `assess_plan` for the economic decision only. Historical release notes below describe earlier versions.

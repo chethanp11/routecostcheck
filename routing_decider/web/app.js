@@ -100,7 +100,7 @@ const btn = (id, title, cls = "") =>
   '<button id="' + id + '" class="' + cls + '">' + esc(title) + "</button>";
 const row = (...xs) => '<div class="row">' + xs.join("") + "</div>";
 const up =
-  "Return to Routing Optimizer for a fresh benchmark. Keep the existing application unchanged.";
+  "Return to Routing Optimizer for a fresh benchmark. Use <code>routing-optimizer studio</code> or <a href='https://github.com/chethanp11/routing-optimizer#readme' target='_blank' rel='noreferrer'>open the setup guide</a>.";
 let dirty = false,
   seq = 0;
 window.onbeforeunload = (e) => {
@@ -115,12 +115,25 @@ function leave() {
   seq++;
   return true;
 }
+const envelope = ["schema", "id", "evidence", "result"];
+
+function mappingNote(mapping) {
+  const pairs = entries(mapping || {});
+  return pairs.length ? "<p>Local field names · " + pairs.map(([name, alias]) =>
+    esc(alias) + " → " + name).join(", ") + "</p>" : "";
+}
+
 async function home() {
   current = null;
   $("view").innerHTML = "";
   const d = await call("list");
   $("home").innerHTML =
     '<section><div class="over">Start an assessment</div><h2>Import Routing Optimizer plan</h2><p>Choose the reviewed file from Routing Optimizer or an equivalent owner nomination. If you have no plan yet, run Routing Optimizer first.</p><label>Local nomination file<input id="file" type="file" accept=".json"></label>' +
+    '<details id="aliases"><summary>Map owner file fields (optional)</summary>' +
+    '<p>Only for renamed top-level fields. Leave standard names blank. The evidence, result and identity must still verify.</p><div class="grid">' +
+    envelope.map(k => '<label>Source field for ' + k +
+      '<input id="alias-' + k + '" placeholder="' + k + '"></label>').join("") +
+    "</div></details>" +
     row(
       btn("preview", "Preview file", "primary"),
       d.source ? btn("fetch", "Read approved store") : "",
@@ -141,7 +154,12 @@ async function home() {
   bind("preview", async () => {
     const f = $("file").files[0];
     if (!f || f.size > 15000000) throw Error("Choose a nomination under 15 MB");
-    preview(await call("preview", { text: await f.text() }));
+    const mapping = {};
+    for (const name of envelope) {
+      const alias = $("alias-" + name).value.trim();
+      if (alias) mapping[name] = alias;
+    }
+    preview(await call("preview", { text: await f.text(), mapping }));
   });
   bind("fetch", async () => preview(await call("source")));
   d.projects.forEach((p, i) => {
@@ -155,23 +173,41 @@ async function home() {
   });
   if (d.pending) preview(d.pending);
 }
-function evidence(p) {
-  const s = p.scope,
-    r = p.result,
-    plans = Object.keys(r.validation),
-    changes = [];
-  for (const [g, w] of entries(s.groups)) {
-    for (const [stage, info] of entries(s.stages)) {
-      changes.push([
-        g + " · " + (100 * w).toFixed(2) + "%",
-        stage,
-        info.kind,
-        ...plans.map((k) =>
-          info.binding ? s.plans[k][g][info.binding] : "Unchanged",
-        ),
-      ]);
+function assignmentMap(s, r) {
+  const rows = [], diagrams = [], nodes = entries(s.stages);
+  for (const [group, weight] of entries(s.groups)) {
+    const title = group + " · " + (weight * 100).toFixed(2) + "%";
+    const cards = [];
+    for (const [name, stage] of nodes) {
+      const slot = stage.binding;
+      const model = k => k ? s.plans[k][group][slot] : null;
+      const base = model(s.incumbent), fixed = model(r.fixed), next = model(r.candidate);
+      const allowed = stage.eligible || (slot ? [stage.current] : []);
+      const shared = slot && nodes.filter(([, n]) => n.binding === slot).length > 1;
+      const kind = ["model", "tool", "skill", "agent", "fixed"].includes(stage.kind)
+        ? stage.kind : "Unsupported · " + stage.kind;
+      const label = [kind, slot, shared && "Shared", allowed.length < 2 && "Locked",
+        stage.reason].filter(Boolean).join(" · ");
+      const delta = !slot ? "Unchanged" : !next ? "No nomination" :
+        [base === next ? "Same as current" : "Changed vs current",
+         !fixed ? "No fixed comparator" : fixed === next ? "Same as fixed" : "Changed vs fixed"].join(" · ");
+      const changed = slot && next && (next !== base || (fixed && next !== fixed));
+      cards.push('<article class="' + (changed ? "changed" : "") + '"><strong>' +
+        esc(name) + "</strong><small>" + esc(label) + "</small>" +
+        (slot ? esc(base) + " → " + esc(next) + "<small>Fixed · " + esc(fixed) + "</small>" : "") +
+        "<small>" + esc(delta) + "</small></article>");
+      rows.push([title, name, label, allowed.join(", "), base, fixed, next, delta]);
     }
+    diagrams.push("<h4>" + esc(title) + '</h4><div class="slots">' + cards.join("") + "</div>");
   }
+  return '<div class="assignments"><p>Current → proposed by request group. Highlighted slots differ from current or fixed. Stage order and dependencies are not inferred.</p>' +
+    diagrams.join("") + "<h4>Approved bindings and differences</h4>" +
+    table(["Request mix", "Stage", "Type and binding", "Approved", "Current", "Fixed",
+      "Proposed", "Comparison"], rows) + "</div>";
+}
+
+function evidence(p) {
+  const s = p.scope, r = p.result;
   return (
     '<div class="over">Read-only evidence · ' +
     esc(s.application) +
@@ -201,10 +237,7 @@ function evidence(p) {
     " · " +
     esc(p.id) +
     "</p><h3>Existing workflow · model assignments</h3>" +
-    row(
-      ...Object.keys(s.stages).map((x) => "<article>" + esc(x) + "</article>"),
-    ) +
-    table(["Request mix", "Stage", "Type", ...plans], changes) +
+    assignmentMap(s, r) +
     "<h3>Held-out quality · " +
     esc(s.protocol.rubric) +
     " · " +
@@ -250,7 +283,8 @@ function evidence(p) {
 function preview(d) {
   $("home").innerHTML =
     "<section><h2>Review before saving</h2>" +
-    evidence(d.preview) +
+    "<p>Confirm the source, revision and field mapping before importing routing-nomination/1.</p>" +
+    mappingNote(d.mapping) + evidence(d.preview) +
     row(
       btn("accept", "Import assessment", "primary"),
       btn("cancel", "Cancel"),
@@ -268,7 +302,7 @@ function inputs() {
   let x = {};
   for (const k of Object.keys(current.plan.labels)) {
     const f = $("f-" + k);
-    if (f.validity.badInput) throw Error("Check " + current.plan.labels[k]);
+    if (!f.validity.valid) throw Error(current.plan.labels[k] + " · " + f.validationMessage);
     if (f.type === "checkbox") x[k] = f.checked;
     else if (f.value !== "")
       x[k] = f.type === "number" ? f.valueAsNumber : f.value;
@@ -280,6 +314,10 @@ function fields(obj) {
     .map(([k, v]) => {
       let flag = ["confirmed", "current"].includes(k),
         value = obj.inputs[k];
+      const limits = k === "source" ? 'maxlength="120"' :
+        k === "as_of" ? "" : ["months", "start", "volume"].includes(k) ?
+          'min="1" step="1" max="' + (k === "volume" ? 1e12 : 1200) + '"' :
+          'min="0" max="1000000000000" step="any"';
       return (
         '<label class="' +
         (flag ? "check" : "") +
@@ -292,7 +330,7 @@ function fields(obj) {
           ? 'type="checkbox" ' + (value === true ? "checked" : "")
           : 'type="' +
             (k === "source" ? "text" : k === "as_of" ? "date" : "number") +
-            '" min="0" step="any" value="' +
+            '" ' + limits + ' value="' +
             esc(value ?? "") +
             '"') +
         "></label>"
@@ -301,27 +339,35 @@ function fields(obj) {
     .join("");
 }
 function gaps(checks) {
-  const blocked = checks.filter((x) => x.reason);
-  $("calculate").disabled = !!blocked.length;
-  $("missing").innerHTML = blocked.length
-    ? "<p>" +
-      blocked.length +
-      " checks pending. A blank is unknown. Confirm zero explicitly.</p>" +
-      row(
-        ...blocked.map(
-          (i) =>
-            '<a href="#' +
-            (!document.getElementById("f-" + i.field)
-              ? "proof"
-              : "f-" + i.field) +
-            '">' +
-            esc(i.unit) +
-            " · " +
-            esc(i.reason) +
-            "</a>",
-        ),
-      )
-    : '<p class="good">All required inputs supplied. Ready for a local calculation.</p>';
+  const supplied = checks.filter(i => ["imported", "measured"].includes(i.status));
+  const upstream = checks.filter(i => ["failed", "stale"].includes(i.status));
+  const missing = checks.filter(i => i.reason && !upstream.includes(i));
+  const locked = upstream.some(i => i.status === "failed");
+  $("calculate").disabled = !!(upstream.length + missing.length);
+  const links = items => items.map(i => {
+    const target = $("f-" + i.field) ? "f-" + i.field : "proof";
+    return '<li><a href="#' + target + '">' + esc(i.unit) + "</a> · " +
+      esc(i.reason) + "<small>Source " + esc(i.source || "required") +
+      " · revision " + esc(i.revision.slice(0, 12)) + "</small></li>";
+  }).join("");
+  $("missing").innerHTML =
+    "<h3>Supplied evidence</h3><p>" + supplied.map(i => esc(i.unit)).join(" · ") + "</p>" +
+    (upstream.length ? '<div class="warn"><strong>Upstream blockers</strong><ul>' +
+      links(upstream) + "</ul>" + up + "</div>" : "") +
+    (!locked && missing.length ? "<h3>Missing economic inputs and confirmations</h3>" +
+      "<p>Blank means unknown. Enter zero only when the item costs nothing.</p><ul>" +
+      links(missing.slice(0, 1)) + "</ul>" +
+      (missing.length > 1 ? "<details><summary>Show " + (missing.length - 1) +
+        " more items</summary><ul>" + links(missing.slice(1)) + "</ul></details>" : "") : "") +
+    (!upstream.length && !missing.length ?
+      '<p class="good">All required inputs supplied. Ready for a local calculation.</p>' : "");
+  $("missing").querySelectorAll("a").forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const field = $(a.hash.slice(1));
+    if (field.id === "proof") field.open = true;
+    field.scrollIntoView({block: "center"});
+    (field.id === "proof" ? field.querySelector("summary") : field).focus();
+  });
   $("missing").innerHTML +=
     "<details><summary>Readiness and sources</summary>" +
     table(
@@ -528,14 +574,15 @@ function show(obj) {
     esc(obj.plan.scope.incumbent) +
     " → " +
     esc(obj.result.candidate) +
-    '</h2><details id="proof"><summary>Review assignments, test costs and final grades</summary>' +
-    evidence(obj.plan) +
+    '</h2><p>' + esc(obj.plan.scope.application) + " · " + esc(obj.plan.scope.revision) +
+    " · " + esc(obj.plan.scope.source) + '</p><details id="proof"><summary>Review assignments, test costs and final grades</summary>' +
+    mappingNote(obj.mapping) + evidence(obj.plan) +
     btn("inspect", "Inspect recorded attempts") +
     '<div id="attempts"></div></details></section><div id="dash">' +
     dashboard(obj) +
-    '</div><section><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
+    '</div><section><div role="status" id="missing"></div><div id="economics"><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
     fields(obj) +
-    '</div><div role="status" id="missing"></div>' +
+    '</div>' +
     row(
       btn("calculate", "Calculate investment benefit", "primary"),
       btn("again", "Recompute"),
@@ -563,11 +610,17 @@ function show(obj) {
     ) +
     "<p>Changed model, tariff, quality rule or workload mix? Clear the evidence checkbox and save. " +
     up +
-    '</p></section><section id="reports"><h2>Share a decision</h2>' +
+    '</p></div></section><section id="reports"><h2>Share a decision</h2>' +
     btn("report", "Preview report") +
     '<div id="out"></div></section>';
+  const diagnostic = obj.result.checks.some(i => i.status === "failed");
+  $("economics").hidden = diagnostic;
+  $("proof").open = diagnostic;
   gaps(obj.result.checks);
   $("fields").oninput = () => {
+    const start = $("f-start"), months = $("f-months");
+    start.setCustomValidity(start.valueAsNumber > months.valueAsNumber ?
+      "First benefit must fall within remaining life" : "");
     dirty = true;
     const order = ++seq;
     clearTimeout(timer);

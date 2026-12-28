@@ -2,7 +2,7 @@
 
 from .assessment import assess
 from .report import decision_report, render_decision
-from .handoff import prepare_handoff, receive_candidate, export_ledger
+from .handoff import receive_candidate, export_ledger
 from .pilot import pin as evidence_pin
 from .finance import hurdle, sensitivity
 from .profile import blank_profile
@@ -27,7 +27,6 @@ def compare_strategies(overrides=None, *, demo=False):
 __all__ = [
     "decision_report",
     "render_decision",
-    "prepare_handoff",
     "receive_candidate",
     "export_ledger",
     "evidence_pin",

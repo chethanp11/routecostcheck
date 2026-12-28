@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chethanp11/routing-optimizer
-          ref: cbf6008de503484f7897c303dd2da5c492c14e31
+          ref: 60444611d75f8f9ef1a914b8fcff409e68f0690b
           path: companion
           persist-credentials: false
       - name: Verify independent installations and local handoff

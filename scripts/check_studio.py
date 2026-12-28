@@ -98,6 +98,10 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
                 time.sleep(0.05)
             assert capture.exists(), page.inner_text("#notice")
             q = tab(capture.read_text())
+            expect(q.locator(".assignments")).to_contain_text("Changed vs fixed")
+            expect(q.locator(".slots").first).to_contain_text("Locked")
+            expect(q.locator(".assignments")).to_contain_text("sql")
+            diagram = q.locator(".assignments").text_content()
             q.click("#accept")
             expect(page.locator("#receipt")).to_have_text("received")
             capture.unlink()
@@ -128,6 +132,11 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q.check("#f-current")
             q.press("#again", "Enter")
             expect(q.locator("#dash")).to_contain_text("gather evidence")
+            q.click('#missing a[href="#f-rate"]')
+            expect(q.locator("#f-rate")).to_be_focused()
+            q.fill("#f-rate", "-1")
+            expect(q.locator("#missing")).to_contain_text("USD / engineering hour")
+            expect(q.locator("#calculate")).to_be_disabled()
             q.fill("#f-rate", "60")
             expect(q.locator("#calculate")).to_be_enabled()
             q.click("#pin")
@@ -135,6 +144,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q.fill("#f-rate", "150")
             q.click("#again")
             expect(q.locator("#dash")).to_contain_text("$-2,400")
+            assert q.locator(".assignments").text_content() == diagram
             q.click("#restore")
             expect(q.locator("#f-rate")).to_have_value("60")
             q.click("#report")
@@ -176,8 +186,23 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
                     buffer=path.read_bytes(),
                 ),
             )
+            owner = dict(packet)
+            owner["observations"] = owner.pop("evidence")
+            q.set_input_files("#file", dict(name="owner.json", mimeType="application/json",
+                                             buffer=json.dumps(owner).encode()))
+            q.click("#aliases summary")
+            q.fill("#alias-evidence", "result")
             q.click("#preview")
+            expect(q.locator("#notice")).to_contain_text("distinct")
+            q.fill("#alias-evidence", "observations")
+            q.click("#preview")
+            expect(q.locator("#home")).to_contain_text("observations → evidence")
             q.click("#cancel")
+            bad = dict(packet, schema="unknown")
+            q.set_input_files("#file", dict(name="unknown.json", mimeType="application/json",
+                                             buffer=json.dumps(bad).encode()))
+            q.click("#preview")
+            expect(q.locator("#notice")).to_contain_text("Unsupported version")
             q.set_input_files(
                 "#file",
                 dict(
@@ -201,6 +226,22 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q.click("#proof summary")
             q.click("#inspect")
             expect(q.locator("#attempts")).to_contain_text("planner")
+            q.click("#back")
+            reject = json.loads(recording)
+            reject["holdout"][0]["checks"]["reconciles"] = False
+            (work / "rejected.json").write_text(json.dumps(reject))
+            grader = command(["python", "-c",
+                "import json,sys;from routing_optimizer import nominate;"
+                "print(json.dumps(nominate(json.load(open('rejected.json')))))"], work)
+            blocked = grader.communicate(timeout=10)[0]
+            assert grader.returncode == 0
+            q.set_input_files("#file", dict(name="blocked.json", mimeType="application/json",
+                                             buffer=blocked.encode()))
+            q.click("#preview")
+            q.click("#accept")
+            expect(q.locator("#missing")).to_contain_text("Upstream blockers")
+            expect(q.locator("#proof")).to_contain_text("critical failure")
+            expect(q.locator("#economics")).to_be_hidden()
             assert not errors, errors
             print(
                 "Verified local transfer, file, restart, pin, report and ledger at",

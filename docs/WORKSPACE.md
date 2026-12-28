@@ -10,6 +10,18 @@ Start with a [reviewed nomination](HANDOFF.md). An application owner may supply 
 
 Inspect each group's rubric, evaluator, paired observations, coverage, corrections, score and P95. Missing pairs, a lower group score at unchanged acceptance, unsupported samples or failing critical checks withhold advice. Request corrected measurements upstream. Blocked and no-gain files are for diagnosis. Direct receipt requires qualification.
 
+### Read the assignment map
+
+Check the source, application revision and evidence ID. Each group shows the current and proposed deployment revisions alongside the fixed comparator. Highlighting means a difference against at least one comparator. Locked stages stay unchanged. Shared bindings refer to the same model slot. The table lists approved choices. The diagram does not invent connections between stages.
+
+For an equivalent owner file with renamed outer fields, expand **Map owner file fields**. Supply the local names for schema, id, evidence or result and confirm the preview. Only the envelope can be renamed. Content, measurements and original identity must validate without modification. Aliases stay local. Cancel to discard the preview.
+
+### Follow a missing item
+
+**Supplied evidence** stays read-only. **Missing economic inputs and confirmations** links to the next field, with its units and source. Expand the list to jump to another field. Blank means unknown. A confirmed zero is an amount. Save an incomplete draft with **Save as** and return through **Resume**.
+
+Set the budget or cost source, period and projected monthly volume for the same workload mix. If the application revision, mix, tariff or service requirement changes, clear the current-evidence checkbox. **Upstream blockers** explains why the comparison must be refreshed. An unsupported stage or failed quality gate permits inspection only. Use `routing-optimizer studio` or ask the owner for corrected evidence.
+
 ## Calculate and review
 
 ```mermaid

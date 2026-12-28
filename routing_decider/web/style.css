@@ -271,3 +271,24 @@ summary {
   top: 20%;
   height: 60%;
 }
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 10px;
+}
+.slots article {
+  padding: 12px;
+  border-top: 4px solid #92a8bf;
+  background: #f1f6fb;
+  overflow-wrap: anywhere;
+}
+.slots .changed {
+  border-color: #087568;
+  background: #e1f6f1;
+}
+.slots small, #missing small {
+  display: block;
+  margin-block: 4px;
+}
+#missing li { margin-bottom: 10px; }
+#fields input:invalid { border: 2px solid #9f4911; }

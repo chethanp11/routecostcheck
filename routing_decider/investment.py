@@ -14,7 +14,7 @@ MONTHLY = (
     "rework",
 )
 LABELS = {
-    "source": "Cost source ID",
+    "source": "Economic scope / cost source ID",
     "as_of": "Cost date",
     "volume": "Accepted answers / month",
     "months": "Remaining life (months)",
@@ -83,6 +83,12 @@ def check(p, x):
                 )
         if name == "quality":
             issues.extend(e for e in r["reasons"] if "final quality" in e)
+        if name == "assignments":
+            issues.extend(
+                "Unsupported stage " + stage + " (" + node["kind"] + ")"
+                for stage, node in scope["stages"].items()
+                if node["kind"] not in {"model", "tool", "skill", "fixed", "agent"}
+            )
         if name == "assignments" and (
             not r["candidate"] or not r["fixed"] or not scope["no_routing"]
         ):
@@ -121,7 +127,15 @@ def check(p, x):
         state = "supplied"
         if val is None or val == "":
             state = "missing"
-            reason = "Confirm explicitly, including any zero"
+            reason = {
+                "source": "Identify the budget or rate card",
+                "as_of": "Date the economic inputs",
+                "volume": "Project the same accepted workload",
+                "months": "Set the remaining economic life",
+                "start": "Identify when savings begin",
+                "current": "Verify revision, workload mix and service requirements",
+                "confirmed": "Check for overlapping charges",
+            }.get(k, "Confirm explicitly, including any zero")
         elif k in FLAGS:
             require(type(val) == bool, "Use a checkbox")
             if not val:
@@ -244,7 +258,8 @@ def _calculate(p, x):
         next="Complete missing costs and confirm the basis.",
         forecast=True,
     )
-    if r["status"] != "qualified" or x.get("current") is False:
+    if (r["status"] != "qualified" or x.get("current") is False
+            or any(i["status"] == "failed" for i in checks)):
         out.update(next="Return to Routing Optimizer for matched application evidence.")
         if r["status"] == "no_gain":
             out.update(next="Diagnostic only. No measured execution advantage.")
