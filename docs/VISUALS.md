@@ -1,5 +1,7 @@
 # Routing Decider visual guide
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
 [Compare and share a saved scenario](WORKSPACE.md#compare-and-share-a-scenario)
 
 [Check a saved receipt](HANDOFF.md#check-a-saved-receipt)

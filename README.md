@@ -10,6 +10,8 @@
 
 **Step 2 of Model Routing Toolkit.** Would a technically cheaper plan still save money after engineering, qualification, evaluation and support? Compare the current application, the best fixed assignment and Optimized Routing on the same accepted workload.
 
+**Measured example** · Switching only summaries saved an estimated $0.00022365 per accepted answer on a small validation set. [See the model comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run) · [Trace the investment reversal](docs/HANDOFF.md#when-the-cheaper-plan-loses).
+
 [Trace a cost, find the break-even point and compare a revised nomination](docs/WORKSPACE.md#review-a-decision). A change to the model or quality requirement goes back to the application owner.
 
 [Quick start](#quick-start) · [Studio guide](docs/WORKSPACE.md) · [Compatibility](docs/HANDOFF.md) · [All guides](#guide-index) · [Routing Decision Engine](https://chethan-space.vercel.app/frameworks/routing-decision-engine)

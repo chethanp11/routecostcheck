@@ -70,12 +70,17 @@ def check_csv(p, text, mapping, rates):
                 "Unknown rate unit")
         require(date.fromisoformat(rate["start"]) <= date.fromisoformat(rate["end"]),
                 "Rate dates reversed")
-    fields(mapping, [], COLUMNS)
+    counters = ("input_tokens", "output_tokens")
+    fields(mapping, [], (*COLUMNS, *counters))
     names = {k: mapping.get(k, k) for k in COLUMNS}
+    for k in counters:
+        if k in mapping or k in head:
+            names[k] = mapping.get(k, k)
     require(len(set(names.values())) == len(names) and set(names.values()) <= set(head),
             "Choose one distinct source column per field")
     expected = {a["attempt"]: a for a in attempts(p) if a["split"] == "holdout"}
     seen, rejected, amounts = set(), [], []
+    compared = 0
     reader = csv.reader(io.StringIO(text.lstrip("\ufeff")), strict=True)
     next(reader)
     try:
@@ -93,6 +98,10 @@ def check_csv(p, text, mapping, rates):
                     if k not in ("usd", "case_ms"):
                         require(r[k] == (a[k] or ""), "Mismatch in " + k)
                 require(number(float(r["case_ms"])) == a["case_ms"], "Case timing mismatch")
+                for k in counters:
+                    if r.get(k):
+                        require(r[k].isascii() and r[k].isdecimal() and len(r[k]) <= 16
+                                and int(r[k]) == a[k], "Unverified " + k)
                 if r["usd"]:
                     value = number(float(r["usd"]))
                 else:
@@ -101,6 +110,7 @@ def check_csv(p, text, mapping, rates):
                 require(a["usd"] is not None and equal(value, a["usd"]),
                         "Charge changed. Request a new nomination")
                 seen.add(ref)
+                compared += int(all(r.get(k) for k in counters))
                 amounts.append(value)
             except (ValueError, OverflowError) as exc:
                 if type(exc) is ValueError and not str(exc).startswith(("could not convert", "Invalid isoformat")):
@@ -111,7 +121,7 @@ def check_csv(p, text, mapping, rates):
     require(len(rejected) < 10000, "Too many invalid rows. Review the column mapping.")
     return dict(matched=len(seen), missing=len(expected)-len(seen), rejected=rejected,
                 known_usd=math.fsum(amounts) if amounts else None, mapping=names,
-                ignored=len(head)-len(names), source_pin=digest(text), rates=rates,
+                usage_pairs_matched=compared, ignored=len(head)-len(names), source_pin=digest(text), rates=rates,
                 pin=digest([digest(text), names, rates]))
 
 
@@ -183,6 +193,12 @@ def match_records(p, records):
                         reason = "Unmapped deployment revision"
                 elif a["deployment"] is not None:
                     reason = "Model identity required"
+                if not reason and any(
+                    count is not None and count != a[k + "_tokens"]
+                    for k in ("input", "output")
+                    for count in [item.get("usage", {}).get(k)]
+                ):
+                    reason = "Unverified token counts"
                 if not reason and (value is None or a["usd"] is None or not equal(value, a["usd"])):
                     reason = "Unpriced or changed charge"
                 if reason:

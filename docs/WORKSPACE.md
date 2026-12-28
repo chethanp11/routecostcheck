@@ -1,5 +1,7 @@
 # Routing Decider Studio
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
 [Check the price revision, reconcile the transfer and recover a saved receipt](HANDOFF.md#check-a-saved-receipt).
 
 [Check the application’s entry classification, model assignments and shared costs](ENTRY.md) before forecasting.

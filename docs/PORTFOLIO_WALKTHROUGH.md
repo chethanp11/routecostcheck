@@ -1,8 +1,14 @@
 # Trace one portfolio request
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
+The older source examples below illustrate individual calculations. For the 0.8.0 installed workflow, start with measured evidence in Routing Optimizer and send the same nomination to Routing Decider.
+
 > The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
 
-[Run the example](../README.md) · [Inspect the interactive trace](https://chethan-space.vercel.app/projects/model-routing-toolkit#runtime) · [Watch the missed detail at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s)
+[Run the example](../README.md) · [Open Toolkit step 2](https://chethan-space.vercel.app/projects/model-routing-toolkit#routing-decider) · [Watch the missed detail at 01:22](https://www.youtube.com/watch?v=QmAGK52ahIE&t=82s)
+
+The video predates the 0.8.0 Studio exchange. Use the [current installation commands](HANDOFF.md#run-both-packages) for this version.
 
 The [synthetic extract](../examples/portfolio/data.json) contains two quarter-end arrears rates and two quarters of losses. A falling arrears rate and rising loss amount describe different measures. Neither establishes a cause.
 

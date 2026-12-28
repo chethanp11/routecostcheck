@@ -1,5 +1,7 @@
 # Routing assessment architecture
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 ## How the installed package makes a decision

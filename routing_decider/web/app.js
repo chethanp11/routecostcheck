@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id),
   money = (x) =>
     x == null || !Number.isFinite(x)
       ? "Unknown"
-      : "$" + x.toLocaleString("en-US", { maximumFractionDigits: 8 }),
+      : "$" + x.toLocaleString("en-US", { maximumFractionDigits: 12 }),
   entries = Object.entries;
 const secret = location.hash.slice(1) || sessionStorage.getItem("session");
 sessionStorage.setItem("session", secret);
@@ -252,10 +252,10 @@ function evidence(p) {
     "</p>" +
     (r.handoff ? "<h3>Pricing and usage evidence</h3><p>Pricing revision · " +
       esc(r.handoff.pricing_revision) + ". Check amounts against the owner ledger. A supplied amount alone does not verify billing.</p>" +
-      table(["Phase", "Direct amounts", "Priced from usage", "Missing charges", "Model calls missing usage", "Missing evaluation costs"],
+      table(["Phase", "Direct amounts", "Priced from usage", "Missing charges", "Model calls missing usage", "Missing evaluation costs", "Input tokens", "Output tokens"],
         ["selection", "holdout"].map(k => {
           const h = r.handoff[k];
-          return [k, h.direct_amounts, h.metered_amounts, h.missing_amounts, h.incomplete_usage, h.missing_evaluation];
+          return [k, h.direct_amounts, h.metered_amounts, h.missing_amounts, h.incomplete_usage, h.missing_evaluation, h.input_tokens ?? "Unknown", h.output_tokens ?? "Unknown"];
         })) +
       "<details><summary>Match the saved evidence</summary>" +
       table(["Check", "Fingerprint"], ["comparators","grades","ledger"].map(k => [k, r.handoff[k]])) +
@@ -329,7 +329,7 @@ function expenseView(v) {
 
 function ledgerView(obj) {
   const history = obj.snapshots || [], last = obj.result.reconciliation;
-  return '<section><h2>Benchmark charges</h2><p>Already incurred. Excluded from future investment.</p>' +
+  return '<section><h2>Benchmark charges</h2><p>Excluded from future investment. Amounts priced from usage are estimates until checked against billing.</p>' +
     tiles({"Selection USD": money(obj.result.experiment.selection.execution_usd),
       "Selection grades": money(obj.result.experiment.selection.evaluation_usd),
       "Holdout USD": money(obj.result.experiment.holdout.execution_usd),
@@ -351,7 +351,7 @@ function ledgerView(obj) {
 
 function reconciliation(v) {
   return tiles({"Matched attempts": v.matched, "Missing": v.missing, "Rejected": v.rejected.length,
-    "Known holdout USD": money(v.known_usd), "Ignored columns": v.ignored}) +
+    "Known holdout USD": money(v.known_usd), "Token pairs checked": v.usage_pairs_matched, "Ignored columns": v.ignored}) +
     (v.rates?.length ? table(["Item", "Source", "Start", "End", "Unit", "Amount"],
       v.rates.map(r => [r.item, r.source, r.start, r.end, r.unit, r.amount])) : "") +
     (v.rejected.length ? table(["Row", "Reason"], v.rejected.map(r => [r.row, r.reason])) : "");
@@ -395,7 +395,7 @@ function bindLedger() {
       if (csv) {
         const {columns, headers} = await call("columns", {text: raw});
         if (start !== ticket) return;
-        $("columns").innerHTML = '<p>Map all fields. Use USD, elapsed milliseconds and timezone-aware observations. Leave the deployment cell blank for tools.</p><div class="grid">' +
+        $("columns").innerHTML = '<p>Map all fields. Use USD, elapsed milliseconds and timezone-aware observations. Leave the deployment cell blank for tools. Optional input_tokens and output_tokens columns are checked against the original counters.</p><div class="grid">' +
           columns.map(k => '<label>' + esc(k) + '<select data-field="' + k + '">' +
             headers.map(h => '<option' + (k === h ? " selected" : "") + '>' + esc(h) + '</option>').join("") +
             '</select></label>').join("") + "</div>";

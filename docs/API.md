@@ -1,5 +1,7 @@
 # Routing Decider Python API
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
 
 Use [the integration guide](INTEGRATION.md) for complete examples and [the architecture guide](ARCHITECTURE.md) for historical context. The installed Decider neither searches for plans nor dispatches requests.

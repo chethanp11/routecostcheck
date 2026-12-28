@@ -144,6 +144,24 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess_run(self.p, text, x)
 
+    def test_metered_csv_rejects_changed_tokens_at_equal_cost(self):
+        p = self.p
+        a = p["evidence"]["holdout"][0]["attempts"][0]
+        a.update(input_tokens=10, output_tokens=4)
+        p = nominate(p["evidence"])
+        base = tabular(p).splitlines()
+        def file(count):
+            return "\n".join([base[0] + ",input_tokens,output_tokens",
+                              base[1] + "," + count + ",4", *[s + ",," for s in base[2:]]])
+        ok = review(p, file("10"))
+        self.assertEqual(ok["usage_pairs_matched"], 1)
+        self.assertFalse(ok["blocked"])
+        for n in ("11", "-1", "1.5", "1e1"):
+            self.assertTrue(review(p, file(n))["blocked"])
+        ledger = owner_ledger(p)
+        ledger["records"]["cases"][0]["attempts"][0].update(usage={"input": 11})
+        self.assertTrue(review(p, ledger)["blocked"])
+
     def test_csv_mismatches(self):
         for edit in (lambda a: a.append(a[0]), lambda a: a[0].update(usd=123),
                      lambda a: a[0].update(deployment="other@9"),

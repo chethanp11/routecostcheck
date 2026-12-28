@@ -1,5 +1,9 @@
 # Integration guide
 
+[Measured application walkthrough](HANDOFF.md#when-the-cheaper-plan-loses) · [Technical comparison](https://github.com/chethanp11/routing-optimizer/blob/main/docs/ENTRY.md#measured-portfolio-run)
+
+The older source examples below illustrate individual calculations. For the 0.8.0 installed workflow, start with measured evidence in Routing Optimizer and send the same nomination to Routing Decider.
+
 > The examples below require the source checkout. For owner measurements and the installed workflow, use [Routing Decider Studio](WORKSPACE.md).
 
 [Routing Decider](../README.md) · [Routing and release planning](../SELECTIVE_ROUTING.md)
