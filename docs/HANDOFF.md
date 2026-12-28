@@ -1,6 +1,6 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/dacfb04e9d99ef30652cd780bec22963ce928780)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/9b28672a7e5222809b0498dc78eebc1c7e56854c)
 
 Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
@@ -38,7 +38,7 @@ flowchart TD
 Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@dacfb04e9d99ef30652cd780bec22963ce928780
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@9b28672a7e5222809b0498dc78eebc1c7e56854c
 python -m pip install git+https://github.com/chethanp11/routing-decider.git
 routing-optimizer studio
 ```

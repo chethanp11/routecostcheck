@@ -6,6 +6,7 @@ from .local import Source, Store, encode, launch, parse, server
 from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
+from .baseline import inspect_baseline
 from ._contract import nominate
 
 
@@ -199,17 +200,11 @@ class Workspace:
                 mapping = q.get("mapping", {})
                 payload = parse(q["text"])
                 if payload.get("visibility") == "final":
-                    self.pending = None
-                    fields(payload, ["visibility", "source", "revision", "as_of", "baseline"])
-                    baseline = payload["baseline"]
-                    fields(baseline, [], ["requests", "accepted", "usd", "ms", "score"])
-                    from ._contract import number, timestamp
-                    timestamp(payload["as_of"])
-                    for v in baseline.values():
-                        if v is not None:
-                            number(v)
-                    return dict(aggregate=baseline, source=key(payload["source"]),
-                                revision=key(payload["revision"]), as_of=payload["as_of"])
+                    self.finish("-")
+                    fields(payload, ["visibility", "source", "revision", "as_of", "baseline"],
+                           ["historical"])
+                    result = inspect_baseline(payload)
+                    return dict(aggregate=result.pop("baseline"), **result)
                 if payload.get("schema") == "routing-run/1":
                     fields(payload, ["schema", "nomination", "expense"])
                     return self.preview(payload["nomination"], expense=payload["expense"])

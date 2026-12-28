@@ -48,6 +48,20 @@ function table(head, rows) {
     "</tbody></table></div>"
   );
 }
+function baselineView(a, b) {
+  const coverage = n => n == null ? "Unknown" : n + " / " + b.requests;
+  const partial = [b.traced_requests, b.timed_requests].some(n => n != null && n < b.requests);
+  return "<section><h2>" + (a.historical ? "Historical evidence" : "Final answers only") +
+    "</h2><p>" + [a.source, a.revision, a.as_of].filter(Boolean).map(esc).join(" · ") +
+    "</p><p>Read-only baseline. No model choice or investment decision is available.</p>" +
+    (partial ? "<p><strong>Incomplete coverage.</strong> Totals cover recorded calls only.</p>" : "") +
+    (b.truncated_calls ? "<p><strong>Output limit reached.</strong> Check the final answer before grading.</p>" : "") +
+    (a.historical ? "<p>Published prices are excluded. Grade counts describe this benchmark only.</p>" : "") +
+    tiles({"Requests": b.requests, "Accepted": b.accepted, "Model calls": b.calls, "Truncated calls": b.truncated_calls,
+      "Requests traced": coverage(b.traced_requests), "Requests timed": coverage(b.timed_requests),
+      "Input tokens": b.input_tokens, "Output tokens": b.output_tokens,
+      "Observed USD": money(b.usd), "Elapsed ms": b.ms, "Score": b.score});
+}
 function tiles(obj) {
   return (
     '<div class="grid">' +
@@ -89,9 +103,8 @@ function line(title, items) {
           esc(k) +
           " · " +
           money(v) +
-          '<span class="strip" style="width:' +
-          (max ? (100 * v) / max : 0) +
-          '%"></span></p>',
+          (v == null ? "" : '<span class="strip" style="width:' +
+          (max ? (100 * v) / max : 0) + '%"></span>') + "</p>",
       )
       .join("")
   );
@@ -128,7 +141,7 @@ async function home() {
   $("view").innerHTML = "";
   const d = await call("list");
   $("home").innerHTML =
-    '<section><div class="over">Start an assessment</div><h2>Import Routing Optimizer plan</h2><p>Choose the reviewed file from Routing Optimizer or an equivalent owner nomination. If you have no plan yet, run Routing Optimizer first.</p><label>Local nomination file<input id="file" type="file" accept=".json"></label>' +
+    '<section><div class="over">Start an assessment</div><h2>Import Routing Optimizer plan</h2><p>Choose the reviewed file from Routing Optimizer or an equivalent owner nomination. A read-only summary can be inspected here. Run Routing Optimizer for a plan.</p><label>Local nomination file<input id="file" type="file" accept=".json"></label>' +
     '<details id="aliases"><summary>Map owner file fields (optional)</summary>' +
     '<p>Only for renamed top-level fields. Leave standard names blank. The evidence, result and identity must still verify.</p><div class="grid">' +
     envelope.map(k => '<label>Source field for ' + k +
@@ -425,10 +438,8 @@ function roleEditor(obj) {
 
 function preview(d) {
   if (d.aggregate) {
-    $("home").innerHTML = "<section><h2>Final answers only</h2><p>" + esc(d.source) +
-      " · " + esc(d.revision) + " · " + esc(d.as_of) +
-      "</p><p>No stage or alternative evidence. Obtain a validated plan from the owner.</p>" +
-      tiles(d.aggregate) + btn("exit", "All assessments") + "</section>";
+    $("home").innerHTML = baselineView(d, d.aggregate) +
+      btn("exit", "All assessments") + "</section>";
     bind("exit", home);
     return;
   }

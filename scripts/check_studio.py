@@ -255,6 +255,16 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator("#dash")).to_contain_text("$9,600")
             assert not q.evaluate("document.documentElement.scrollWidth>innerWidth")
             q.click("#back")
+            baseline = dict(visibility="final", revision="sci", historical=True,
+                            source="princeton.hal.scicode", as_of="2025-04-23T18:15:54Z",
+                            baseline=dict(requests=65, traced_requests=64, calls=284))
+            q.set_input_files("#file", dict(name="summary.json", mimeType="application/json",
+                                             buffer=json.dumps(baseline).encode()))
+            q.click("#preview")
+            expect(q.locator("#home")).to_contain_text("Incomplete coverage")
+            expect(q.locator("#home")).to_contain_text("Unknown")
+            expect(q.locator("#accept")).to_have_count(0)
+            q.click("#exit")
             reject = json.loads(recording)
             reject["holdout"][0]["checks"]["reconciles"] = False
             (work / "rejected.json").write_text(json.dumps(reject))

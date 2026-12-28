@@ -10,6 +10,29 @@ Start with a [reviewed nomination](HANDOFF.md). An application owner may supply 
 
 Inspect each group's rubric, evaluator, paired observations, coverage, corrections, score and P95. Missing pairs, a lower group score at unchanged acceptance, unsupported samples or failing critical checks withhold advice. Request corrected measurements upstream. Blocked and no-gain files are for diagnosis. Direct receipt requires qualification.
 
+## Inspect external evidence
+
+Open **Preview file** with a read-only summary downloaded from Routing Optimizer. Check the source, revision, observation time, grade counts and recorded calls. **All assessments** returns to your projects. The preview makes no model calls, creates no assessment and has no financial inputs. An owner can also supply this [summary format](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#inspect-external-evidence) from a read-only store.
+
+| What you see | How to read it |
+|---|---|
+| **Incomplete coverage** | Some requests have no trace or timing record. Captured token totals cover only observed calls. |
+| **Output limit reached** | At least one model response was cut short. Check the final output independently. |
+| **Historical evidence** | Published benchmark prices are excluded. Accepted counts use the benchmark’s own grades. |
+| **Unknown** | No execution charge was supplied. A zero requires an explicit measurement. |
+
+**A summary cannot become a plan.** A blocked nomination is different. You can open it for diagnosis, inspect the failed checks and return to Routing Optimizer for fresh evidence. Entering cheaper labour or higher volume cannot fix failed quality.
+
+### Local verification
+
+We passed six summaries through both Studios at 360 and 1280 pixels. The tests used local model inference and historical files. No paid model or search API was called.
+
+- **Langflow** supplied two four-request summaries from a fixed LFX graph. We separately imported a frozen diagnostic recording. One of the two fresh incumbent answers failed the exact-answer check and costs were unknown. Routing Decider returned **gather evidence**, with no investment comparison.
+- **Open Deep Research** reached its report node on two local runs with search disabled. Each made three recorded calls. The second changed the report model and reported one truncated call. Neither run supplied a final grade.
+- **Princeton HAL** supplied two historical SciCode runs with 288 and 284 distinct model calls. The second had 65 graded tasks and only 64 with traces and timings. The preview preserved both denominators and left cost unknown.
+
+These checks establish the read-only and blocked paths. A positive investment recommendation still requires matched quality, a qualified nomination, reconciled execution and evaluation charges, and owner-supplied business inputs. [Run details and archive conversion](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#inspect-external-evidence).
+
 ### Read the assignment map
 
 Check the source, application revision and evidence ID. Each group shows the current and proposed deployment revisions alongside the fixed comparator. Highlighting means a difference against at least one comparator. Locked stages stay unchanged. Shared bindings refer to the same model slot. The table lists approved choices. The diagram does not invent connections between stages.
@@ -32,7 +55,10 @@ Open **Benchmark charges** to separate selection, holdout and grader costs. **In
 
 ```mermaid
 flowchart TD
- A["Measured nomination or frozen recording"] --> T["Match attempts and group totals"]
+ R{"Which file did you receive?"} -->|Summary| S["Inspect coverage only"]
+ R -->|Nomination or frozen recording| A{"Verified and qualified?"}
+ A -->|No| X["Fix missing or failed evidence upstream"]
+ A -->|Yes| T["Match attempts and group totals"]
  T --> U{"Open reservations or disputed bills?"}
  U -->|Yes| V["Keep known totals and withhold advice"]
  V --> W["Review a fresh owner snapshot"]

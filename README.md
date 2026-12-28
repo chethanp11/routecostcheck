@@ -23,6 +23,8 @@ routing-decider studio
 
 Studio runs on this machine. Follow the private link printed in the terminal if the browser does not open. Stop with Ctrl+C. No model catalogue, sample run, assumed rate or active routing policy ships with the package.
 
+[Inspect external evidence](docs/WORKSPACE.md#inspect-external-evidence) · See what Langflow, Open Deep Research and Princeton HAL can establish before assessing savings.
+
 ## Quick start
 
 1. **Import a measured plan.** Open a nomination from Routing Optimizer or an equivalent owner recording in the same format. Check the highlighted model changes against current and fixed assignments in each group. Confirm the source, revision, spend and grades before saving.
