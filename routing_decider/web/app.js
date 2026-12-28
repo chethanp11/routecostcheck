@@ -250,6 +250,16 @@ function evidence(p) {
     " · " +
     esc(p.id) +
     "</p>" +
+    (r.handoff ? "<h3>Pricing and usage evidence</h3><p>Pricing revision · " +
+      esc(r.handoff.pricing_revision) + ". Check amounts against the owner ledger. A supplied amount alone does not verify billing.</p>" +
+      table(["Phase", "Direct amounts", "Priced from usage", "Missing charges", "Model calls missing usage", "Missing evaluation costs"],
+        ["selection", "holdout"].map(k => {
+          const h = r.handoff[k];
+          return [k, h.direct_amounts, h.metered_amounts, h.missing_amounts, h.incomplete_usage, h.missing_evaluation];
+        })) +
+      "<details><summary>Match the saved evidence</summary>" +
+      table(["Check", "Fingerprint"], ["comparators","grades","ledger"].map(k => [k, r.handoff[k]])) +
+      "</details>" : "<p>Pricing revision unavailable. Check the original owner record.</p>") +
     (r.entry ? "<h3>One class per request</h3><p>" +
       esc(r.entry.source) + " / " + esc(r.entry.revision) + " · " + esc(r.entry.mode) +
       " · default " + esc(r.entry.default ?? "none") +

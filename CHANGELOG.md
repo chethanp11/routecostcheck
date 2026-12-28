@@ -1,5 +1,9 @@
 # Change log
 
+## 0.6.1
+
+Read version 4 pricing evidence, verify saved receipts after an interrupted transfer and include the same comparator, grade and ledger fingerprints in the report. [Handoff guide](docs/HANDOFF.md#check-a-saved-receipt).
+
 ## 0.6.0
 
 Added independent [version 3 intake and incremental comparisons](docs/ENTRY.md), shared classification accounting and validated workload mixes. Historical variable plans are now diagnostic only.

@@ -26,6 +26,7 @@ Open **Preview file** or confirm the local receipt. Review the classifier source
 
 | Evidence | How to use it |
 |---|---|
+| `routing-nomination/4` | Adds the frozen price revision, charge and usage coverage, and [receipt checks](HANDOFF.md#check-a-saved-receipt). A variable plan still needs entry evidence. |
 | `routing-nomination/3` | One event per case before model choice, a frozen class-to-stage policy and evidence for all executed attempts. The assessment carries the policy ID and the validated class mix. |
 | Versions 1 and 2, fixed assignments only | Continue to assess supported fixed comparisons. A historical baseline label alone does not establish that all stages used one model. |
 | Versions 1 and 2 with a variable assignment | Inspect by file. A new class-based investment decision requires fresh entry evidence. Direct receipt is unavailable. |

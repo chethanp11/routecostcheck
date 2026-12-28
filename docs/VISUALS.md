@@ -1,5 +1,7 @@
 # Routing Decider visual guide
 
+[Check a saved receipt](HANDOFF.md#check-a-saved-receipt)
+
 [From handoff to a decision](ENTRY.md#from-handoff-to-a-decision)
 
 [Review skipped stages and repeated attempts](HANDOFF.md#review-observed-paths)

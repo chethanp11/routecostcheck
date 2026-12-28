@@ -14,6 +14,8 @@
 
 **Does class-based routing beat the best global fixed plan?** Check the original entry decision, then compare the extra savings with the cost of maintaining the assignments. [Review the evidence and read the verdict](docs/ENTRY.md).
 
+[Confirm the pricing revision and saved receipt](docs/HANDOFF.md#check-a-saved-receipt) when moving a plan between installations.
+
 ## Install Routing Decider
 
 Use Python 3.10 or newer and Git in a fresh virtual environment.

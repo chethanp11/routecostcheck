@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             [
                 "python",
                 "-c",
-                "from entry_app import capture;import json;print(json.dumps(capture()))",
+                "from test_handoff_audit import priced;import json;print(json.dumps(priced()))",
             ],
             work,
             {"PYTHONPATH": str(companion / "tests")},
@@ -101,7 +101,8 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator(".assignments")).to_contain_text("Changed vs fixed")
             expect(q.locator(".slots").first).to_contain_text("Locked")
             expect(q.locator(".assignments")).to_contain_text("sql")
-            expect(q.locator("#home")).to_contain_text("routing-nomination/3")
+            expect(q.locator("#home")).to_contain_text("routing-nomination/4")
+            expect(q.locator("#home")).to_contain_text("Pricing revision · owner-test-1")
             expect(q.locator("#home")).to_contain_text("total-only")
             expect(q.locator("#home")).to_contain_text("2 attempts")
             diagram = q.locator(".assignments").text_content()
@@ -156,7 +157,9 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             q.click("#report")
             with q.expect_download() as event:
                 q.click("#json")
-            result = json.loads(event.value.path().read_bytes())["result"]
+            saved_doc = json.loads(event.value.path().read_bytes())
+            assert saved_doc["handoff"] == packet["result"]["handoff"]
+            result = saved_doc["result"]
             assert set(result["units"]) == set(packet["result"]["validation"])
             for key, unit in result["units"].items():
                 assert math.isclose(unit, packet["result"]["validation"][key]["usd_per_accepted"],
@@ -223,6 +226,8 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
                 q.click("#report")
                 q.click("#json")
             after = json.loads(saved_again.value.path().read_bytes())
+            assert after["handoff"] == saved_doc["handoff"]
+            assert after["result"]["plan_id"] == packet["id"]
             assert after["quality"] == packet["result"]["validation"]
             assert after["result"] == result
             q.click("#back")

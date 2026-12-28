@@ -49,10 +49,10 @@ standalone/bin/routing-decider --blank-profile > profile.json
 standalone/bin/routing-decider --profile profile.json --json > decision.json
 if standalone/bin/routing-decider --scenario default 2>/dev/null; then exit 1; fi
 standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.find_spec("routing_optimizer"); assert not json.load(open("decision.json"))["winner"]'
-standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry
+standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry tests.test_receipt_audit
 if [[ -n "${1:-}" ]]; then
   tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = ab912def56b71380e5159fffa69a899e20a96574 || { echo 'Wrong companion tree'; exit 1; }
+  test "$tree" = dfad91f05580e39ef7e2654109ee4eb802bd2350 || { echo 'Wrong companion tree'; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/_contract.py companion/src/routing_optimizer/nomination.py
@@ -69,6 +69,9 @@ if [[ -n "${1:-}" ]]; then
   PYTHONPATH="$work/companion/tests" paired/bin/python -c 'from entry_app import capture;import json;print(json.dumps(capture()))' > entry.json
   paired/bin/routing-optimizer nominate --config entry.json --output entry-packet.json
   standalone/bin/routing-decider --nomination entry-packet.json --json > entry-review.json
+  PYTHONPATH="$work/companion/tests" paired/bin/python -c 'from test_handoff_audit import priced;import json;print(json.dumps(priced()))' > priced.json
+  paired/bin/routing-optimizer nominate --config priced.json --output priced-packet.json
+  standalone/bin/routing-decider --nomination priced-packet.json --output audit.json --json
   paired/bin/python -m pip install routing_decider-*.whl
   paired/bin/python -m pip check
   paired/bin/python -m unittest -v tests.test_handoff.Exchange.test_real_companion tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import
@@ -99,6 +102,13 @@ r=assess_plan(p, assumptions(p))
 assert r["policy"]["policy_id"] == p["result"]["entry"]["policy_id"]
 assert r["incremental"]["versus_fixed"] == 4800
 assert r["experiment"]["holdout"]["entry_count"] == 4
+p=json.load(open("priced-packet.json"))
+audit=json.load(open("audit.json"))
+assert p["schema"] == "routing-nomination/4"
+assert audit["result"]["plan_id"] == p["id"]
+assert audit["handoff"] == p["result"]["handoff"]
+assert audit["quality"] == p["result"]["validation"]
+assert audit["result"]["experiment"] == p["result"]["experiment"]
 CHECK
   echo "Pinned independent and joint installations passed"
 fi

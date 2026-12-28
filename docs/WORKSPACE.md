@@ -1,5 +1,7 @@
 # Routing Decider Studio
 
+[Check the price revision, reconcile the transfer and recover a saved receipt](HANDOFF.md#check-a-saved-receipt).
+
 [Check the application’s entry classification, model assignments and shared costs](ENTRY.md) before forecasting.
 
 [Install](../README.md#install-routing-decider) · [Compatibility](HANDOFF.md) · [API](API.md)

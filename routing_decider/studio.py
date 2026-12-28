@@ -1,6 +1,7 @@
 """Offline decision workspace and receipt protocol."""
 
 import argparse, html, importlib.util, os, secrets, sqlite3, sys, threading, time, webbrowser
+from contextlib import closing
 from pathlib import Path
 from collections import Counter
 from .local import Source, Store, encode, launch, parse, server
@@ -8,7 +9,7 @@ from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fi
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
 from .baseline import inspect_baseline
-from ._contract import nominate, PATH_SCHEMA, ENTRY_SCHEMA, needs_entry
+from ._contract import nominate, PATH_SCHEMA, ENTRY_SCHEMA, PRICED_SCHEMA, needs_entry
 
 
 def path_changes(p):
@@ -64,6 +65,7 @@ def _report(p, x, pin, evidence=None):
         revision=s["revision"],
         evidence=s["evidence"],
         quality=p["result"]["validation"],
+        **({"handoff": p["result"]["handoff"]} if "handoff" in p["result"] else {}),
         result=calculate(p, x, evidence),
         pinned=calculate(p, pin, evidence) if pin is not None else None,
     )
@@ -398,8 +400,31 @@ def receive(args):
         http.server_close()
 
 
+def confirm_saved(root, code):
+    """Read an existing receipt by ID. Never open a browser or create a workspace."""
+    require(len(code) == 64 and all(c in "0123456789abcdef" for c in code),
+            "Invalid evidence ID")
+    path = (Path(root).expanduser() / "projects.sqlite").absolute()
+    if not path.is_file():
+        return False
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=2)) as db:
+        saved = db.execute("SELECT data FROM projects WHERE id=?", (code,)).fetchone()
+    if saved is None:
+        return False
+    packet = validate(parse(saved[0])["packet"])
+    return (packet["id"] == code and packet["result"]["status"] == "qualified"
+            and not needs_entry(packet))
+
+
 def command(argv):
-    if argv in (["receive", "--capabilities", v] for v in (PATH_SCHEMA, ENTRY_SCHEMA)):
+    if argv == ["receive", "--receipt"]:
+        line = sys.stdin.readline(66)
+        require(line.endswith("\n"), "Incomplete receipt ID")
+        code = line[:-1]
+        root = os.getenv("ROUTING_DECIDER_HOME", "~/.routing-decider")
+        print(code if confirm_saved(root, code) else "-")
+        return True
+    if argv in (["receive", "--capabilities", v] for v in (PATH_SCHEMA, ENTRY_SCHEMA, PRICED_SCHEMA)):
         print(argv[2])
         return True
     if argv == ["receive", "--capabilities"]:
