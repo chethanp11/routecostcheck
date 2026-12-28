@@ -35,6 +35,8 @@ These checks establish the read-only and blocked paths. A positive investment re
 
 ### Read the assignment map
 
+For a [versioned nomination](HANDOFF.md#review-observed-paths), compare the approved assignment map with **Observed paths**. A model can be configured for a branch that a particular case never invoked. Each repeated call appears separately in **Inspect recorded attempts**. Skipped stages have reason codes and no invented charges.
+
 Check the source, application revision and evidence ID. Each group shows the current and proposed deployment revisions alongside the fixed comparator. Highlighting means a difference against at least one comparator. Locked stages stay unchanged. Shared bindings refer to the same model slot. The table lists approved choices. The diagram does not invent connections between stages.
 
 For an equivalent owner file with renamed outer fields, expand **Map owner file fields**. Supply the local names for schema, id, evidence or result and confirm the preview. Only the envelope can be renamed. Content, measurements and original identity must validate without modification. Aliases stay local. Cancel to discard the preview.

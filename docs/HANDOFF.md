@@ -1,6 +1,6 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/9b28672a7e5222809b0498dc78eebc1c7e56854c)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/ebbfb3d5f76819890009295c942a6255fd4c45b6)
 
 Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
@@ -25,10 +25,39 @@ flowchart TD
  N --> O["Recalculate locally with unchanged assignments"]
 ```
 
+## Review observed paths
+
+The application owns execution. Routing Optimizer sends a frozen nomination. Routing Decider checks the evidence independently and never requests an application run. Import the original file with **Preview file** or confirm a local transfer. Inspect **Observed paths** for the phase, case, plan, stage, reason for skipping or number of attempts. **Inspect recorded attempts** lists the actual charges separately.
+
+```mermaid
+flowchart TD
+ A["Read nomination"] --> B{"Supported format?"}
+ B -->|No| X["Request compatible evidence"]
+ B -->|Version 1| C["Verify fixed workflow evidence"]
+ B -->|Version 2| D{"Stage evidence"}
+ D -->|Declared skip| E["Keep the reason outside the bill"]
+ D -->|Executed| F["Check each deployment and attempt ID"]
+ D -->|Missing or conflicting| X
+ E --> G["Recompute matched quality and cost"]
+ F --> G
+ C --> G
+ G --> H{"Qualified with complete financial inputs?"}
+ H -->|No| I["Show gaps and withhold advice"]
+ H -->|Yes| J["Compare total costs over remaining life"]
+```
+
+- **Conditional work.** A skipped stage must be declared conditional and have an opaque reason. A skip cannot also carry a charge. If another stage uses the same model binding, it still needs its own evidence.
+- **Repeated work.** Distinct attempts, including retries and failed work, contribute their measured charges once each. Timing uses end-to-end case duration. Do not add overlapping stage times.
+- **Missing evidence.** Unknown spending stays unknown. An alternative needs observed use of each changed binding during both selection and holdout. A missing receipt, a duplicate ID or an assignment mismatch cannot become a saving.
+- **Compatibility.** Preserve the original schema, evidence and digest. Direct transfer checks receiver capability for the exact version before sending. Keep a newer packet intact if a receiver needs upgrading. An unversioned summary remains read-only.
+
+See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#versioned-application-interface) and [independent reader tests](../tests/test_owner_paths.py). The tests use explicit test tariffs. They verify charge accounting and a reversal after changing only the engineering rate.
+
 ## Run both packages
 
 | Installed pair | Behaviour |
 | --- | --- |
+| Routing Optimizer 0.5.0 and Routing Decider 0.5.0 | Reads fixed `routing-nomination/1` and owner-contract `routing-nomination/2` files. Version 2 requires a compatible receiver. |
 | Routing Optimizer 0.4.0 and Routing Decider 0.4.0 | Supports unknown stage durations, full capture import and read-only reconciliation. |
 | Routing Optimizer 0.3.0 and Routing Decider 0.3.0 | Local receipt, file import and read-only group comparison. |
 | Routing Optimizer 0.2.1 and Routing Decider 0.2.0 | Local confirmation and independent file import for `routing-nomination/1`. |
@@ -38,7 +67,7 @@ flowchart TD
 Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@9b28672a7e5222809b0498dc78eebc1c7e56854c
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@ebbfb3d5f76819890009295c942a6255fd4c45b6
 python -m pip install git+https://github.com/chethanp11/routing-decider.git
 routing-optimizer studio
 ```

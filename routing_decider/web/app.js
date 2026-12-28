@@ -199,7 +199,7 @@ function assignmentMap(s, r) {
       const shared = slot && nodes.filter(([, n]) => n.binding === slot).length > 1;
       const kind = ["model", "tool", "skill", "agent", "fixed"].includes(stage.kind)
         ? stage.kind : "Unsupported · " + stage.kind;
-      const label = [kind, slot, shared && "Shared", allowed.length < 2 && "Locked",
+      const label = [kind, slot, stage.conditional && "Conditional", shared && "Shared", allowed.length < 2 && "Locked",
         stage.reason].filter(Boolean).join(" · ");
       const delta = !slot ? "Unchanged" : !next ? "No nomination" :
         [base === next ? "Same as current" : "Changed vs current",
@@ -251,6 +251,8 @@ function evidence(p) {
     esc(p.id) +
     "</p><h3>Existing workflow · model assignments</h3>" +
     assignmentMap(s, r) +
+    (p.paths.length ? "<h3>Observed paths</h3><p>Skipped stages have no attempts. Repeated calls each retain their own charge.</p>" +
+      table(["Phase", "Case", "Plan", "Stage", "Status", "Evidence"], p.paths) : "") +
     "<h3>Execution by request group</h3>" +
     table(["Phase", "Plan", "Group", "Cases", "Accepted", "Total USD", "USD / request", "USD / accepted", "P95 ms"],
       p.groups.map(v => [v.split, v.plan, v.group, v.cases, v.accepted, money(v.usd), money(v.per_request),
@@ -445,7 +447,7 @@ function preview(d) {
   }
   $("home").innerHTML =
     "<section><h2>Review before saving</h2>" +
-    "<p>Confirm the source, revision and field mapping before importing routing-nomination/1.</p>" +
+    "<p>Confirm the source, revision and field mapping before importing " + esc(d.preview.schema) + ".</p>" +
     mappingNote(d.mapping) + (d.expense ? expenseView(d.expense) : "") + evidence(d.preview) +
     row(
       btn("accept", "Import assessment", "primary"),

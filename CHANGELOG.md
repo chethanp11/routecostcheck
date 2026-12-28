@@ -1,5 +1,9 @@
 # Change log
 
+## 0.5.0
+
+Added independent verification of [versioned nominations](docs/HANDOFF.md#review-observed-paths), including repeated attempts, skipped branches and changed model coverage. Existing version 1 files remain readable. Studio displays path evidence separately from billing.
+
 ## 0.4.0
 
 Added frozen recording import, read-only run snapshots, CSV and ledger reconciliation, dated price and labour inputs, and outstanding benchmark charges. See [formats and units](docs/RECORDS.md#match-a-frozen-plan). Paired validation is pinned to Optimizer 0.4.0.

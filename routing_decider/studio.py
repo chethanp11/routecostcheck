@@ -2,18 +2,31 @@
 
 import argparse, html, importlib.util, os, secrets, sqlite3, sys, threading, time, webbrowser
 from pathlib import Path
+from collections import Counter
 from .local import Source, Store, encode, launch, parse, server
 from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
 from .baseline import inspect_baseline
-from ._contract import nominate
+from ._contract import nominate, PATH_SCHEMA
+
+
+def path_changes(p):
+    """Keep skips out of the charge ledger. Count distinct, validated attempts."""
+    for split in ("selection", "holdout"):
+        for row in p["evidence"][split]:
+            counts = Counter(a["stage"] for a in row["attempts"])
+            for name, reason in row.get("skipped", {}).items():
+                yield [split, row["case"], row["plan"], name, "Skipped", reason]
+            for name, n in counts.items():
+                if n > 1:
+                    yield [split, row["case"], row["plan"], name, "Repeated", f"{n} attempts"]
 
 
 def summary(p):
     s = p["evidence"]["scope"]
     return dict(
-        id=p["id"],
+        id=p["id"], schema=p["schema"], paths=list(path_changes(p)),
         scope={
             k: s[k]
             for k in (
@@ -386,6 +399,9 @@ def receive(args):
 
 
 def command(argv):
+    if argv == ["receive", "--capabilities", PATH_SCHEMA]:
+        print(PATH_SCHEMA)
+        return True
     if argv == ["receive", "--capabilities"]:
         print(SCHEMA)
         return True

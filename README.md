@@ -23,7 +23,7 @@ routing-decider studio
 
 Studio runs on this machine. Follow the private link printed in the terminal if the browser does not open. Stop with Ctrl+C. No model catalogue, sample run, assumed rate or active routing policy ships with the package.
 
-[Inspect external evidence](docs/WORKSPACE.md#inspect-external-evidence) · See what Langflow, Open Deep Research and Princeton HAL can establish before assessing savings.
+[Review a versioned plan](docs/HANDOFF.md#review-observed-paths) · [Inspect external evidence](docs/WORKSPACE.md#inspect-external-evidence) before assessing savings.
 
 ## Quick start
 

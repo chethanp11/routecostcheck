@@ -1,5 +1,7 @@
 # Routing Decider visual guide
 
+[Review skipped stages and repeated attempts](HANDOFF.md#review-observed-paths)
+
 [All guides](../README.md#guide-index) · [Reproduce the sample](../README.md#quick-start) · [Report fields](DECISION.md)
 
 [How the two packages work together](../README.md#which-package-should-i-use) · [Run the shared example](../docs/HANDOFF.md#run-both-packages)

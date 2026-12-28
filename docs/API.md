@@ -10,7 +10,7 @@ Use [the integration guide](INTEGRATION.md) for complete examples and [the archi
 
 To supply multiple labour estimates, omit hours and rate and use a roles array with role, hours, rate, source and as_of in each row. Optional exclusions map individual one-off or recurring field names to opaque reason IDs. Omit the excluded amounts to prevent double counting.
 
-For `routing-nomination/1` use `from routing_decider import readiness, assess_plan`. Call `readiness(packet, inputs)` for the checklist and `assess_plan(packet, inputs)` for the decision. Omit inputs on the latter to inspect gaps. The [Studio guide](WORKSPACE.md) lists all units and results. The APIs below support legacy profiles.
+For `routing-nomination/1` and [`routing-nomination/2`](HANDOFF.md#review-observed-paths) use `from routing_decider import readiness, assess_plan`. Call `readiness(packet, inputs)` for the checklist and `assess_plan(packet, inputs)` for the decision. Omit inputs on the latter to inspect gaps. The [Studio guide](WORKSPACE.md) lists all units and results. The APIs below support legacy profiles.
 
 Import from `routing_decider`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.
 

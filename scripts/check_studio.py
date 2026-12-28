@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             [
                 "python",
                 "-c",
-                "from owner_app import run;import json;print(json.dumps(run()))",
+                "from owner_app import run;import json;print(json.dumps(run(paths=True)))",
             ],
             work,
             {"PYTHONPATH": str(companion / "tests")},
@@ -101,6 +101,9 @@ with tempfile.TemporaryDirectory() as name, sync_playwright() as pw:
             expect(q.locator(".assignments")).to_contain_text("Changed vs fixed")
             expect(q.locator(".slots").first).to_contain_text("Locked")
             expect(q.locator(".assignments")).to_contain_text("sql")
+            expect(q.locator("#home")).to_contain_text("routing-nomination/2")
+            expect(q.locator("#home")).to_contain_text("total-only")
+            expect(q.locator("#home")).to_contain_text("2 attempts")
             diagram = q.locator(".assignments").text_content()
             q.click("#accept")
             expect(page.locator("#receipt")).to_have_text("received")
