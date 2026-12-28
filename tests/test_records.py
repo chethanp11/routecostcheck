@@ -10,7 +10,7 @@ from tests.test_entrypoints import run
 
 class Records(unittest.TestCase):
     def setUp(self):
-        self.path = Path("examples/config/records.json")
+        self.path = Path("tests/fixtures/records.json")
         self.data = json.loads(self.path.read_text())
         self.a, self.b, self.c = self.data["cases"]
         self.first = self.a["attempts"][0]

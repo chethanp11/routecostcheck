@@ -58,10 +58,3 @@ class Outcomes(unittest.TestCase):
         self.assertEqual(assess(p)["winner"],"fixed")
         g["outcomes"].update(score=.95, critical=1, correct=19, accepted=19)
         self.assertIn("complex.critical",assess(p)["rows"]["choice"]["reasons"])
-
-    def test_article(self):
-        from teaching.economics import compare_strategies
-        r = compare_strategies(demo=True)
-        for key in "ABC":
-            row = r["rows"][key]
-            self.assertAlmostEqual(row["perAccepted"],row["total"]/(99000*24))

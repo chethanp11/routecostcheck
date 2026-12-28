@@ -15,11 +15,3 @@
 | Comparison held | Verify the classifier revision, rubric, workload weights, date and pricing basis. Reused validation IDs require a new upstream run. |
 | No continuous threshold | A flat cost response, a negative crossing or a discrete mix has no supported positive switch. Inspect individual results. |
 | Missing month | Enter every period including explicit zero-cost months. A schedule is a projection only. |
-
-Python 3.10+ is required. The core runs offline using the standard library. The article, advanced checkout exercises and user profiles have separate inputs. The CLI writes to stdout by default. Treat JSON as local material, including model IDs, costs and policy terms. Keep secrets and raw user content out of inputs.
-
-The repository source and wheel verification do not publish a distribution. Package publication, versioning and any licensing change remain separate decisions. No model provider, hosted router or live deployment is included.
-
----
-
-[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md)

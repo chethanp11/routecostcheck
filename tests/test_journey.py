@@ -27,8 +27,7 @@ class Journey(unittest.TestCase):
             records["cases"].append(dict(id=name, strategy="choice",group=name,status="delivered",
                                           attempts=attempts,start_ms=0,end_ms=85,
                                           monthly_requests=p["groups"][name]["requests"]))
-        with (patch("socket.socket",side_effect=AssertionError),
-              patch("teaching.economics.settings",side_effect=AssertionError)):
+        with patch("socket.socket", side_effect=AssertionError):
             evidence = assess_records(records)
             for row in evidence["groups"]:
                 group = p["designs"]["choice"]["groups"][row["group"]]
@@ -70,7 +69,7 @@ class Journey(unittest.TestCase):
         options=dict(pilot=dict(plan=plan,observations=obs,evidence_pin=evidence_pin(obs),
                                 critical_checks=["denominator"]),
                      trial=dict(snapshot=select_trial(p,"choice",evidence_revision="r3",max_repeats=1),
-                                observations=json.loads(Path("examples/config/traces.json").read_text())),
+                                observations=json.loads(Path("tests/fixtures/traces.json").read_text())),
                      scenarios={"more_review":{"designs":{"choice":{"review":dict(
                          group="routine",per_thousand=2,usd_each=1)}}}})
         report=decision_report(p,options=options)

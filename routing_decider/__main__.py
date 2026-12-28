@@ -6,9 +6,7 @@ import json
 from pathlib import Path
 from . import compare_strategies
 import sys
-from .assessment import assess
 from .profile import blank_profile, _unique
-from .report import decision_report, render_decision
 from .records import assess_records
 
 
@@ -37,6 +35,22 @@ def main(argv=None):
     from .studio import command
 
     argv = sys.argv[1:] if argv is None else argv
+    if argv in (["--help"], ["-h"]):
+        print("""usage: routing-decider studio [options]
+       routing-decider --nomination FILE [--inputs FILE] [--json | --csv]
+
+Routing Decider · Model Routing Toolkit · Step 2 · Review Optimized Routing from Routing Optimizer
+
+  studio                  Open the local workspace
+  --nomination FILE       Check the original nomination and see missing inputs
+  --inputs FILE           Assess incremental costs over the supplied horizon
+  --ledger FILE           Match the holdout evidence
+  --output FILE           Write a report to a fresh path
+
+Use routing-decider --nomination FILE --help for all report options.
+Compatibility: --profile, --records, --blank-profile and --decision
+Use routing-decider --profile FILE --help for historical profile options.""")
+        return
     if any(
         x.split("=")[0]
         in {"--scenario", "--example-profile", "--example-records", "--config"}
@@ -52,6 +66,7 @@ def main(argv=None):
             return
         args = parser.parse_args(argv)
         if args.decision:
+            from .report import decision_report, render_decision
             if not args.profile or args.records or args.blank_profile:
                 parser.error("Use --profile for legacy reports")
             options = (
@@ -124,6 +139,7 @@ def main(argv=None):
             print(json.dumps(blank_profile(), indent=2))
             return
         if args.profile is not None:
+            from .assessment import assess
             result = assess(args.profile)
             if args.json:
                 print(json.dumps(result, allow_nan=False))

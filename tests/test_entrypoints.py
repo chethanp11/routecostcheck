@@ -2,7 +2,6 @@ import json
 import subprocess
 import sys
 import unittest
-from unittest.mock import patch
 
 from routing_decider import compare_strategies
 
@@ -14,13 +13,12 @@ def run(*args):
 
 class Entrypoints(unittest.TestCase):
     def test_no_implicit_example(self):
-        with patch("teaching.economics.settings", side_effect=AssertionError):
-            for r in (compare_strategies(), compare_strategies(None, demo=False),
-                      compare_strategies({})):
-                self.assertEqual(r["status"], "incomplete")
-                self.assertFalse(r["rows"])
-                self.assertIsNone(r["winner"])
-                self.assertNotIn("payback", r)
+        for r in (compare_strategies(), compare_strategies(None, demo=False),
+                  compare_strategies({})):
+            self.assertEqual(r["status"], "incomplete")
+            self.assertFalse(r["rows"])
+            self.assertIsNone(r["winner"])
+            self.assertNotIn("payback", r)
         for value in (1, "false", None):
             with self.assertRaises(ValueError):
                 compare_strategies(demo=value)

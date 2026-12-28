@@ -92,23 +92,7 @@ Rebuild charges from billed USD or measured tokens and USD per million using 60-
 
 `routing-investment/1` returns the preferred plan, next choice, difference, absolute costs, measured execution by category, monthly series and waterfall. **Pin** before changing an input and **Recompute** to compare. Use **Save as** for a partial draft. Reopen the project to restore saved versions. Review **Preview report** before saving `routing-review/1` JSON or offline HTML. Exports include financial inputs and opaque identifiers. Keep them private.
 
-## Verify a checkout
-
-Record `git rev-parse HEAD` for each checkout. Use the [pinned Optimizer](HANDOFF.md) and a clean Decider 0.8.0 checkout. From the Decider checkout with Python 3.10+, setuptools 77.0.3+ and wheel, run
-
-```sh
-python -m unittest discover
-bash scripts/verify_install.sh
-bash scripts/verify_install.sh "$(cd ../routing-optimizer && pwd)"
-python -m venv /tmp/routing-pair
-/tmp/routing-pair/bin/python -m pip install . ../routing-optimizer
-python -m pip install playwright
-python -m playwright install chromium
-python scripts/check_studio.py /tmp/routing-pair ../routing-optimizer
-python scripts/check_review.py /tmp/routing-pair ../routing-optimizer
-```
-
-The Linux browser check drives clean installations at two viewport widths. The local application runs SQL and text classification on test inputs. The tests exercise handoff and financial reversals. Owner-specific production quality, billing and external integrations require independent validation.
+For installation and browser checks see [Contributing](../CONTRIBUTING.md).
 
 ## Compare and share a scenario
 

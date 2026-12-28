@@ -18,7 +18,7 @@ def numeric(obj, path=()):
 class Templates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.sample = json.loads(Path("examples/config/assessment.json").read_text())
+        cls.sample = json.loads(Path("tests/fixtures/assessment.json").read_text())
 
     def test_blank(self):
         empty = blank_profile()

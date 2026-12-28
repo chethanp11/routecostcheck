@@ -75,7 +75,7 @@ class EndToEnd(unittest.TestCase):
     def test_published_profile_walkthrough(self):
         guide = Path("docs/ASSESSMENT.md").read_text(encoding="utf8")
         snippet = guide.split("```python\n")[1].split("```")[0]
-        profile = Path("examples/config/assessment.json").read_bytes()
+        profile = Path("tests/fixtures/assessment.json").read_bytes()
         with tempfile.TemporaryDirectory() as work:
             Path(work, "profile.json").write_bytes(profile)
             # The guide should also run from a checkout without an editable install.

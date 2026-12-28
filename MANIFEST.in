@@ -1,5 +1,1 @@
-prune teaching
 prune tests
-prune lab
-prune demo
-prune examples

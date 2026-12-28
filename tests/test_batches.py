@@ -5,7 +5,7 @@ from routing_decider import assess_records
 
 
 def grouped():
-    data = json.loads(Path("examples/config/records.json").read_text())
+    data = json.loads(Path("tests/fixtures/records.json").read_text())
     data.update(cases=[], batches=[], conditional={"write": ["no-draft"]})
     for i in range(80):
         data["cases"].append(dict(id=str(i), group="a" if i < 45 else "b",

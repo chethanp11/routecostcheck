@@ -41,7 +41,7 @@ with zipfile.ZipFile(wheel) as z:
     assert z.read(str(PurePosixPath(meta).parent / "licenses" / "LICENSE")) == licence
     print(m["Version"], "Licence:", m["License-Expression"])
 CHECK
-cp -r source/tests source/examples source/docs .
+cp -r source/tests source/docs .
 python3 -m venv standalone
 standalone/bin/python -m pip install routing_decider-*.whl
 standalone/bin/python -m pip check
@@ -51,8 +51,8 @@ if standalone/bin/routing-decider --scenario default 2>/dev/null; then exit 1; f
 standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.find_spec("routing_optimizer"); assert not json.load(open("decision.json"))["winner"]'
 standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff tests.test_owner_paths tests.test_entry tests.test_receipt_audit tests.test_scenarios
 if [[ -n "${1:-}" ]]; then
-  tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = 2a259fa098f077dfc67d139ca4884aa3b203411c || { echo 'Wrong companion tree'; exit 1; }
+  expected=$(awk '/ref: [0-9a-f]+/ {print $2}' source/.github/workflows/tests.yml)
+  test "$(git -C "$1" rev-parse HEAD)" = "$expected" || { echo "Expected Optimizer revision $expected"; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/_contract.py companion/src/routing_optimizer/nomination.py
@@ -75,7 +75,7 @@ if [[ -n "${1:-}" ]]; then
   standalone/bin/routing-decider --nomination priced-packet.json --output audit.json --json
   paired/bin/python -m pip install routing_decider-*.whl
   paired/bin/python -m pip check
-  paired/bin/python -m unittest -v tests.test_handoff.Exchange.test_real_companion tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import
+  paired/bin/python -m unittest -v tests.test_entry tests.test_receipt_audit tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import
   paired/bin/python - <<'PY'
 from tests.test_workspace import assumptions
 from routing_decider import assess_plan

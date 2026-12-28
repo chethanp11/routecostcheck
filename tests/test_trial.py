@@ -10,7 +10,7 @@ from routing_decider import assess, select_trial, trace_trial
 class Trial(unittest.TestCase):
     def setUp(self):
         self.p = sample()
-        self.events = json.loads(Path("examples/config/traces.json").read_text())
+        self.events = json.loads(Path("tests/fixtures/traces.json").read_text())
         self.p["designs"]["choice"]["groups"]["complex"]["reserves"] = {"write":"oak"}
         self.direct, self.miss = self.events["cases"]
         self.trial = select_trial(self.p, "choice", evidence_revision="r3", max_repeats=1)

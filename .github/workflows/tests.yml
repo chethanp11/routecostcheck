@@ -1,4 +1,4 @@
-name: Verify routing and examples
+name: Verify investment and handoff
 on: [push, pull_request]
 permissions:
   contents: read
@@ -16,24 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify policies, ledgers and guides
+      - name: Check investment logic, documentation and the installed UI script
         run: |
           python3 -m unittest discover
-          node --test lab/test.cjs
-          python3 -m examples.portfolio.run
-          python3 -m examples.portfolio.run --scenario medium-half-price --apply
-          python3 -m examples.portfolio.pilot
-      - name: Rebuild offline assets
-        run: |
-          python3 -m lab.portfolio
-          python3 -m lab.build
-          python3 -m demo.build
-          git diff --exit-code -- lab/traces.json lab/index.html
+          node --check routing_decider/web/app.js
       - name: Check out the pinned optional companion
         uses: actions/checkout@v4
         with:
           repository: chethanp11/routing-optimizer
-          ref: 8abd998429b93bf1ac8d1635071cbc1706631bfd
+          ref: 39bf98ef8f1978b748925c551bf7ad194cbb5c28
           path: companion
           persist-credentials: false
       - name: Verify independent installations and local handoff

@@ -1,27 +1,30 @@
 """Check the public API and installed command behaviour against the article."""
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import redirect_stderr
 from io import StringIO
 import json
 import unittest
 
-from teaching.economics import compare_strategies
 from routing_decider.__main__ import main
+from routing_decider import assess_plan
+from tests.test_workspace import assumptions, sample
 
 
 class PackageTest(unittest.TestCase):
-    def test_article(self):
-        report = compare_strategies(demo=True)
-        self.assertEqual((report["winner"], report["payback"]), ("C", 12))
-        costs = [report["rows"][key]["first"]["monthly"] for key in "BC"]
-        self.assertAlmostEqual(costs[0] - costs[1], 400)
+    def test_volume_at_and_below_recovery(self):
+        p = sample()
+        x = assumptions(p)
+        before = json.dumps(p, sort_keys=True)
+        threshold = assess_plan(p, x)["comparisons"]["current"]["break_even_volume"]
+        for volume, sign in ((threshold - 1, -1), (threshold, 1)):
+            result = assess_plan(p, dict(x, volume=volume))
+            self.assertGreater(sign * result["comparisons"]["current"]["net"], 0)
+        self.assertEqual(before, json.dumps(p, sort_keys=True))
 
-    def test_price_change(self):
-        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
-            main(["--scenario", "medium-half-price", "--json"])
-        self.assertEqual(compare_strategies({"medium": 2.5,"mediumOutput":10},demo=True)["winner"],"B")
-
-    def test_no_eligible_strategy(self):
-        self.assertEqual(compare_strategies({"floor": 100}, demo=True)["winner"], "Hold")
+    def test_no_implicit_workload(self):
+        p = sample()
+        x = assumptions(p)
+        del x["volume"]
+        self.assertEqual(assess_plan(p, x)["status"], "gather evidence")
 
     def test_unknown_scenario(self):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:

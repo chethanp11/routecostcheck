@@ -24,13 +24,7 @@ flowchart TD
 
 Open **Preview file** or confirm the local receipt. Review the classifier source, revision, approved default, assignment changes and final grades by class. The same checks run on a raw frozen recording, a versioned file and a direct transfer. Reopening the same evidence ID returns the saved assessment. A changed observation, revision or result requires fresh upstream evidence. The validator checks consistency. Only the owner can attest that the record is complete and authentic.
 
-| Evidence | How to use it |
-|---|---|
-| `routing-nomination/4` | Adds the frozen price revision, charge and usage coverage, and [receipt checks](HANDOFF.md#check-a-saved-receipt). A variable plan still needs entry evidence. |
-| `routing-nomination/3` | One event per case before model choice, a frozen class-to-stage policy and evidence for all executed attempts. The assessment carries the policy ID and the validated class mix. |
-| Versions 1 and 2, fixed assignments only | Continue to assess supported fixed comparisons. A historical baseline label alone does not establish that all stages used one model. |
-| Versions 1 and 2 with a variable assignment | Inspect by file. A new class-based investment decision requires fresh entry evidence. Direct receipt is unavailable. |
-| Missing or uncertain class | Only the owner's declared default is eligible. Inspect the reason and actual outcome. Without a default return upstream or assess fixed plans separately. |
+Check the [producer’s compatibility table](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#version-compatibility) and [saved receipt](HANDOFF.md#check-a-saved-receipt). A variable assignment requires source evidence of a single classification before model choice. For an uncertain class, verify the owner’s declared default and actual outcome. Without a default, return upstream or assess fixed plans separately.
 
 A genuine single-model baseline uses one deployment at every model stage. A global fixed plan uses one deployment per stage across all classes. An optimized plan can vary those assignments by entry class. Several roles can refer to the same tested plan. Compare that plan once. An infeasible single-model baseline is identified explicitly. An untested but feasible baseline needs evidence.
 

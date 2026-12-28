@@ -1,116 +1,32 @@
-# Would optimized routing pay for itself?
+# What would change if we adopted the plan?
 
-[Install](../README.md) · [Editable profile](../examples/config/assessment.json) · [Decision flow](ARCHITECTURE.md) · [Cost ledger](ECONOMICS.md) · [API](API.md)
+Start with [the original nomination](HANDOFF.md). The application already supplies a class for each request. Keep its workflow, assignment evidence, quality criteria and price revision fixed while testing the investment.
 
-Compare the workflow you run today with the best credible fixed alternative. Only then ask what routing adds. Routing Decider screens designs you supply. Routing Optimizer can help find those designs separately.
+## Supply incremental costs
 
-If your evidence comes from a test harness, [reconcile local records](RECORDS.md) first. Use a fresh blank profile for the actual forecast.
+Use **Studio** to complete each missing field. For automation the following names refer to the inputs object in the [API](API.md). Use USD and a consistent period.
 
-## Reproduce a decision
+| Question | Fields and units |
+| --- | --- |
+| Who owns these estimates? | `source` identifies the budget or rate sheet. `as_of` is its date in YYYY-MM-DD. |
+| How many answers will be accepted? | `volume` per month, remaining `months` and first month of benefit `start` counting from 1. |
+| What will engineering cost? | `hours` × `rate` in USD per hour. Alternatively provide `roles` with unique role names, hours, rate, source and date (`as_of`) for each. |
+| What else is paid once? | `integration`, `migration`, `qualification`, `release`. Exclude labour already counted. |
+| What will recur each month? | `evaluation`, `reevaluation`, `monitoring`, `maintenance`, `support`, `rework`. |
+| Does another eligible plan also require investment? | Supply setup and monthly amounts for each distinct comparator requested by `readiness`, for example `fixed_setup` and `fixed_monthly`. |
+| Can we use these figures? | Confirm no overlap with `confirmed` and verify evidence, prices, mix and requirements with `current`. |
 
-For a new decision use [Studio](WORKSPACE.md). This checkout exercise shows the historical arithmetic only.
+Missing values hold the decision. Enter zero only for a confirmed zero. For a one-time or recurring category outside the scope, supply the reason in `exclusions` under its field name and leave the amount out. Never include a completed benchmark as future operating expense. [Reconcile recorded charges](RECORDS.md) separately.
 
-```sh
-cp examples/config/assessment.json profile.json
-routing-decider --profile profile.json
-routing-decider --profile profile.json --json > report.json
-```
+## Review a standalone profile
 
-The sample handles 800 routine and 200 complex requests per month. Every design meets the same quality limits and accepts all 1,000 answers. The optimized design changes the reader for routine work.
-
-| Design | Monthly model spend | Other monthly work | Setup and releases | 12-month outlay | Per accepted answer |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Current single model | $40 | $0 | $0 | $480 | $0.0400 |
-| Fixed specialists | $30 | $0 | $0 | $360 | $0.0300 |
-| Optimized Routing | $25.20 | $1 | $36 | $350.40 | $0.0292 |
-
-Switching from the incumbent appears to save $129.60. Fixed specialists already account for $120 of that. **Routing adds just $9.60** over the year. Its $3.80 monthly advantage recovers $30 of engineering and $6 of release checks in month 10.
+For an existing `routing-decider/1` profile, inspect the independent comparison without changing the file. This compatibility reader cannot create a nomination.
 
 ```python
-import json
-from pathlib import Path
 from routing_decider import assess
 
-profile = json.loads(Path("profile.json").read_text())
-report = assess(profile)  # assess("profile.json") also works
-pair = next(p for p in report["comparisons"]
-            if p["baseline"] == "fixed" and p["alternative"] == "choice")
-assert (pair["forecast_net_usd"], pair["payback_months"]) == (9.6, 10)
-
-profile["roles"]["engineer"] = 40
-assert assess(profile)["winner"] is None  # marked teaching input
-
-del profile["roles"]["engineer"]
-partial = assess(profile)
-assert "roles.engineer" in partial["missing"]
-assert partial["rows"]["choice"]["model_usd"] == 25.2
-assert partial["winner"] is None
+report = assess("profile.json")
+print(report["status"], report.get("winner"))
 ```
 
-[See the monthly recovery chart](VISUALS.md#when-does-the-investment-pay-back) · [Read the decision JSON](DECISION.md)
-
-## Replace the example with your evidence
-
-Start with `{"schema":"routing-decider/1"}` for a list of missing sections. An assessment never merges your file with the example. For your own data, generate `routing-decider --blank-profile > my-inputs.json` or use `from routing_decider import blank_profile` and call `blank_profile()`. Empty maps await your identifiers. The blank file carries no economic or service defaults.
-
-Marked teaching inputs remain diagnostic even after confirmation. Start a new profile for owner evidence. No software can authenticate a file whose provenance has been stripped.
-
-| Section | What to supply |
-| --- | --- |
-| `window` and `as_of` | Observation start and end as two ISO dates, then the assessment date on or after the window. Use a consistent monthly basis across designs. No automatic scaling from a test sample. |
-| `stages` and `models` | Ordered stage IDs. Give each model a unique provider, deployment and revision combination, plus its `eligible` stages. Optional `limits` for `context_tokens` and `output_tokens` require corresponding per-attempt `peaks`. |
-| `groups` | Monthly `requests` and common service limits for each cohort. Keep the same mix for every design. |
-| `incumbent` and `designs` | Identify the current design. Give each design a version, all groups and a cost ledger. A comparison can omit an Optimized Routing proposal entirely. |
-| `forecast` | Positive integer `months`, `basis` of `flat` and `allocation` of `upfront` or `straight_line`. Allocation changes the monthly presentation. Total spend stays the same. Run a separate profile for a changed scenario. |
-| `experiment` | Optional `observed_usd`, `simulated_usd` and `limit_usd` describe the test separately from the forecast. |
-
-### Price the work
-
-Each design group needs a `primary` entry for every stage, a `reserves` map and an `extras` list. Use `{}` and `[]` when none apply. Give each primary assignment a `model`, monthly `calls` and **one** price basis.
-
-- Supply `usd` per call if a bill is available. No token estimate is required.
-- Otherwise give mean per-call `usage` for uncached `input`, `output`, `cache_read` and `cache_write`. Enter zero for unused categories. Attach a `tariff` to the model with a matching `revision`, `version`, inclusive `from` and `until` dates covering `as_of`, `per` of 1, 1000 or 1000000 and separate USD `rates` for the used categories. Multiply each quantity by its rate, divide by the billing unit, sum and multiply by calls.
-
-Each extra also names its `stage` and `kind`. A `reserve` replaces a primary dispatch and must match the reserve map. A `repeat` adds a billed attempt on the primary. Neither increases demand. For each required stage, primary plus replacement calls must cover delivered answers and cannot exceed incoming requests. For batch and conditional evidence, use the [records importer](RECORDS.md). Keep the aggregate profile restricted to fully reconciled ordinary stages.
-
-### Include the work people do
-
-Supply each category once in `shared` or under each design's `costs`. Cover development, integration, migration, labelling, evaluation, review, correction, monitoring, support, qualification, release and routing. Never add model attempts a second time.
-
-Use `0` for confirmed zero, `null` for unknown or `{"value":null,"source":"excluded"}` for omitted scope. Otherwise provide a line or list of lines with distinct `id` values and a `basis`. Use `once` or `monthly` for totals. For `per_case` give a monthly `count`, and for `per_release` give a count across the horizon. Each line carries `usd` or a `role` and effort in `hours` or `minutes`. Supply hourly USD rates under `roles`. See the [review example](ECONOMICS.md).
-
-### Check the outcome
-
-In each group report end-to-end `latency_ms` including routing work, measured consistently against `max_ms`. In `outcomes` reconcile `delivered + holds + failed = requests`. Holds are correct deferrals. Accepted answers must be correct and delivered. Critical errors cannot be counted among correct answers or correct holds.
-
-Set `min_score` for final quality and `min_agreement` for consistency using the same rubric across alternatives. Supply `score` and `agreement` separately. Set `min_coverage`, `min_correctness`, `min_acceptance` and `max_critical` against delivered, correct, accepted and critical counts divided by incoming requests. All six metrics use fractions between 0 and 1.
-
-## Read the result
-
-The `routing-decider-report/1` JSON retains `inputs`, field `sources`, `missing` and `projected` paths. Numeric observations such as latency accept `{"value":120,"source":"measured"}`. For a scenario, a null observation may carry a `fallback`, or a known observation an `override`. Include a short `reason` ID and `enabled:true` to apply the change. Keep decision thresholds user-supplied.
-
-| Status | Interpretation |
-| --- | --- |
-| `incomplete` or `scenario_only` | Supply missing evidence or confirm assumptions in a fresh assessment. Inspect partial costs. No winner. |
-| `hold`, `coverage_only` or `review` | Check failed gates, missing eligible fixed alternatives or a higher cost for improved service. |
-| `keep`, `replace_fixed` or `pilot_selective` | Review the named winner against `incumbent` and `best_fixed`. The latter includes eligible single models. |
-
-Inspect `rows` for cost lines, group metrics and rejection reasons. Divide each design's horizon spend by **its own** total accepted answers. A zero or unknown denominator gives no unit price. Review `ranking_conflicts` when spend and unit cost point in different directions. A lower price cannot justify worse quality or reduced service in a group.
-
-Use `comparisons` for each named pair. Rejected pairs retain arithmetic under `diagnostics`. For an eligible pair, `forecast_net_usd` is baseline outlay less alternative outlay. Payback uses the first end-of-month recovery against the [supplied payment schedule](ECONOMICS.md). The example explicitly accepts upfront release costs. Unknown payment dates can leave the annual comparison intact while withholding payback. This flat forecast does not establish matched-case savings. `validated_savings_usd` remains null. [Plan a paired pilot](PILOT.md) before acting.
-
-### Zero counters and free calls
-
-A positive call count with all four usage counters at zero leaves `billing_basis` missing. Supply an actual per-call bill (including a confirmed `usd: 0`) or a dated tariff with `token_only: true` if the contract rules out invocation fees. Missing counters remain unknown. A stage with no calls contributes no spend and still needs to reconcile with the outcomes. This applies to primary, reserve and repeat calls.
-
-## Keep an existing route or fund a new one
-
-For a new build, use the prospective profile. For an existing system, set `decision_basis` to `forward` and identify the real incumbent. On each activity declare `treatment` as `avoidable`, `sunk` or `committed`. Future operating work, switching, migration and retirement expenses belong on the designs that would incur them. Use distinct migration line IDs for switching and retirement. Sunk and unavoidable charges remain in the context lines. Price the future workload in both cases.
-
-A design with `kind` of `manual` uses a role, active minutes per incoming request, monthly capacity, elapsed milliseconds and the same outcomes per cohort. Supply the hourly rate in roles. Keep the common cost checklist and exclude duplicate labour from other lines. Analyst-assisted model designs may use explicit review and correction activities. See [tests](../tests/test_investment.py).
-
-A critical error disqualifies a design. When no fixed or human comparator qualifies, inspect the monthly change from the incumbent in delivered and accepted answers. The horizon cost difference divided by additional accepted answers is defined only for a positive denominator. This is a coverage comparison. No savings claim or automatic deployment follows.
-
----
-
-[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)
+Continue to [decision logic](DECISION.md) or [compare saved scenarios](WORKSPACE.md#compare-and-share-a-scenario).

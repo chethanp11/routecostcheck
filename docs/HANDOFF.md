@@ -1,6 +1,6 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/6bb67e219a73c70425cd6a7ab0a58fa7ea32a5bf)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/39bf98ef8f1978b748925c551bf7ad194cbb5c28)
 
 Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
@@ -41,7 +41,7 @@ flowchart TD
  A["Read nomination"] --> B{"Supported format?"}
  B -->|No| X["Request compatible evidence"]
  B -->|Version 1| C["Verify fixed workflow evidence"]
- B -->|Version 2| D{"Stage evidence"}
+ B -->|Versions 2 to 4| D{"Stage evidence"}
  D -->|Declared skip| E["Keep the reason outside the bill"]
  D -->|Executed| F["Check each deployment and attempt ID"]
  D -->|Missing or conflicting| X
@@ -62,23 +62,12 @@ See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/m
 
 ## Run both packages
 
-| Installed pair | Behaviour |
-| --- | --- |
-| Routing Optimizer 0.8.0 and Routing Decider 0.8.0 | Reads nominations through version 4. Supports [portable reassessment](WORKSPACE.md#review-a-decision) via `routing-recheck/1`. |
-| Routing Optimizer 0.7.0 and Routing Decider 0.7.0 | Same evidence formats through version 4. New saved scenarios include versioned results. |
-| Routing Optimizer 0.6.1 and Routing Decider 0.6.1 | Reads `routing-nomination/4` with [pricing and receipt checks](#check-a-saved-receipt). Supports the previous formats. |
-| Routing Optimizer 0.6.0 and Routing Decider 0.6.0 | [Version 3 entry evidence](ENTRY.md). Earlier fixed plans remain supported. Earlier variable plans are diagnostic only. |
-| Routing Optimizer 0.5.0 and Routing Decider 0.5.0 | Reads fixed `routing-nomination/1` and owner-contract `routing-nomination/2` files. Version 2 requires a compatible receiver. |
-| Routing Optimizer 0.4.0 and Routing Decider 0.4.0 | Supports unknown stage durations, full capture import and read-only reconciliation. |
-| Routing Optimizer 0.3.0 and Routing Decider 0.3.0 | Local receipt, file import and read-only group comparison. |
-| Routing Optimizer 0.2.1 and Routing Decider 0.2.0 | Local confirmation and independent file import for `routing-nomination/1`. |
-| Routing Optimizer 0.2.0 with Routing Decider 0.1.0 | The receiver lacks nomination support. Preserve downloads and upgrade Decider. Use Optimizer 0.2.1 for receiver discovery. |
-| Historical all-in reports | Keep for reconciliation. Re-export from original measured evidence. Never convert a bundled saving into an execution charge. |
+Consult the producer’s [format and version table](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md#version-compatibility). The current pair reads nomination versions 1–4. Older evidence can be diagnostic only. For a change to the contract, review and copy the producer’s validator into `routing_decider/_contract.py`. The [paired installation check](../scripts/verify_install.sh) compares the files byte for byte before exercising both readers.
 
 Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@6bb67e219a73c70425cd6a7ab0a58fa7ea32a5bf
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@39bf98ef8f1978b748925c551bf7ad194cbb5c28
 python -m pip install git+https://github.com/chethanp11/routing-decider.git
 routing-optimizer studio
 ```
@@ -91,23 +80,7 @@ Both import paths rebuild the frozen selection and matched validation from the s
 
 One held-out attempt contributes its charge once to its plan and group. Within each group, divide total charges and accepted count by observed requests. Weight both by the declared request mix and divide weighted execution by weighted acceptance. The same attempt also appears in the historical test-spend record. Never add that spend to future investment. See [the ledger and verification steps](WORKSPACE.md).
 
-## Run the exchange
-
-**Legacy profile readers only.** Historical `routing-decider-handoff/1` and comparable ledgers remain inspectable through the APIs below. They cannot stand in for a measured nomination. For a new assessment start above.
-
-**Migration to 0.3.0** · Retire calls to `prepare_handoff`. The assessment-first producer has been removed from the installed package. Preserve your original pins, profile, nomination and observations. Use `receive_candidate(profile, packet, mapping, frozen, observations, evidence_pin=stored_pin)` for previously completed exchanges. An unfinished search request cannot be converted to a measured result. Obtain a fresh nomination from the application owner or Routing Optimizer.
-
-Technical validation is private to Decider. Use `routing_decider.nomination.validate(packet)` to verify a complete packet. Import enumeration, ranking and nomination functions from `routing_optimizer` for upstream work. Financial edits in Studio check the full evidence digest and reuse the verified result. Reopening in a new process validates the measurements again.
-
-## Separate cost reconciliation
-
-For the exact plan, draft and check sequence with summary and breakdown groups, call `export_ledger(profile, design, excluded={})`. Give the returned policy, ledger and scope to `routing_optimizer.bridge.reconcile(policy, ledger, scope=scope)`. The emitted policy is only for reconciliation. The ledger uses the profile's per-call USD, repeats and reserve substitutions. Initial costs are allocated over the horizon. Release frequency is events per month and the fee is weighted by event count. The full line items retain timing. Common monthly review, correction, support (upkeep) or routing costs can be excluded with an explicit reason when declared shared.
-
-Compare monthly USD and USD per incoming request on the same scope. All-in cost per accepted answer uses its own denominator and includes common work. Never add reconciled monthly amounts back into the profile. Unsupported roles, conditional graphs, shared batches, stage-specific tariff configurations in a flat search, live routing and automatic import of comparison grades require a separate extension.
-
----
-
-[All guides](../README.md#guide-index) · [Visual guide](VISUALS.md) · [Troubleshooting](TROUBLESHOOTING.md)
+For older profiles see [compatibility](API.md#compatibility). To check independent charges see [records](RECORDS.md).
 
 ## Check a saved receipt
 

@@ -15,4 +15,4 @@ Check the [Security tab](https://github.com/chethanp11/routing-decider/security)
 | Comparison pins | Keep the [original evidence pin](docs/HANDOFF.md) separately. A match checks consistency. It cannot establish the identity or authority of the sender. |
 | Trial and reference code | Review adapters separately. The package evaluates local evidence. Authorisation, access, spend limits and production controls remain with the application owner. |
 
-Use the [bundled example](README.md#quick-start) to reproduce an issue whenever possible.
+Report the smallest reproducible case with all private values removed.

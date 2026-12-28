@@ -40,12 +40,3 @@ class Finance(unittest.TestCase):
         r.update(usd=1,timing=dict(source="user",events=[dict(month=9,count=12)]))
         x = sensitivity(p,"fixed","choice")["original"]
         self.assertEqual((x["first_payback"], x["reversal_month"], x["sustained_payback"]),(8,9,12))
-
-    def test_article(self):
-        from teaching.economics import compare_strategies
-        d = compare_strategies(demo=True)
-        self.assertEqual((d["threshold"],d["comparison"]["recovery"]["first_payback"]),(60397,12))
-        small = compare_strategies({"volume":70000},demo=True)
-        self.assertEqual(small["winner"],"B")
-        self.assertIsNone(small["payback"])
-        self.assertIsNone(compare_strategies({"floor":100},demo=True)["comparison"]["recovery"])
