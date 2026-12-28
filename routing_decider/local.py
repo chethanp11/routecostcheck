@@ -252,7 +252,16 @@ class Source:
                 if len(raw) > 16000000:
                     raise ValueError()
                 return parse(raw)
-        except Exception:
-            raise ValueError(
-                "Source unavailable or denied. Check credentials, scope and connectivity."
-            ) from None
+        except Exception as exc:
+            code = getattr(exc, "code", None)
+            if code in (401, 403):
+                message = "Read access denied or expired. Check the local credential reference."
+            elif code == 429:
+                message = "Read limit reached. Retry later or import an offline file."
+            elif isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError):
+                message = "Source timed out. Retry explicitly or use an offline file."
+            elif code and 300 <= code < 400:
+                message = "Source redirect refused. Verify the authorised endpoint."
+            else:
+                message = "Source unavailable. Check the redacted run export and connection."
+            raise ValueError(message) from None

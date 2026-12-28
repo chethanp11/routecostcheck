@@ -49,10 +49,10 @@ standalone/bin/routing-decider --blank-profile > profile.json
 standalone/bin/routing-decider --profile profile.json --json > decision.json
 if standalone/bin/routing-decider --scenario default 2>/dev/null; then exit 1; fi
 standalone/bin/python -c 'import importlib.util,json; assert not importlib.util.find_spec("routing_optimizer"); assert not json.load(open("decision.json"))["winner"]'
-standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_templates tests.test_handoff
+standalone/bin/python -m unittest -q tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import tests.test_templates tests.test_handoff
 if [[ -n "${1:-}" ]]; then
   tree=$(git -C "$1" rev-parse HEAD^{tree})
-  test "$tree" = 01a58f51e3a7ebc703aa1065a20b72debbfba296 || { echo 'Wrong companion tree'; exit 1; }
+  test "$tree" = 24711cfedf1970de7e42c84b41a98cfde07eda3d || { echo 'Wrong companion tree'; exit 1; }
   mkdir companion
   git -C "$1" archive HEAD | tar -x -C companion
   cmp source/routing_decider/_contract.py companion/src/routing_optimizer/nomination.py
@@ -65,7 +65,7 @@ if [[ -n "${1:-}" ]]; then
   standalone/bin/routing-decider --nomination nomination.json --json > assessment.json
   paired/bin/python -m pip install routing_decider-*.whl
   paired/bin/python -m pip check
-  paired/bin/python -m unittest -v tests.test_handoff.Exchange.test_real_companion tests.test_workspace tests.test_p0 tests.test_intake
+  paired/bin/python -m unittest -v tests.test_handoff.Exchange.test_real_companion tests.test_workspace tests.test_p0 tests.test_intake tests.test_evidence_import
   paired/bin/python - <<'PY'
 from tests.test_workspace import assumptions
 from routing_decider import assess_plan

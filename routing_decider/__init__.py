@@ -46,3 +46,7 @@ __all__ = [
 from .investment import assess_plan, readiness
 
 __all__ += ["assess_plan", "readiness"]
+
+from .ledger import assess_run
+
+__all__ += ["assess_run"]

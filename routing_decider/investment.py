@@ -48,7 +48,7 @@ def readiness(packet, inputs):
 
 def check(p, x):
     labels = needed(p)
-    fields(x, [], labels)
+    fields(x, [], [*labels, "roles", "exclusions"])
     r = p["result"]
     status = r["status"]
     rev = digest(x)
@@ -108,7 +108,33 @@ def check(p, x):
                 action="Return to Routing Optimizer" if issues else "Review evidence",
             )
         )
+    roles = x.get("roles", [])
+    require(isinstance(roles, list) and len(roles) <= 100, "Supply a list of roles")
+    exclusions = x.get("exclusions", {})
+    fields(exclusions, [], ONCE + MONTHLY)
+    seen = set()
+    for i, role in enumerate(roles):
+        fields(role, ["role", "hours", "rate", "source", "as_of"])
+        name = key(role["role"])
+        require(name not in seen, "Duplicate effort role")
+        seen.add(name)
+        key(role["source"])
+        date.fromisoformat(role["as_of"])
+        for item in ("hours", "rate"):
+            value = role[item]
+            if value is not None:
+                number(value)
+            reason = "Supply the owner rate or hours" if value is None else ""
+            rows.append(dict(field=f"role-{i}-{item}", unit=name + (" · hours" if item == "hours" else " · USD / hour"),
+                             status="missing" if reason else "explicit zero" if value == 0 else "supplied",
+                             reason=reason, source=role["source"], revision=rev, action="Review role"))
     for k, label in LABELS.items():
+        if k in exclusions or (roles and k in ("hours", "rate")):
+            require(x.get(k) is None, "Remove overlapping economic inputs")
+            reason = key(exclusions[k]) if k in exclusions else "Replaced by role table"
+            rows.append(dict(field=k, unit=label, status="excluded", reason="",
+                             source=x.get("source"), revision=rev, action=reason))
+            continue
         if k not in labels:
             rows.append(
                 dict(
@@ -231,17 +257,26 @@ def unit_costs(p):
     }
 
 
-def calculate(p, x):
+def calculate(p, x, evidence=None):
     with localcontext() as ctx:
         ctx.prec = 60
-        return _calculate(p, x)
+        result = _calculate(p, x, evidence)
+        if evidence:
+            result["reconciliation"] = evidence
+            result["revision"] = digest([x, evidence])
+        return result
 
 
-def _calculate(p, x):
+def _calculate(p, x, evidence):
     s = p["evidence"]["scope"]
     r = p["result"]
     c = r["candidate"]
     checks = check(p, x)
+    if evidence and (evidence.get("blocked") or evidence.get("outstanding")):
+        checks.append(dict(field="ledger", status="unresolved", unit="Benchmark reconciliation",
+                           source=s["source"], revision=evidence["pin"],
+                           reason="Reconcile missing or conflicting bills before deciding",
+                           action="Review benchmark charges"))
     out = dict(
         schema="routing-investment/1",
         plan_id=p["id"],
@@ -267,7 +302,11 @@ def _calculate(p, x):
     if any(i["reason"] for i in checks):
         return out
     d = {k: D(str(v)) for k, v in x.items() if type(v) in (float, int)}
-    setup = dict(engineering=d["hours"] * d["rate"], **{k: d[k] for k in ONCE})
+    for k in x.get("exclusions", {}):
+        d[k] = D(0)
+    labour = (sum(D(str(a["hours"])) * D(str(a["rate"])) for a in x["roles"])
+              if x.get("roles") else d["hours"] * d["rate"])
+    setup = dict(engineering=labour, **{k: d[k] for k in ONCE})
     recurring = {k: d[k] for k in MONTHLY}
     investment = sum(setup.values())
     monthly = sum(recurring.values())

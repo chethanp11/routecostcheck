@@ -5,6 +5,8 @@ from pathlib import Path
 from .local import Source, Store, encode, launch, parse, server
 from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
+from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
+from ._contract import nominate
 
 
 def summary(p):
@@ -29,6 +31,7 @@ def summary(p):
         },
         result=p["result"],
         labels=needed(p),
+        groups=totals(p),
     )
 
 
@@ -37,7 +40,7 @@ def report(p, x, pin=None):
     return _report(validate(p), x, pin)
 
 
-def _report(p, x, pin):
+def _report(p, x, pin, evidence=None):
     s = p["evidence"]["scope"]
     return dict(
         schema="routing-review/1",
@@ -47,8 +50,8 @@ def _report(p, x, pin):
         revision=s["revision"],
         evidence=s["evidence"],
         quality=p["result"]["validation"],
-        result=calculate(p, x),
-        pinned=calculate(p, pin) if pin is not None else None,
+        result=calculate(p, x, evidence),
+        pinned=calculate(p, pin, evidence) if pin is not None else None,
     )
 
 
@@ -111,6 +114,12 @@ def map_envelope(packet, mapping):
     return {k: packet[a] for k, a in aliases.items()}
 
 
+def combine(ledger, settlement):
+    if not ledger or not settlement:
+        return ledger or settlement
+    return {**ledger, **settlement, "pin": digest([ledger, settlement])}
+
+
 class Workspace:
     def __init__(self, path, source=None, packet=None, ack=None):
         self.db = Store(path)
@@ -119,7 +128,11 @@ class Workspace:
         self.lock = threading.RLock()
         self.ack = ack
         self.pending = None
+        self.previews = {}
+        self.source_expense = None
         if packet is not None:
+            token = os.getenv("ROUTING_TOKEN")
+            require(not token or token not in encode(packet), "Remove credentials from the nomination")
             self.preview(packet)
 
     def _verified(self, packet):
@@ -130,23 +143,29 @@ class Workspace:
             self._verified_digest = fingerprint
         return packet
 
-    def preview(self, p, mapping=None):
+    def preview(self, p, mapping=None, expense=None):
         p = self._verified(p)
-        self.mapping = mapping or {}
+        if expense is not None:
+            require(expense.get("schema") == SNAPSHOT, "Expected an expense snapshot")
+            review(p, expense)
         require(
             not self.ack or p["result"]["status"] == "qualified",
             "Direct receipt requires qualified evidence. Open the file in Studio for diagnostics.",
         )
+        self.mapping = mapping or {}
+        self.source_expense = expense
         self.pending = (p, time.monotonic() + 300, secrets.token_hex(16))
         return self.review()
 
     def review(self):
         p, t, token = self.pending
         require(time.monotonic() < t, "Preview expired. Import the plan again.")
-        return dict(token=token, preview=summary(p), direct=bool(self.ack), mapping=self.mapping)
+        return dict(token=token, preview=summary(p), direct=bool(self.ack), mapping=self.mapping,
+                    expense=review(p, self.source_expense) if self.source_expense else None)
 
     def finish(self, receipt):
         self.pending = None
+        self.source_expense = None
         ack, self.ack = self.ack, None
         if ack:
             try:
@@ -156,9 +175,14 @@ class Workspace:
 
     def action(self, q):
         op = q["op"]
+        token = os.getenv("ROUTING_TOKEN")
+        require(not token or token not in encode(q), "Remove credentials from the supplied evidence")
         if op == "source":
             require(self.source, "No run store configured")
-            q = dict(op="preview", text=encode(self.source.call("nomination")))
+            response = self.source.call("nomination")
+            token = os.getenv("ROUTING_TOKEN")
+            require(not token or token not in encode(response), "Credential in response")
+            q = dict(op="preview", text=encode(response))
             op = q["op"]
         with self.lock:
             if op == "list":
@@ -173,7 +197,25 @@ class Workspace:
             if op == "preview":
                 require(not self.ack, "Accept or cancel the incoming plan first")
                 mapping = q.get("mapping", {})
-                return self.preview(map_envelope(parse(q["text"]), mapping), mapping)
+                payload = parse(q["text"])
+                if payload.get("visibility") == "final":
+                    self.pending = None
+                    fields(payload, ["visibility", "source", "revision", "as_of", "baseline"])
+                    baseline = payload["baseline"]
+                    fields(baseline, [], ["requests", "accepted", "usd", "ms", "score"])
+                    from ._contract import number, timestamp
+                    timestamp(payload["as_of"])
+                    for v in baseline.values():
+                        if v is not None:
+                            number(v)
+                    return dict(aggregate=baseline, source=key(payload["source"]),
+                                revision=key(payload["revision"]), as_of=payload["as_of"])
+                if payload.get("schema") == "routing-run/1":
+                    fields(payload, ["schema", "nomination", "expense"])
+                    return self.preview(payload["nomination"], expense=payload["expense"])
+                if "frozen" in payload and "selection" in payload:
+                    return self.preview(nominate(payload))
+                return self.preview(map_envelope(payload, mapping), mapping)
             if op in ("accept", "cancel"):
                 require(
                     self.pending and self.pending[2] == q["token"],
@@ -185,10 +227,13 @@ class Workspace:
                 self.review()
                 p = self.pending[0]
                 i = p["id"]
+                initial = dict(packet=p, draft={}, history=[], pin=None, mapping=self.mapping)
+                if self.source_expense:
+                    self.record(initial, self.source_expense)
                 try:
                     self.db.save(
                         p["evidence"]["scope"]["application"],
-                        dict(packet=p, draft={}, history=[], pin=None, mapping=self.mapping),
+                        initial,
                         i,
                     )
                 except sqlite3.IntegrityError:
@@ -197,6 +242,8 @@ class Workspace:
                 require(
                     self._verified(obj["data"]["packet"]) == p, "Existing assessment mismatch"
                 )
+                if self.source_expense:
+                    obj = self.attach(obj, self.source_expense)
                 self.finish(i)
                 return self.view(obj)
             obj = self.db.get(q["id"])
@@ -211,36 +258,35 @@ class Workspace:
             )
             if op == "remove":
                 self.db.delete(obj["id"], obj["rev"])
+                self.previews.pop(obj["id"], None)
                 return {}
             if op == "attempts":
-                return [
-                    dict(
-                        split=split,
-                        plan=r["plan"],
-                        case=r["case"],
-                        accepted=r["accepted"],
-                        score=r["score"],
-                        stage=a["stage"],
-                        kind=a["kind"],
-                        deployment=a["deployment"],
-                        status=a["status"],
-                        ms=a["ms"],
-                        usd=attempt_cost(a),
-                        attempt=a["id"],
-                    )
-                    for split in ("selection", "holdout")
-                    for r in p["evidence"][split]
-                    for a in r["attempts"]
-                ]
+                return list(attempts(p))
+            if op == "columns":
+                return dict(columns=COLUMNS, headers=csv_head(q["text"]))
+            if op == "ledger":
+                self.previews.pop(obj["id"], None)
+                ledger = q["text"] if q.get("csv") else parse(q["text"])
+                summary = review(p, ledger, q.get("mapping"), q.get("rates"), data.get("expense"))
+                self.previews[obj["id"]] = (obj["rev"], summary, ledger if
+                    isinstance(ledger, dict) and ledger.get("schema") == SNAPSHOT else None)
+                return summary
+            if op == "confirm":
+                rev, summary, snapshot = self.previews[obj["id"]]
+                require(rev == obj["rev"] and q["pin"] == summary["pin"], "Review evidence again")
+                obj = self.attach(obj, snapshot, summary)
+                del self.previews[obj["id"]]
+                return self.view(obj)
+            evidence = self.evidence(data)
             if op == "report":
-                doc = _report(p, data["draft"], data["pin"])
+                doc = _report(p, data["draft"], data["pin"], evidence)
                 doc.update(workspace_revision=obj["rev"])
                 return dict(html=printable(doc), json=encode(doc))
             if op in ("save", "pin", "recompute", "check"):
                 require(not any(i["status"] == "failed" for i in calculate(p, {})["checks"]),
                         "Inspection only. Return to Routing Optimizer for corrected evidence.")
                 x = q["inputs"]
-                result = calculate(p, x)
+                result = calculate(p, x, evidence)
                 if op == "check":
                     return result["checks"]
                 data["draft"] = x
@@ -264,17 +310,40 @@ class Workspace:
                 raise ValueError("Unknown operation")
             return self.view(self.db.save(obj["title"], data, obj["id"], obj["rev"]))
 
+    def attach(self, obj, expense, summary=None):
+        if not self.record(obj["data"], expense, summary):
+            return obj
+        return self.db.save(obj["title"], obj["data"], obj["id"], obj["rev"])
+
+    @staticmethod
+    def record(data, expense, summary=None):
+        if expense is not None:
+            summary = review(data["packet"], expense, prior=data.get("expense"))
+            data["expense"] = expense
+        kind = "settlement" if expense is not None else "ledger"
+        if data.get(kind) == summary:
+            return False
+        data[kind] = summary
+        data.setdefault("snapshots", []).append(dict(kind=kind, summary=summary, expense=expense))
+        return True
+
+    @staticmethod
+    def evidence(data):
+        return combine(data.get("ledger"), data.get("settlement"))
+
     def view(self, obj):
         d = obj.pop("data")
         p = self._verified(d["packet"])
+        evidence = self.evidence(d)
         return dict(
+            snapshots=[entry["summary"] for entry in d.get("snapshots", [])],
             **obj,
             plan=summary(p),
             mapping=d.get("mapping", {}),
             inputs=d["draft"],
             history=[i["name"] for i in d["history"]],
-            result=calculate(p, d["draft"]),
-            pinned=calculate(p, d["pin"]) if d["pin"] is not None else None,
+            result=calculate(p, d["draft"], evidence),
+            pinned=calculate(p, d["pin"], evidence) if d["pin"] is not None else None,
         )
 
 
@@ -346,13 +415,28 @@ def command(argv):
     cli = argparse.ArgumentParser(prog="routing-decider")
     cli.add_argument("--nomination", type=Path, required=True)
     cli.add_argument("--inputs", type=Path)
+    cli.add_argument("--ledger", type=Path)
+    cli.add_argument("--mapping", type=Path)
+    cli.add_argument("--rates", type=Path)
+    cli.add_argument("--expense", type=Path)
     cli.add_argument("--output", type=Path)
     cli.add_argument("--json", action="store_true")
     a = cli.parse_args(argv)
-    doc = report(
-        parse(a.nomination.read_bytes()),
-        parse(a.inputs.read_bytes()) if a.inputs else {},
-    )
+    payload = parse(a.nomination.read_bytes())
+    packet = nominate(payload) if "frozen" in payload else validate(payload)
+    ledger = expense = None
+    if a.ledger:
+        rows = (a.ledger.read_bytes().decode("utf8") if a.ledger.suffix.lower() == ".csv"
+                else parse(a.ledger.read_bytes()))
+        require(isinstance(rows, str) or rows.get("schema") != SNAPSHOT, "Use --expense for run expenses")
+        ledger = review(packet, rows, parse(a.mapping.read_bytes()) if a.mapping else None,
+                        parse(a.rates.read_bytes()) if a.rates else None)
+    if a.expense:
+        snap = parse(a.expense.read_bytes())
+        require(snap["schema"] == SNAPSHOT, "Supply an expense snapshot")
+        expense = review(packet, snap)
+    doc = _report(packet, parse(a.inputs.read_bytes()) if a.inputs else {}, None,
+                  combine(ledger, expense))
     result = doc["result"]
     if a.output:
         with a.output.open("x", encoding="utf8") as f:

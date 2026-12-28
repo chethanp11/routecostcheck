@@ -6,6 +6,10 @@ Use [the integration guide](INTEGRATION.md) for complete examples and [the archi
 
 ## Decision APIs
 
+`assess_run(packet, ledger, inputs, mapping=None, rates=None)` checks a verified nomination against CSV text, an owner ledger or an expense snapshot. Use keyword arguments for mapping and rates. A CSV map is keyed by the required field name and contains the original column header. [Formats and units](RECORDS.md#match-a-frozen-plan).
+
+To supply multiple labour estimates, omit hours and rate and use a roles array with role, hours, rate, source and as_of in each row. Optional exclusions map individual one-off or recurring field names to opaque reason IDs. Omit the excluded amounts to prevent double counting.
+
 For `routing-nomination/1` use `from routing_decider import readiness, assess_plan`. Call `readiness(packet, inputs)` for the checklist and `assess_plan(packet, inputs)` for the decision. Omit inputs on the latter to inspect gaps. The [Studio guide](WORKSPACE.md) lists all units and results. The APIs below support legacy profiles.
 
 Import from `routing_decider`. [Decision JSON](DECISION.md) describes the optional inputs. [Scenario definitions](ECONOMICS.md#hurdle-and-sensitivity) cover rates, volume and effort.

@@ -238,6 +238,10 @@ function evidence(p) {
     esc(p.id) +
     "</p><h3>Existing workflow · model assignments</h3>" +
     assignmentMap(s, r) +
+    "<h3>Execution by request group</h3>" +
+    table(["Phase", "Plan", "Group", "Cases", "Accepted", "Total USD", "USD / request", "USD / accepted", "P95 ms"],
+      p.groups.map(v => [v.split, v.plan, v.group, v.cases, v.accepted, money(v.usd), money(v.per_request),
+        money(v.per_accepted), v.p95_ms])) +
     "<h3>Held-out quality · " +
     esc(s.protocol.rubric) +
     " · " +
@@ -280,11 +284,158 @@ function evidence(p) {
     "<p>Only reviewed IDs, assignments, measurements and charges. No prompts, responses, credentials or investment assumptions.</p>"
   );
 }
+function expenseView(v) {
+  return tiles({"Snapshot": v.as_of, "Recorded test USD": money(v.recorded_usd),
+    "Additional settled USD": money(v.supplemental_usd), "Unresolved charges": v.outstanding,
+    "Reserved USD": money(v.reserved_usd), "Sunk USD": money(v.sunk_usd),
+    "Reported cap": money(v.cap_usd),
+    "Over budget": v.overrun == null ? "Unknown" : v.overrun ? "Yes" : "No"});
+}
+
+function ledgerView(obj) {
+  const history = obj.snapshots || [], last = obj.result.reconciliation;
+  return '<section><h2>Benchmark charges</h2><p>Already incurred. Excluded from future investment.</p>' +
+    tiles({"Selection USD": money(obj.result.experiment.selection.execution_usd),
+      "Selection grades": money(obj.result.experiment.selection.evaluation_usd),
+      "Holdout USD": money(obj.result.experiment.holdout.execution_usd),
+      "Holdout grades": money(obj.result.experiment.holdout.evaluation_usd),
+      "Recorded total": money(obj.result.experiment.total_usd)}) +
+    (last?.as_of ? expenseView(last) : "") +
+    (last?.matched != null ? reconciliation(last) : "") +
+    '<details id="billing"><summary>Reconcile recorded attempts or refresh a bill</summary>' +
+    '<p>Choose a redacted holdout CSV, an owner ledger or a full additional-expense snapshot. Confirm after matching. Changes to execution prices require fresh upstream evidence.</p>' +
+    '<label>Evidence file<input type="file" id="ledger" accept=".json,.csv"></label>' +
+    '<div id="columns"></div><div id="rates"></div>' +
+    row(btn("addRate", "Add rate for missing CSV bill"), btn("checkLedger", "Preview reconciliation")) +
+    '<div id="reconciled" role="status"></div></details>' +
+    (history.length ? "<details><summary>Saved evidence revisions</summary>" +
+      table(["Revision", "Snapshot", "Settled total", "Outstanding", "Matched", "Rejected"],
+        history.map(v => [v.pin.slice(0, 12), v.as_of, money(v.sunk_usd), v.outstanding,
+                          v.matched, v.rejected?.length])) + "</details>" : "") + "</section>";
+}
+
+function reconciliation(v) {
+  return tiles({"Matched attempts": v.matched, "Missing": v.missing, "Rejected": v.rejected.length,
+    "Known holdout USD": money(v.known_usd), "Ignored columns": v.ignored}) +
+    (v.rates?.length ? table(["Item", "Source", "Start", "End", "Unit", "Amount"],
+      v.rates.map(r => [r.item, r.source, r.start, r.end, r.unit, r.amount])) : "") +
+    (v.rejected.length ? table(["Row", "Reason"], v.rejected.map(r => [r.row, r.reason])) : "");
+}
+
+function itemInput(name, label, type, value) {
+  return '<label>' + esc(label) + '<input data-key="' + name + '" type="' + type +
+    '" value="' + esc(value ?? "") + '"' + (type === "number" ? ' step="any" min="0"' : "") + '></label>';
+}
+
+function values(id) {
+  return [...$(id).children].map(line => Object.fromEntries(
+    [...line.querySelectorAll("[data-key]")].map(f => {
+      if (!f.validity.valid) throw Error(f.validationMessage);
+      return [f.dataset.key, f.type === "number" ? (f.value === "" ? null : f.valueAsNumber) : f.value];
+    })));
+}
+
+function addLine(id, content, changed) {
+  const line = document.createElement("div");
+  line.className = "grid";
+  line.innerHTML = content + '<button type="button">Remove row</button>';
+  line.querySelector("button").onclick = () => { line.remove(); changed(); };
+  $(id).append(line);
+}
+
+function bindLedger() {
+  let text, csv, ticket = 0;
+  const reset = () => { ticket++; $("reconciled").innerHTML = ""; };
+  $("ledger").onchange = async () => {
+    reset();
+    const start = ticket;
+    $("columns").innerHTML = "";
+    text = null;
+    try {
+      const file = $("ledger").files[0];
+      if (!file || file.size > 15000000) throw Error("Choose a file under 15 MB");
+      const raw = await file.text();
+      if (start !== ticket) return;
+      csv = file.name.toLowerCase().endsWith(".csv");
+      if (csv) {
+        const {columns, headers} = await call("columns", {text: raw});
+        if (start !== ticket) return;
+        $("columns").innerHTML = '<p>Map all fields. Use USD, elapsed milliseconds and timezone-aware observations. Leave the deployment cell blank for tools.</p><div class="grid">' +
+          columns.map(k => '<label>' + esc(k) + '<select data-field="' + k + '">' +
+            headers.map(h => '<option' + (k === h ? " selected" : "") + '>' + esc(h) + '</option>').join("") +
+            '</select></label>').join("") + "</div>";
+      }
+      text = raw;
+    } catch(e) { fail(e); }
+  };
+  $("columns").oninput = $("rates").oninput = reset;
+  bind("addRate", () => {
+    reset();
+    addLine("rates", itemInput("item", "Deployment@revision or tool stage", "text") +
+      itemInput("source", "Tariff source", "text") + itemInput("start", "Valid from", "date") +
+      itemInput("end", "Valid through", "date") +
+      '<label>Unit<select data-key="unit"><option>USD/call</option><option>USD/M input</option><option>USD/M output</option></select></label>' +
+      itemInput("amount", "Amount", "number"), reset);
+  });
+  bind("checkLedger", async () => {
+    reset();
+    const start = ticket;
+    if (!text) throw Error("Choose a file and check the column names first");
+    const mapping = Object.fromEntries([...$("columns").querySelectorAll("select")].map(f => [f.dataset.field, f.value]));
+    const v = await call("ledger", {text, csv, mapping, rates: values("rates")});
+    if (start !== ticket) return;
+    $("reconciled").innerHTML = (v.as_of ? expenseView(v) : reconciliation(v)) +
+      (v.blocked || v.outstanding ? '<p class="warn">Saving this revision will withhold the recommendation.</p>' : "") +
+      btn("confirmLedger", "Confirm evidence revision", "primary");
+    bind("confirmLedger", async () => {
+      if (dirty) throw Error("Save your financial edits before confirming a new revision.");
+      show(await call("confirm", {pin: v.pin}));
+    });
+  });
+}
+
+function roleEditor(obj) {
+  const changed = () => {
+    const active = $("roles").childElementCount > 0;
+    for (const id of ["hours", "rate"]) $("f-" + id).disabled = active;
+    [...$("roles").children].forEach((line, i) => {
+      for (const f of line.querySelectorAll("input")) f.id = "f-role-" + i + "-" + f.dataset.key;
+    });
+  };
+  const refresh = () => { changed(); $("fields").oninput(); };
+  function add(v) {
+    addLine("roles", itemInput("role", "Role ID", "text", v.role) +
+      itemInput("hours", "Hours", "number", v.hours) + itemInput("rate", "USD / hour", "number", v.rate) +
+      itemInput("source", "Source ID", "text", v.source) + itemInput("as_of", "Rate date", "date", v.as_of), refresh);
+  }
+  for (const v of obj.inputs.roles || []) add(v);
+  changed();
+  bind("addRole", () => { add({}); refresh(); });
+  $("roles").oninput = () => $("fields").oninput();
+  const options = Object.keys(obj.plan.labels).filter(k => / · USD /.test(obj.plan.labels[k]) && !k.startsWith("fixed_"));
+  $("exclude").innerHTML = options.map(k => '<label>' + esc(k) +
+    ' · exclusion reason ID<input data-exclude="' + k + '" value="' +
+    esc(obj.inputs.exclusions?.[k] || "") + '"></label>').join("");
+  function update() {
+    for (const f of $("exclude").querySelectorAll("input")) $("f-" + f.dataset.exclude).disabled = !!f.value;
+  }
+  update();
+  $("exclude").oninput = () => { update(); $("fields").oninput(); };
+}
+
 function preview(d) {
+  if (d.aggregate) {
+    $("home").innerHTML = "<section><h2>Final answers only</h2><p>" + esc(d.source) +
+      " · " + esc(d.revision) + " · " + esc(d.as_of) +
+      "</p><p>No stage or alternative evidence. Obtain a validated plan from the owner.</p>" +
+      tiles(d.aggregate) + btn("exit", "All assessments") + "</section>";
+    bind("exit", home);
+    return;
+  }
   $("home").innerHTML =
     "<section><h2>Review before saving</h2>" +
     "<p>Confirm the source, revision and field mapping before importing routing-nomination/1.</p>" +
-    mappingNote(d.mapping) + evidence(d.preview) +
+    mappingNote(d.mapping) + (d.expense ? expenseView(d.expense) : "") + evidence(d.preview) +
     row(
       btn("accept", "Import assessment", "primary"),
       btn("cancel", "Cancel"),
@@ -302,11 +453,17 @@ function inputs() {
   let x = {};
   for (const k of Object.keys(current.plan.labels)) {
     const f = $("f-" + k);
+    if (f.disabled) continue;
     if (!f.validity.valid) throw Error(current.plan.labels[k] + " · " + f.validationMessage);
     if (f.type === "checkbox") x[k] = f.checked;
     else if (f.value !== "")
       x[k] = f.type === "number" ? f.valueAsNumber : f.value;
   }
+  const roles = values("roles");
+  if (roles.length) x.roles = roles;
+  const exclusions = Object.fromEntries([...$("exclude").querySelectorAll("input")].filter(f => f.value)
+    .map(f => [f.dataset.exclude, f.value]));
+  if (Object.keys(exclusions).length) x.exclusions = exclusions;
   return x;
 }
 function fields(obj) {
@@ -343,9 +500,11 @@ function gaps(checks) {
   const upstream = checks.filter(i => ["failed", "stale"].includes(i.status));
   const missing = checks.filter(i => i.reason && !upstream.includes(i));
   const locked = upstream.some(i => i.status === "failed");
+  const summary = $("nextAction");
+  summary.hidden = locked || !(missing.length || upstream.length);
   $("calculate").disabled = !!(upstream.length + missing.length);
   const links = items => items.map(i => {
-    const target = $("f-" + i.field) ? "f-" + i.field : "proof";
+    const target = i.field === "ledger" ? "ledger" : $("f-" + i.field) ? "f-" + i.field : "proof";
     return '<li><a href="#' + target + '">' + esc(i.unit) + "</a> · " +
       esc(i.reason) + "<small>Source " + esc(i.source || "required") +
       " · revision " + esc(i.revision.slice(0, 12)) + "</small></li>";
@@ -361,14 +520,9 @@ function gaps(checks) {
         " more items</summary><ul>" + links(missing.slice(1)) + "</ul></details>" : "") : "") +
     (!upstream.length && !missing.length ?
       '<p class="good">All required inputs supplied. Ready for a local calculation.</p>' : "");
-  $("missing").querySelectorAll("a").forEach(a => a.onclick = e => {
-    e.preventDefault();
-    const field = $(a.hash.slice(1));
-    if (field.id === "proof") field.open = true;
-    field.scrollIntoView({block: "center"});
-    (field.id === "proof" ? field.querySelector("summary") : field).focus();
-  });
   $("missing").innerHTML +=
+    (missing.length || upstream.length ? '<button id="nextGap">Go to first unresolved item</button>' : "") +
+
     "<details><summary>Readiness and sources</summary>" +
     table(
       ["Item", "Status", "Source", "Revision", "Action"],
@@ -381,6 +535,17 @@ function gaps(checks) {
       ]),
     ) +
     "</details>";
+  bind("nextAction", () => $("nextGap")?.click());
+  bind("nextGap", () => $("missing").querySelector('a[href^="#"]')?.click());
+  $("missing").querySelectorAll('a[href^="#"]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const field = $(a.hash.slice(1));
+    if (field.id === "proof") field.open = true;
+    if (field.id === "ledger") $("billing").open = true;
+    field.scrollIntoView({block: "center"});
+    (field.id === "proof" ? field.querySelector("summary") : field).focus();
+  });
+
 }
 function waterfall(r, b, v) {
   const n = r.assumptions.months - r.assumptions.start + 1;
@@ -580,11 +745,14 @@ function show(obj) {
     btn("inspect", "Inspect recorded attempts") +
     '<div id="attempts"></div></details></section><div id="dash">' +
     dashboard(obj) +
-    '</div><section><div role="status" id="missing"></div><div id="economics"><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
+    '</div>' + ledgerView(obj) + '<section><div role="status" id="missing"></div><div id="economics"><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
     fields(obj) +
-    '</div>' +
+    '</div><h3>Engineering effort by role</h3><p>Use this table in place of the single engineering rate.</p><div id="roles"></div>' +
+    btn("addRole", "Add role") +
+    '<details><summary>Exclude unchanged costs with a reason</summary><div id="exclude" class="grid"></div></details>' +
     row(
       btn("calculate", "Calculate investment benefit", "primary"),
+      btn("nextAction", "Resolve missing input"),
       btn("again", "Recompute"),
       btn("pin", "Pin current scenario"),
       obj.pinned ? btn("restore", "Restore pinned") : "",
@@ -616,6 +784,8 @@ function show(obj) {
   const diagnostic = obj.result.checks.some(i => i.status === "failed");
   $("economics").hidden = diagnostic;
   $("proof").open = diagnostic;
+  roleEditor(obj);
+  bindLedger();
   gaps(obj.result.checks);
   $("fields").oninput = () => {
     const start = $("f-start"), months = $("f-months");
@@ -663,7 +833,8 @@ function show(obj) {
       if (old !== seq)
         throw Error("View changed during save. Reopen the assessment.");
       show(response);
-      $("dash").scrollIntoView();
+      if (op === "recompute" && $("nextGap")) $("nextGap").click();
+      else $("dash").scrollIntoView();
     });
   for (let [id, index] of [
     ["restore", "pin"],

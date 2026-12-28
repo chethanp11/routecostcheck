@@ -1,5 +1,9 @@
 # Change log
 
+## 0.4.0
+
+Added frozen recording import, read-only run snapshots, CSV and ledger reconciliation, dated price and labour inputs, and outstanding benchmark charges. See [formats and units](docs/RECORDS.md#match-a-frozen-plan). Paired validation is pinned to Optimizer 0.4.0.
+
 ## 0.3.0
 
 Studio compares read-only assignments by group, verifies local field aliases and guides users to missing costs. Blocked files are diagnostic only. Retired the assessment-first producer and retained legacy readers. See [migration](docs/HANDOFF.md#run-the-exchange).

@@ -22,11 +22,22 @@ For an equivalent owner file with renamed outer fields, expand **Map owner file 
 
 Set the budget or cost source, period and projected monthly volume for the same workload mix. If the application revision, mix, tariff or service requirement changes, clear the current-evidence checkbox. **Upstream blockers** explains why the comparison must be refreshed. An unsupported stage or failed quality gate permits inspection only. Use `routing-optimizer studio` or ask the owner for corrected evidence.
 
+### Reconcile charges before forecasting
+
+Open **Benchmark charges** to separate selection, holdout and grader costs. **Inspect recorded attempts** shows the case time independently from stage time. Blank telemetry stays unknown. Expand **Reconcile recorded attempts or refresh a bill** to inspect the [accepted files](RECORDS.md#match-a-frozen-plan). Map columns, inspect rejected rows and confirm. Rejected or missing work blocks advice after confirmation. Fix the owner file and preview it again. No upload to a provider occurs.
+
+**Add role** replaces the single engineering estimate with separate dated effort rows. Use a distinct role ID per work item, hours, USD per hour and a source reference. Remove all rows to restore single-rate entry. Explicit exclusions require reason IDs for unchanged costs. A blank amount remains unresolved. The next missing item links to the field. Change execution tariffs upstream and obtain new evidence if they affect plan rankings.
+
 ## Calculate and review
 
 ```mermaid
 flowchart TD
- A["Read-only measured execution"] --> C{"Complete and current?"}
+ A["Measured nomination or frozen recording"] --> T["Match attempts and group totals"]
+ T --> U{"Open reservations or disputed bills?"}
+ U -->|Yes| V["Keep known totals and withhold advice"]
+ V --> W["Review a fresh owner snapshot"]
+ W --> T
+ U -->|No| C{"Complete and current?"}
  B["Owner costs, workload and dates"] --> C
  C -->|No| D["Save draft and address gaps"]
  D --> C

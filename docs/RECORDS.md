@@ -4,6 +4,26 @@
 
 Use your test harness to record elapsed time, usage and actual charges. Routing Decider reads the file offline. It makes no requests to model providers. If you have the bill for a call, you can leave the token counts out entirely.
 
+## Match a frozen plan
+
+Start with the owner's verified nomination or completed Optimizer recording. Billing data alone cannot establish the best plan, comparable final grades or forecast demand. Use Studio for local column mapping. The following command checks a holdout ledger against an existing nomination.
+
+```sh
+routing-decider --nomination plan.json --ledger holdout.csv --inputs investment.json --json
+```
+
+| Evidence | Required content |
+| --- | --- |
+| Holdout CSV | One row per attempt for every held-out comparator. Map plan, group, case, stage, attempt, deployment, status, case_ms, usd, revision, source and observed_at. Use the owner's exact timestamp with timezone, USD and measured end-to-end milliseconds. Leave deployment blank for tools. |
+| Optional rates | For blank CSV amounts supply item (deployment@revision or tool stage), source, start, end, unit and amount. Dates are inclusive ISO dates. Use USD/call or both USD/M input and USD/M output with observed counters. Bills take precedence. A conflict with a frozen price requires fresh evidence. |
+| Owner records | A routing-ledger/1 envelope carries plan_id, source, revision and records in the existing format below. Use the recorded observation day, exact case and attempt IDs and confirmed acceptance. Shared invoices require a shares array mapping plan, case and batch to each allocated attempt. Only allocated amounts enter reconciliation. |
+| Supplemental expense | A routing-expense/1 snapshot contains plan_id, source, revision, as_of with timezone, cap_usd and a full list named lines. Each additional charge has id, kind (interrupted, evaluation, review or other), usd and reserved_usd. Include only work outside the recorded execution and grades. Unknown amounts are null. A settled line has null reserved_usd. |
+| Read-only store | GET /nomination returns a nomination, a completed frozen run, or routing-run/1 with nomination and expense. Final-only evidence has visibility set to final, source, revision, as_of and a baseline containing any measured requests, accepted, usd, ms and score. Aggregate evidence cannot support stage-level comparisons. |
+
+The optional CLI flags `--mapping`, `--rates` and `--expense` take files containing the column map, rate array and supplemental snapshot respectively. Keep original exports in the owner's store. Studio keeps local reconciliation results, mappings, rate references and fingerprints. Ignored CSV columns and raw CSV rows are not retained. Send only redacted evidence.
+
+Use a newer, complete snapshot to settle an open reservation. Reuse the same charge ID, retain previous settled charges and never repeat a recorded grading charge. The recorded amount plus settled additional charges is sunk spend. An open charge keeps the final total unknown and blocks advice. A settled overrun is shown separately and does not change future implementation costs. Open the original nomination again to review a new snapshot. Decisions for changed technical prices require a new nomination.
+
 ## Try a synthetic run
 
 From the source checkout, use a fresh destination. The example deliberately leaves one price unknown.
