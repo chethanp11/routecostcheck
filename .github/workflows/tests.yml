@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: chethanp11/routing-optimizer
-          ref: d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002
+          ref: 8abd998429b93bf1ac8d1635071cbc1706631bfd
           path: companion
           persist-credentials: false
       - name: Verify independent installations and local handoff
@@ -48,3 +48,4 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/pair"
           "$RUNNER_TEMP/pair/bin/python" -m pip install . ./companion
           python3 scripts/check_studio.py "$RUNNER_TEMP/pair" "$GITHUB_WORKSPACE/companion"
+          python3 scripts/check_review.py "$RUNNER_TEMP/pair" "$GITHUB_WORKSPACE/companion"

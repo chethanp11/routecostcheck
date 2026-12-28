@@ -1,6 +1,6 @@
 # Integration test notes
 
-Start with the [owner evidence contract](HANDOFF.md). The following integrations use redacted files, never bundled presets. See [tested application revisions, mapping requirements and coverage limits](https://github.com/chethanp11/routing-optimizer/blob/d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002/docs/INTEGRATIONS.md).
+Start with the [owner evidence contract](HANDOFF.md). The following integrations use redacted files, never bundled presets. See [tested application revisions, mapping requirements and coverage limits](https://github.com/chethanp11/routing-optimizer/blob/8abd998429b93bf1ac8d1635071cbc1706631bfd/docs/INTEGRATIONS.md).
 
 | Source | Owner supplies | Boundary |
 |---|---|---|
@@ -21,4 +21,4 @@ These checks establish the read-only and blocked paths. A positive investment re
 
 ## Independent installation check
 
-[The paired installation script](../scripts/verify_install.sh) runs a [matrix](https://github.com/chethanp11/routing-optimizer/blob/d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002/scripts/independence.py) with a producer and reader in separate virtual environments. It changes application, class, stage, binding and model identifiers. A different workflow includes a tool and metered model calls. Both retain the same final checks, ranking and economic result under explicit test inputs. The check rejects non-standard runtime imports, application SDK dependencies and packaged JSON or CSV presets.
+[The paired installation script](../scripts/verify_install.sh) runs a [matrix](https://github.com/chethanp11/routing-optimizer/blob/8abd998429b93bf1ac8d1635071cbc1706631bfd/scripts/independence.py) with a producer and reader in separate virtual environments. It changes application, class, stage, binding and model identifiers. A different workflow includes a tool and metered model calls. Both retain the same final checks, ranking and economic result under explicit test inputs. The check rejects non-standard runtime imports, application SDK dependencies and packaged JSON or CSV presets.

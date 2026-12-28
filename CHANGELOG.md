@@ -1,5 +1,9 @@
 # Change log
 
+## 0.8.0
+
+[Review a decision](docs/WORKSPACE.md#review-a-decision) with linked evidence, switching points, monthly projections and comparison of independently verified nominations. Reassessment references confer no execution permissions.
+
 ## 0.7.0
 
 Added [versioned scenarios, projections and offline reports](docs/WORKSPACE.md#compare-and-share-a-scenario), clearer Optimized Routing labels and [independent installation checks](docs/INTEGRATIONS.md). Existing nominations retain their original identity.

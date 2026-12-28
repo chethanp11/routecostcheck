@@ -8,7 +8,7 @@ from .local import Source, Store, encode, launch, parse, server
 from .nomination import SCHEMA, validate, require, key, attempt_cost, digest, fields
 from .investment import calculate, needed
 from .ledger import attempts, totals, review, csv_head, COLUMNS, SNAPSHOT
-from . import scenarios
+from . import scenarios, review as inspection, projections
 from .baseline import inspect_baseline
 from ._contract import nominate, PATH_SCHEMA, ENTRY_SCHEMA, PRICED_SCHEMA, needs_entry
 
@@ -321,6 +321,23 @@ class Workspace:
                 del self.previews[obj["id"]]
                 return self.view(obj)
             evidence = self.evidence(data)
+            if op == "trace":
+                return inspection.trace(p, q["filters"], q.get("offset", 0))
+            if op == "request":
+                return inspection.request(p, q["reason"])
+            if op == "compare_plans":
+                peer = self.db.get(q["other"])
+                d = peer["data"]
+                other = self._verified(d["packet"])
+                require(other["id"] == peer["id"] and peer["rev"] == q["other_rev"],
+                        "Comparison changed. Refresh the saved list.")
+                return inspection.compare((p, data["draft"], evidence),
+                                          (other, d["draft"], self.evidence(d)))
+            if op == "sensitivity":
+                return projections.explore(p, data["draft"], evidence, q["baseline"],
+                                           q["axis"], q["points"])
+            if op == "calendar":
+                return projections.calendar(p, data["draft"], evidence, q["baseline"], q["months"])
             if op == "report":
                 doc = _report(p, data["draft"], data["pin"], evidence, scenarios.pinned(data))
                 doc.update(workspace_revision=obj["rev"], pinned_id=data.get("pinned_id"))

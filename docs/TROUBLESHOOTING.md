@@ -12,6 +12,9 @@
 | Grade pin mismatch | Retain the original frozen plan and the separately stored evidence pin. Reassess after changed scope, evidence, price or policy. |
 | Existing report file | Use a fresh path. The CLI never overwrites an existing decision. |
 | Unsupported handoff | Check the actual workflow and declared model IDs. Do not rename or invent a missing stage to force reconciliation. |
+| Comparison held | Verify the classifier revision, rubric, workload weights, date and pricing basis. Reused validation IDs require a new upstream run. |
+| No continuous threshold | A flat cost response, a negative crossing or a discrete mix has no supported positive switch. Inspect individual results. |
+| Missing month | Enter every period including explicit zero-cost months. A schedule is a projection only. |
 
 Python 3.10+ is required. The core runs offline using the standard library. The article, advanced checkout exercises and user profiles have separate inputs. The CLI writes to stdout by default. Treat JSON as local material, including model IDs, costs and policy terms. Keep secrets and raw user content out of inputs.
 

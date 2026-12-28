@@ -272,7 +272,7 @@ function evidence(p) {
     "<h3>Existing workflow · model assignments</h3>" +
     assignmentMap(s, r) +
     (p.paths.length ? "<h3>Observed paths</h3><p>Skipped stages have no attempts. Repeated calls each retain their own charge.</p>" +
-      table(["Phase", "Case", "Plan", "Stage", "Status", "Evidence"], p.paths) : "") +
+      table(["Phase", "Case", "Plan", "Stage", "Status", "Evidence"], p.paths.slice(0,200)) + (p.paths.length>200 ? "<p>First 200 paths. Filter attempts below.</p>" : "") : "") +
     "<h3>Execution by request group</h3>" +
     table(["Phase", "Plan", "Group", "Cases", "Accepted", "Total USD", "USD / request", "USD / accepted", "P95 ms"],
       p.groups.map(v => [v.split, v.plan, v.group, v.cases, v.accepted, money(v.usd), money(v.per_request),
@@ -611,11 +611,11 @@ function waterfall(r, b, v) {
     items
       .map(
         ([k, y, a, z]) =>
-          '<div class="bridge"><span>' +
+          '<div class="bridge"><a href="#basis-' + esc(b) + '">' +
           esc(k) +
           " · " +
           money(y) +
-          '</span><div><i style="left:' +
+          '</a><div><i style="left:' +
           (50 + (49 * Math.min(a, z)) / scale) +
           "%;width:" +
           (49 * Math.abs(y)) / scale +
@@ -624,13 +624,14 @@ function waterfall(r, b, v) {
           '"></i></div></div>',
       )
       .join("") +
-    "<details><summary>Ledger and sources</summary>Measured execution from " +
+    '<details><summary id="basis-'+esc(b)+'">Ledger and sources · '+esc(b)+'</summary>Measured execution from ' +
     esc(r.plan_id) +
     " · Costs from " +
     esc(r.assumptions.source) +
     " on " +
     esc(r.assumptions.as_of) +
-    " · Engineering = hours × rate. Test spend excluded." +
+    " · Engineering = hours × rate. Test spend excluded. " + esc(r.exclusions.join(" · ")) +
+    table(["Explicit exclusion","Reason"],entries(r.assumptions.exclusions||{})) +
     table(
       ["Item", "Change USD", "Running USD"],
       items.map(([k, y, a, z]) => [k, money(y), money(z)]),
@@ -681,6 +682,175 @@ function compareScenarios(prior, now, changes, label = "Pinned") {
     "<p>Same validation cases. Future demand, costs and coverage may change. Check the measured sample under final grades.</p>";
 }
 
+let selected = {};
+function select(id, label, values, initial, all=false) {
+  return '<label>' + esc(label) + '<select id="' + id + '">' +
+    (all ? '<option value="">All</option>' : '') +
+    values.map(v => '<option value="' + esc(v) + '"' + (v===initial?' selected':'') + '>' + esc(v) + '</option>').join("") +
+    '</select></label>';
+}
+function reviewControls(obj) {
+  const s = obj.plan.scope;
+  const filters = select("split","Phase",["selection","holdout"],selected.split,true) +
+    select("plan","Plan",Object.keys(s.plans),selected.plan,true) +
+    select("group","Class",Object.keys(s.groups),selected.group,true) +
+    select("stage","Stage",Object.keys(s.stages),selected.stage,true) +
+    '<label>Exact case ID<input id="case" value="' + esc(selected.case||"") + '"></label>';
+  return '<div class="grid">' + filters + '</div>' + btn("inspect","Inspect recorded attempts") +
+    '<div id="attempts" role="status"></div></details></section>' +
+    '<section><details id="return"><summary>Request a recheck or compare nominations</summary>' +
+    '<p>Use Recompute for cost edits. Technical changes require fresh validation. This file identifies the original evidence and changed fact. It cannot run tests.</p>' +
+    select("reason","What changed?",["deployment","classification","quality","price","workload","prompt"]) +
+    btn("request","Download recheck request") +
+    '<p>Open the original in Routing Optimizer, review the reference and obtain fresh holdout results. Import the revised nomination separately. Open either saved assessment to compare.</p>' +
+    btn("peers","Find saved nominations") + '<div id="peersList"></div><div id="revision" role="status"></div></details></section>';
+}
+function bindReview(obj) {
+  let generation = 0;
+  const keys = ["split","plan","group","stage","case"];
+  function filters() {
+    return Object.fromEntries(keys.map(k=>[k,$(k).value]));
+  }
+  for (const k of keys) $(k).oninput = () => {
+    generation++;
+    selected = {...selected,...filters()};
+    $("attempts").textContent = "Inspect to refresh results";
+  };
+  async function trace(offset=0) {
+    const token = ++generation;
+    $("attempts").textContent = "Reading verified attempts…";
+    const a = await call("trace",{filters:filters(),offset});
+    if (token!==generation || current!==obj) return;
+    $("attempts").innerHTML = '<h3>' + a.total + ' attempts · page ' + (1+offset/50) +
+      '</h3><p>Group denominators include all stages and cases. Test grading costs are excluded. Entry observation and independent reference are separate.</p>' +
+      table(["Phase","Plan","Class","Accepted / tested","Group USD","USD / accepted"],
+        a.denominators.map(v=>[v.split,v.plan,v.group,v.accepted+" / "+v.cases,money(v.usd),money(v.per_accepted)])) +
+      '<p>Shared entry observations on this page. Count each once across variants. An included charge stays on its attempt.</p>' +
+      table(["Observation","Entry label","Default reason","Reference","Cohort","USD","Time"],
+        entries(a.entries).map(([k,e])=>[k,e.label,e.reason,e.reference,e.cohort,e.basis==="included"?"Included":money(e.usd),e.at])) +
+      table(["Case","Plan","Class","Observation","Stage","Occurrence","Approved","Observed","Kind","Fallback after","Attempt","Status","Included in","Basis","USD","Input tokens","Output tokens","ms","Source","Observed at","Final score","Accepted","Failed checks"],
+        a.rows.map(v=>[v.case,v.plan,v.group,v.entry,v.stage,v.occurrence,v.approved,v.deployment,v.kind,v.fallback_reason,v.attempt,
+          v.status,v.included_in,v.basis,money(v.usd),v.input_tokens,v.output_tokens,v.ms,v.source,v.observed_at,v.score,v.accepted,v.failures.join(", ")])) +
+      (offset ? btn("prevPage","Previous 50"):"") + (a.total>offset+50?btn("nextPage","Next 50"):"");
+    bind("prevPage",()=>trace(offset-50));
+    bind("nextPage",()=>trace(offset+50));
+    if (offset) $("attempts").querySelector(".scroll").focus();
+  }
+  bind("inspect",()=>trace());
+  obj.plan.groups.filter(g=>g.split==="holdout").forEach((g,i)=>bind("drill"+i,async()=>{
+    $("proof").open=true;
+    for(const k of keys) $(k).value = g[k] || "";
+    selected = {...selected,...filters()};
+    $("inspect").focus();
+    await trace();
+  }));
+  bind("request",async()=>download(await call("request",{reason:$("reason").value}),"routing-recheck.json"));
+  bind("peers",async()=>{
+    $("revision").textContent="";
+    const peers=(await call("list")).projects.filter(p=>p.id!==obj.id);
+    if (obj!==current) return;
+    $("peersList").innerHTML=peers.length ? select("peer","Compare with saved ID",peers.map(p=>p.id))+
+      btn("versions","Compare nominations") : "<p>Import a second nomination first.</p>";
+    bind("versions",async()=>{
+      if (dirty) throw Error("Save changes before comparing");
+      const peer=peers.find(p=>p.id===$("peer").value);
+      $("revision").textContent="Checking both nominations…";
+      const v=await call("compare_plans",{other:peer.id,other_rev:peer.rev});
+      if (dirty || current!==obj || peer.id!==$("peer").value) return;
+      const both=[v.original,v.revised];
+      $("revision").innerHTML=(v.blockers.length ? '<p class="warn">Comparison held · '+esc(v.blockers.join(", "))+'</p>' :
+        "<p>Second minus open · net benefit vs current "+money(v.difference)+"</p>")+
+        table(["ID","Application","Revision","Classifier","Plan","Technical","Execution USD / accepted","Setup","Upkeep","Decision","Net vs current"],
+          both.map(r=>[r.id,r.application,r.revision,r.classifier,r.plan,r.quality,money(r.grades?.usd_per_accepted),
+             money(r.setup),money(r.monthly),r.verdict,money(r.net)]))+
+        table(["Assessment","Class","Binding","Deployment","Score","Accepted","p95 ms"],
+          both.flatMap((r,i)=>entries(r.mapping||{}).flatMap(([g,m])=>entries(m).map(([k,y])=>{
+            const e=r.grades?.groups[g];
+            return [i?"Second":"Open",g,k,y,e?.score,e?.accepted,e?.p95_ms];
+          }))));
+    });
+    if ($("peer")) $("peer").onchange=()=>{$("revision").textContent="";};
+  });
+}
+function sensitivityView(r) {
+  if (!r.costs) return "";
+  const axes=["volume","integration","maintenance","support","evaluation","reevaluation","monitoring","rework"];
+  if (!r.assumptions.roles?.length) axes.push("rate","hours");
+  if (current.plan.mixes.length) axes.push("mix");
+  return '<details id="what"><summary>What would reverse this decision?</summary><p>Change one input over '+
+    r.assumptions.months+' months. Positive net favours '+esc(r.candidate)+'. Only supplied points are evaluated.</p>' +
+    select("against","Compare against",Object.keys(r.comparisons),selected.against||r.incumbent)+
+    select("axis","Input",axes.filter(k=>!r.assumptions.exclusions?.[k])) +
+    '<label><span id="units"></span><input id="points" placeholder="Comma-separated values"></label>' +
+    btn("explore","Evaluate points") + '<div id="curve" role="status"></div>' +
+    '<details><summary>Monthly projection</summary><p>Supply one row per consecutive month. Enter both prices in USD per accepted answer. Before launch give the same current price twice and zero upkeep. Replace proposed monthly upkeep in full. Enter only extra release and requalification costs. Setup and comparator upkeep remain as saved.</p>' +
+    '<div id="calendar"></div>' + btn("addMonth","Add month") + btn("computeMonths","Project schedule") +
+    '<div id="timeline" role="status"></div></details></details>';
+}
+function bindSensitivity(obj) {
+  if (!$("what")) return;
+  let token=0;
+  function clear(){
+    token++;
+    $("curve").textContent=$("timeline").textContent="";
+    selected.against=$("against").value;
+    const k=$("axis").value;
+    $("units").textContent=k==="mix" ? "Validated names · "+obj.plan.mixes.join(", ") : obj.plan.labels[k];
+  }
+  for(const k of ["against","points","calendar"]) $(k).oninput=clear;
+  $("axis").oninput=()=>{$("points").value="";clear();};
+  clear();
+  bind("explore",async()=>{
+    clear();
+    const version=token, axis=$("axis").value, baseline=$("against").value;
+    const points=$("points").value.split(",").map(v=>v.trim()).filter(Boolean).map(v=>axis==="mix"?v:Number(v));
+    if(axis!=="mix" && !points.every(Number.isFinite)) throw Error("Use finite numeric scenario points");
+    const v=await call("sensitivity",{axis,baseline,points});
+    if(version!==token || obj!==current || dirty) return;
+    const rows=v.rows, rank=[...rows].sort((a,b)=>Math.abs(b.shift)-Math.abs(a.shift));
+    const max=Math.max(1,...rows.map(x=>Math.abs(x.net)));
+    $("curve").innerHTML='<p>Break-even before cent rounding · '+
+      (v.threshold==null ? "No continuous threshold" : esc(v.threshold)+" · "+v.direction+" favours the proposal")+
+      '</p><p>Net USD against '+esc(baseline)+' · centre line is zero. Gaps between points are untested.</p>'+
+      rows.map((x,i)=>'<div class="bridge"><span>'+esc(x.value??"Measured mix")+(x.current?" · current":"")+" · "+money(x.net)+
+        '</span><div><i style="left:'+(50+Math.min(0,48*x.net/max))+'%;width:'+Math.abs(48*x.net/max)+'%;background:'+
+        (x.net<0?"#b85212":"#04766a")+'"></i></div>'+btn("point"+i,"Inspect "+(x.value??"measured mix"))+"</div>").join("")+
+      table(["Value","Preferred","Verdict","Net USD","First recovery","Sustained month"],rows.map(x=>[x.value??"Measured mix",x.winner,x.verdict,
+        money(x.net),x.first??"Never",x.sustained??"Never"]))+
+      line("Ranked change from saved net · magnitude USD",rank.map(x=>[(x.value??"Measured mix")+(x.shift<0?" · decrease":" · increase"),Math.abs(x.shift)]))+
+      '<div id="point"></div>';
+    rows.forEach((x,i)=>bind("point"+i,()=>{
+      $("point").innerHTML="<h3>"+esc(axis)+" · "+esc(x.value??"Measured mix")+"</h3>"+
+        table(["Input","Value"],entries(x.assumptions).map(([k,y])=>[k,typeof y==="object"?JSON.stringify(y):y]))+
+        (x.weights ? table(["Class","Share"],entries(x.weights)) : "")+
+        table(["Eligible plan","USD / accepted"],entries(x.units).map(([k,y])=>[k,money(y)]))+
+        table(["Cost","Setup USD","Monthly USD"],[...entries(x.setup).map(([k,y])=>[k,money(y),null]),
+          ...entries(x.upkeep).map(([k,y])=>[k,null,money(y)])]) + series(x) +
+        '<label>Scenario ID<input id="pointName"></label>'+btn("savePoint","Save as scenario");
+      bind("savePoint",async()=>{
+        const next=await call("fork",{inputs:x.assumptions,name:$("pointName").value});
+        if (current===obj && !dirty) show(next);
+      });
+      $("point").querySelector(".scroll").focus();
+    }));
+  });
+  bind("addMonth",()=>{
+    clear();
+    addLine("calendar",itemInput("date","Month date","date")+
+      entries({volume:"Accepted answers",baseline:"Comparator price",proposed:"Proposed price",upkeep:"Upkeep USD",release:"Extra release USD",recheck:"Extra requalification USD"})
+      .map(([k,label])=>itemInput(k,label,"number")).join(""),clear);
+  });
+  bind("computeMonths",async()=>{
+    clear();
+    const version=token;
+    const a=await call("calendar",{baseline:$("against").value,months:values("calendar")});
+    if(version!==token || obj!==current || dirty) return;
+    $("timeline").innerHTML="<p>"+esc(a.status)+"</p>"+tiles({"Net USD":money(a.net),"First recovery":a.first_payback??"Never",
+      "Reversal":a.reversal_month??"None","Sustained recovery":a.sustained_payback??"Never"})+series(a)+btn("scheduleFile","Download projection");
+    bind("scheduleFile",()=>download(a,"monthly-projection.json"));
+  });
+}
+
 function dashboard(obj) {
   const r = obj.result,
     p = obj.pinned;
@@ -692,6 +862,7 @@ function dashboard(obj) {
     "</p>";
   if (r.projection) s += tiles({"Projected net vs incumbent": money(r.projection.projected_net),
     "Net at measured prices": money(r.projection.measured_basis_net)}) + "<p>" + up + "</p>";
+  if (r.policy) s += table(["Forecast mix","Share"],entries(r.policy.weights).map(([g,w])=>[g,(w*100).toFixed(2)+"%"]));
   if (r.incremental) {
     const i = r.incremental;
     s += "<h3>Proposed plan · net benefit over the supplied horizon</h3>" +
@@ -726,6 +897,21 @@ function dashboard(obj) {
           money(r.savings[k]),
         ]),
       );
+  if (p && p.preferred && r.preferred && p.preferred!==r.preferred)
+    s += '<p class="warn">Decision changed · '+esc(p.preferred)+' → '+esc(r.preferred)+
+      ' · '+esc(obj.changes.map(c=>obj.plan.labels[c.field]||c.field).join(", ")||"Reconciled evidence")+'</p>';
+  if (r.costs) {
+    const roles=[["Current",r.incumbent],["Best global fixed",r.fixed],["Proposed",r.candidate]];
+    s += "<h3>How the alternatives compare</h3><p>Each row is a complete option. Repeated plan names share the same costs. Upkeep includes only incremental work.</p>"+
+      table(["Role","Plan","Setup USD","Monthly upkeep","Total USD","Saving vs previous"],
+      roles.map(([role,k],i)=>[role,k,money(k===r.candidate?r.investment:r.comparisons[k]?.baseline_setup),
+        money(k===r.candidate?r.monthly:r.comparisons[k]?.baseline_monthly),money(r.costs[k]),
+        i?money(r.costs[roles[i-1][1]]-r.costs[k]):"—"])) +
+      "<h3>Trace the validation results</h3>" +
+      obj.plan.groups.filter(g=>g.split==="holdout").map((g,i)=>btn("drill"+i,
+        g.plan+" · "+g.group+" · "+g.accepted+"/"+g.cases+" · "+money(g.per_accepted)+" per accepted")).join("")+
+      sensitivityView(r);
+  }
   if (p) s += "<h3>Changes since pin</h3>" + compareScenarios(p, r, obj.changes);
   return (
     s +
@@ -782,6 +968,7 @@ function dashboard(obj) {
   );
 }
 function show(obj) {
+  if (current?.id !== obj.id) selected = {};
   current = obj;
   dirty = false;
   seq++;
@@ -799,8 +986,7 @@ function show(obj) {
     '</h2><p>' + esc(obj.plan.scope.application) + " · " + esc(obj.plan.scope.revision) +
     " · " + esc(obj.plan.scope.source) + '</p><details id="proof"><summary>Review assignments, test costs and final grades</summary>' +
     mappingNote(obj.mapping) + evidence(obj.plan) +
-    btn("inspect", "Inspect recorded attempts") +
-    '<div id="attempts"></div></details></section><div id="dash">' +
+    reviewControls(obj) + '<div id="dash">' +
     dashboard(obj) +
     '</div>' + ledgerView(obj) + '<section><div role="status" id="missing"></div><div id="economics"><h2>What would change if you adopted this plan?</h2><p>Enter only new costs in USD. Leave out past test spend, unchanged shared costs and charges already in execution. Use an opaque source ID without spaces. Setup is paid in month 0. Recurring costs start with benefits.</p><div class="grid" id="fields">' +
     fields(obj) +
@@ -841,6 +1027,7 @@ function show(obj) {
     '</p></div></section><section id="reports"><h2>Share a decision</h2>' +
     btn("report", "Preview report") +
     '<div id="out"></div></section>';
+  clearTimeout(timer);
   const diagnostic = obj.result.checks.some(i => i.status === "failed");
   $("economics").hidden = diagnostic;
   $("proof").open = diagnostic;
@@ -852,6 +1039,7 @@ function show(obj) {
     start.setCustomValidity(start.valueAsNumber > months.valueAsNumber ?
       "First benefit must fall within remaining life" : "");
     dirty = true;
+    $("revision").textContent = "";
     $("draftState").textContent = "Unsaved changes";
     $("comparison").innerHTML = "";
     if ($("compare")) $("compare").disabled = true;
@@ -872,15 +1060,14 @@ function show(obj) {
     }, 150);
   };
   bind("back", () => leave() && home());
-  bind("inspect", async () => {
-    const a = await call("attempts");
-    $("attempts").innerHTML = a.length
-      ? table(
-          Object.keys(a[0]),
-          a.map((x) => Object.values(x)),
-        )
-      : "No attempts";
-  });
+  for (const a of document.querySelectorAll(".bridge a")) a.onclick = e=>{
+    e.preventDefault();
+    const summary=$(a.getAttribute("href").slice(1));
+    summary.parentElement.open=true;
+    summary.focus();
+  };
+  bindReview(obj);
+  bindSensitivity(obj);
   for (let [id, op] of entries({
     save: "save",
     fork: "fork",

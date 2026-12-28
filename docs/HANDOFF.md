@@ -1,6 +1,6 @@
 # Exchange a nominated path with Routing Optimizer
 
-[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002)
+[Assessment inputs](ASSESSMENT.md) · [Tested round trip](../tests/test_handoff.py) · [Companion revision](https://github.com/chethanp11/routing-optimizer/tree/8abd998429b93bf1ac8d1635071cbc1706631bfd)
 
 Use the [authoritative data dictionary](https://github.com/chethanp11/routing-optimizer/blob/main/docs/WORKSPACE.md) and [executable schema](https://github.com/chethanp11/routing-optimizer/blob/main/src/routing_optimizer/nomination.py). Installation checks require identical validators in both wheels' source trees. No dependency on the other package at runtime.
 
@@ -57,6 +57,7 @@ See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/m
 
 | Installed pair | Behaviour |
 | --- | --- |
+| Routing Optimizer 0.8.0 and Routing Decider 0.8.0 | Reads nominations through version 4. Supports [portable reassessment](WORKSPACE.md#review-a-decision) via `routing-recheck/1`. |
 | Routing Optimizer 0.7.0 and Routing Decider 0.7.0 | Same evidence formats through version 4. New saved scenarios include versioned results. |
 | Routing Optimizer 0.6.1 and Routing Decider 0.6.1 | Reads `routing-nomination/4` with [pricing and receipt checks](#check-a-saved-receipt). Supports the previous formats. |
 | Routing Optimizer 0.6.0 and Routing Decider 0.6.0 | [Version 3 entry evidence](ENTRY.md). Earlier fixed plans remain supported. Earlier variable plans are diagnostic only. |
@@ -70,7 +71,7 @@ See the [owner interface](https://github.com/chethanp11/routing-optimizer/blob/m
 Install both in one environment for direct transfer. For separate environments use **Save assessment** in the first window, check the local download and select **Preview file** in the second. No upload or silent installation occurs.
 
 ```sh
-python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@d3b8e2b537c9ff08696a6fb8fe192a6a1ca49002
+python -m pip install git+https://github.com/chethanp11/routing-optimizer.git@8abd998429b93bf1ac8d1635071cbc1706631bfd
 python -m pip install git+https://github.com/chethanp11/routing-decider.git
 routing-optimizer studio
 ```

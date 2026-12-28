@@ -68,3 +68,5 @@ The [portfolio](PORTFOLIO_WALKTHROUGH.md) and [coding exercise](../README.md#try
 | Review a change | [Policy lifecycle](diagrams/policy-lifecycle.svg) · [Release checks](diagrams/release.svg) · [Pilot](diagrams/pilot.svg) |
 
 [Watch the walkthroughs](../README.md#watch-the-decisions) · [Open the lab guide](../lab/README.md) · [Coding demo screenshot](../demo/preview.png) · [Return to the index](../README.md#guide-index)
+
+[From a cost change to a new nomination](WORKSPACE.md#request-a-new-assessment) · Financial edits stay local. Technical changes require fresh evidence.
